@@ -134,7 +134,7 @@ loading model is generated automatically. By default, the loading matrix is
 dense, its columns are mutually orthogonal, and their norms are unrestricted
 (<code>control.efa$orth.lambda = TRUE</code>). Set this control to FALSE to use
 a lower-triangular loading matrix.
-This option requires <code>std.lv = TRUE</code> and <code>positive = FALSE</code>.</p></dd>
+Orthogonal loading columns require <code>std.lv = TRUE</code>.</p></dd>
 
 
 <dt id="arg-ordered">ordered<a class="anchor" aria-label="anchor" href="#arg-ordered"></a></dt>
@@ -161,8 +161,8 @@ matrices passed to <code><a href="lcfa.html">lcfa()</a></code>.</p></dd>
 
 
 <dt id="arg-positive">positive<a class="anchor" aria-label="anchor" href="#arg-positive"></a></dt>
-<dd><p>Logical. Request the positive-definite parameterization used
-by <code><a href="lcfa.html">lcfa()</a></code>.</p></dd>
+<dd><p>Logical. If <code>TRUE</code>, use the sparse Cholesky
+parameterization for the residual covariance matrix of the unrotated model.</p></dd>
 
 
 <dt id="arg-penalties">penalties<a class="anchor" aria-label="anchor" href="#arg-penalties"></a></dt>

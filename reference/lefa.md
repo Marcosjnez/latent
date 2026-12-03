@@ -65,8 +65,8 @@ lefa(data = NULL, nfactors = 1L, estimator = "ml",
   is generated automatically. By default, the loading matrix is dense,
   its columns are mutually orthogonal, and their norms are unrestricted
   (`control.efa$orth.lambda = TRUE`). Set this control to FALSE to use a
-  lower-triangular loading matrix. This option requires `std.lv = TRUE`
-  and `positive = FALSE`.
+  lower-triangular loading matrix. Orthogonal loading columns require
+  `std.lv = TRUE`.
 
 - ordered:
 
@@ -95,8 +95,8 @@ lefa(data = NULL, nfactors = 1L, estimator = "ml",
 
 - positive:
 
-  Logical. Request the positive-definite parameterization used by
-  [`lcfa()`](https://marcosjnez.github.io/latent/reference/lcfa.md).
+  Logical. If `TRUE`, use the sparse Cholesky parameterization for the
+  residual covariance matrix of the unrotated model.
 
 - penalties:
 

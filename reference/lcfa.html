@@ -140,12 +140,16 @@ used when data is NULL.</p></dd>
 
 
 <dt id="arg-positive">positive<a class="anchor" aria-label="anchor" href="#arg-positive"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, positive-definite covariance
-structures are imposed through the corresponding manifold parameterization.</p></dd>
+<dd><p>Logical. If <code>TRUE</code>, estimate the residual and latent
+covariance matrices using sparse Cholesky factors. Each free variance or
+covariance contributes one Euclidean coordinate. Zeros specified in the
+model apply to the covariance matrix itself.</p></dd>
 
 
 <dt id="arg-penalties">penalties<a class="anchor" aria-label="anchor" href="#arg-penalties"></a></dt>
-<dd><p>Logical value or list controlling regularization.</p></dd>
+<dd><p>Logical value or list controlling regularization. With
+<code>positive = TRUE</code>, <code>penalties = TRUE</code> applies the <code>logdetR</code>
+penalty to the latent and residual correlation matrices.</p></dd>
 
 
 <dt id="arg-missing">missing<a class="anchor" aria-label="anchor" href="#arg-missing"></a></dt>
@@ -191,7 +195,7 @@ statistics with <code><a href="se.multistep.html">se.multistep()</a></code>.</p>
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
 <dd><p>Optional list of CFA optimization controls. These are
-separate from <code>control.moments</code>.</p></dd>
+separate from <code>control.moments</code>. The default optimizer is L-BFGS.</p></dd>
 
 
 <dt id="arg-message">message<a class="anchor" aria-label="anchor" href="#arg-message"></a></dt>
@@ -229,7 +233,26 @@ estimators where applicable.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Fitted objects retain the estimated factor order and signs. Sorting is
+    <p>With <code>positive = TRUE</code>, the optimizer stores the free lower-triangular
+Cholesky entries in column order. Free diagonal entries are log pivots.
+Rows with a fixed variance are scaled to that variance and have no free
+pivot. Fixed off-diagonal entries in a partially free matrix must be zero.
+A covariance label can be shared when it has the same Cholesky mapping,
+as with equal variances in a diagonal residual matrix or identical
+covariance matrices across groups.</p>
+<p>The <code>xpsi</code> and <code>xtheta</code> entries of <code>control$start</code> accept
+compact coordinate vectors or square factors \(X\) representing
+<code>crossprod(X)</code>. For multiple groups, append the group label to the
+block name, for example <code>xtheta.Pasteur</code>.</p>
+<p>Positive polychoric and Yule models fit correlations, as does DWLS with
+standardized Pearson correlations. The loadings and residual covariances
+are on the response scale. Fitted correlations standardize the implied
+covariance on that scale. For Yule and standardized Pearson correlations,
+a residual variance without an explicit fixed value is set to one to
+identify the response scale. Standardized Pearson DWLS retains the
+diagonal of the supplied or estimated sample statistic, including the
+finite-sample scaling for the normal likelihood.</p>
+<p>Fitted objects retain the estimated factor order and signs. Sorting is
 available only through <code>latInspect(fit, sort = TRUE)</code> and does not
 modify the fitted object or its standard-error calculations.</p>
 <p>The model-implied observed means are computed as

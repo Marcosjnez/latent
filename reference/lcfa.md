@@ -64,12 +64,16 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 
 - positive:
 
-  Logical. If `TRUE`, positive-definite covariance structures are
-  imposed through the corresponding manifold parameterization.
+  Logical. If `TRUE`, estimate the residual and latent covariance
+  matrices using sparse Cholesky factors. Each free variance or
+  covariance contributes one Euclidean coordinate. Zeros specified in
+  the model apply to the covariance matrix itself.
 
 - penalties:
 
-  Logical value or list controlling regularization.
+  Logical value or list controlling regularization. With
+  `positive = TRUE`, `penalties = TRUE` applies the `logdetR` penalty to
+  the latent and residual correlation matrices.
 
 - missing:
 
@@ -115,7 +119,7 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 - control:
 
   Optional list of CFA optimization controls. These are separate from
-  `control.moments`.
+  `control.moments`. The default optimizer is L-BFGS.
 
 - message:
 
@@ -157,6 +161,28 @@ An S4 object of class `"lcfa"` for ordinary likelihood analyses, or
 uncertainty propagation.
 
 ## Details
+
+With `positive = TRUE`, the optimizer stores the free lower-triangular
+Cholesky entries in column order. Free diagonal entries are log pivots.
+Rows with a fixed variance are scaled to that variance and have no free
+pivot. Fixed off-diagonal entries in a partially free matrix must be
+zero. A covariance label can be shared when it has the same Cholesky
+mapping, as with equal variances in a diagonal residual matrix or
+identical covariance matrices across groups.
+
+The `xpsi` and `xtheta` entries of `control$start` accept compact
+coordinate vectors or square factors \\X\\ representing `crossprod(X)`.
+For multiple groups, append the group label to the block name, for
+example `xtheta.Pasteur`.
+
+Positive polychoric and Yule models fit correlations, as does DWLS with
+standardized Pearson correlations. The loadings and residual covariances
+are on the response scale. Fitted correlations standardize the implied
+covariance on that scale. For Yule and standardized Pearson
+correlations, a residual variance without an explicit fixed value is set
+to one to identify the response scale. Standardized Pearson DWLS retains
+the diagonal of the supplied or estimated sample statistic, including
+the finite-sample scaling for the normal likelihood.
 
 Fitted objects retain the estimated factor order and signs. Sorting is
 available only through `latInspect(fit, sort = TRUE)` and does not
