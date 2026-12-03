@@ -120,6 +120,10 @@ sort_latent <- function(fit) {
       direction <- ifelse(largest[index] < 0, -1, 1)
       orderings[[i]] <- index
       X_name <- if(rotation) data_param$X_group[i] else data_param$xpsi_group[i]
+      # Packed Cholesky coordinates belong to the original factor order.
+      if(length(X_name) && !is.matrix(result$trans[[X_name]])) {
+        X_name <- character(0L)
+      }
       Xinv_name <- if(rotation) data_param$Xinv_group[i] else character(0L)
       covariance_names <- unique(c(psi_name, latent_cov_name))
       means_names <- unique(c(alpha_name, latent_means_name))

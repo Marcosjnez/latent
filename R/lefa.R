@@ -41,7 +41,7 @@
 #'   dense, its columns are mutually orthogonal, and their norms are unrestricted
 #'   (\code{control.efa$orth.lambda = TRUE}). Set this control to FALSE to use
 #'   a lower-triangular loading matrix.
-#'   This option requires \code{std.lv = TRUE} and \code{positive = FALSE}.
+#'   Orthogonal loading columns require \code{std.lv = TRUE}.
 #' @param ordered Logical value indicating whether indicators are ordinal. The
 #'   character value \code{"yule"} requests Yule correlations.
 #' @param group Optional character string identifying the grouping variable.
@@ -50,8 +50,8 @@
 #' @param sample.mean Optional sample mean vector or list of vectors passed to
 #'   \code{lcfa()}.
 #' @param sample.nobs Optional number of observations passed to \code{lcfa()}.
-#' @param positive Logical. Request the positive-definite parameterization used
-#'   by \code{lcfa()}.
+#' @param positive Logical. If \code{TRUE}, use the sparse Cholesky
+#'   parameterization for the residual covariance matrix of the unrotated model.
 #' @param penalties Logical value or list controlling regularization in
 #'   \code{lcfa()}.
 #' @param missing Missing-data method passed to \code{lcfa()}.
@@ -312,10 +312,6 @@ lefa <- function(data = NULL, nfactors = 1L, estimator = "ml",
   }
 
   orth.lambda <- control.efa$orth.lambda
-
-  if(orth.lambda && positive) {
-    stop("control.efa$orth.lambda = TRUE currently requires positive = FALSE")
-  }
 
   if(orth.lambda && !std.lv) {
     stop("control.efa$orth.lambda = TRUE requires std.lv = TRUE")

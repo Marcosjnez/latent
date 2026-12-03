@@ -61,6 +61,8 @@ public:
 #include "exponential.h"
 #include "logarithm.h"
 #include "crossprod.h"
+#include "cov2cor.h"
+#include "LLt.h"
 #include "column_space.h"
 #include "sem_cov_model.h"
 #include "sem_means_model.h"
@@ -95,6 +97,8 @@ static const std::unordered_map<std::string, TransformFactory> transform_factori
   { "logarithm",       choose_logarithm       },
   { "normal",          choose_normal          },
   { "crossprod",       choose_crossprod       },
+  { "cov2cor",         choose_cov2cor         },
+  { "LLt",             choose_LLt             },
   { "multinomial",     choose_multinomial     },
   { "column_space",    choose_column_space    },
   { "sem_cov_model",   choose_sem_cov_model   },

@@ -106,10 +106,29 @@ lcfa_to_lavaan <- function(object, ...) {
 
   est <- lavpartable$start
   fixed <- lavpartable$free == 0L
+  model_labels <- lavpartable$plabel
+  use_label <- !(model_labels %in% names(transparameters)) &
+    lavpartable$label %in% names(transparameters)
+  model_labels[use_label] <- lavpartable$label[use_label]
+  # Standardized DWLS fixes intercepts whose sample means have zero variance.
+  # Match their constant transformed coordinates when lavaan lists them as free.
+  missing_intercepts <- which(lavpartable$op == "~1" & !fixed &
+                              !(model_labels %in% names(transparameters)))
+  for(row in missing_intercepts) {
+    i <- lavpartable$group[row]
+    variable <- lavpartable$lhs[row]
+    blocks <- object@dataList$data_param
+    nm <- if(variable %in% object@dataList$item_label[[i]]) {
+      blocks$nu_group[i]
+    } else {
+      blocks$alpha_group[i]
+    }
+    model_labels[row] <- object@modelInfo$trans[[nm]][variable, 1L]
+  }
 
   for(i in seq_along(est)) {
 
-    plabel <- lavpartable$plabel[i]
+    plabel <- model_labels[i]
 
     if(!is.na(plabel) &&
        nzchar(plabel) &&
@@ -133,6 +152,7 @@ lcfa_to_lavaan <- function(object, ...) {
     lavpartable$free
   )
   free_plabels <- lavpartable$plabel[free_rows]
+  free_labels <- model_labels[free_rows]
 
   stored_se <- tryCatch(
     object@Optim$SE$se,
@@ -143,6 +163,16 @@ lcfa_to_lavaan <- function(object, ...) {
     error = function(e) NULL
   )
 
+  if(!is.null(stored_vcov) &&
+     !all(free_labels %in% rownames(stored_vcov)) &&
+     all(object@modelInfo$parameters_labels %in% rownames(stored_vcov)) &&
+     all(free_labels %in% names(transparameters))) {
+    # Lavaan reports covariances on the model scale, including LLt outputs.
+    selected <- vcov.latent(object, v = stored_vcov, parameters = free_labels)
+    stored_se <- selected$se
+    stored_vcov <- selected$vcov
+  }
+
   if(!is.null(stored_se)) {
 
     if(is.null(names(stored_se)) &&
@@ -150,7 +180,7 @@ lcfa_to_lavaan <- function(object, ...) {
       names(stored_se) <- object@modelInfo$parameters_labels
     }
 
-    all_free_plabels <- lavpartable$plabel[all_free_rows]
+    all_free_plabels <- model_labels[all_free_rows]
     matched <- match(
       all_free_plabels,
       names(stored_se)
@@ -172,16 +202,18 @@ lcfa_to_lavaan <- function(object, ...) {
     )
 
     if(!is.null(rownames(stored_vcov)) &&
-       all(free_plabels %in% rownames(stored_vcov)) &&
-       all(free_plabels %in% colnames(stored_vcov))) {
+       all(free_labels %in% rownames(stored_vcov)) &&
+       all(free_labels %in% colnames(stored_vcov))) {
 
       lcfa_vcov <- stored_vcov[
-        free_plabels,
-        free_plabels,
+        free_labels,
+        free_labels,
         drop = FALSE
       ]
+      dimnames(lcfa_vcov) <- list(free_plabels, free_plabels)
 
-    } else if(nrow(stored_vcov) == length(free_plabels)) {
+    } else if(is.null(rownames(stored_vcov)) &&
+              nrow(stored_vcov) == length(free_plabels)) {
 
       lcfa_vcov <- stored_vcov
       rownames(lcfa_vcov) <-
@@ -240,11 +272,7 @@ lcfa_to_lavaan <- function(object, ...) {
     "lavaan"
   )
 
-  lavmodel <- lav_model(
-    lavpartable = lavpartable,
-    lavoptions = lavoptions,
-    th.idx = lavmodel@th.idx
-  )
+  lavmodel <- lav_model(lavpartable, lavoptions, lavmodel@th.idx)
 
   x <- est[free_rows]
 
@@ -306,34 +334,18 @@ lcfa_to_lavaan <- function(object, ...) {
 
   fit_matrix <- lcfa_fit_matrix(object)
 
-  fit_indices <- getfit.lcfa(
-    object,
-    digits = 12L,
-    fit_matrix = fit_matrix
-  )
-
-  loss_group <- fit_matrix[
-    "penalized_loss",
-    seq_len(ngroups),
-    drop = TRUE
-  ]
-  loglik_group <- fit_matrix[
-    "penalized_loglik",
-    seq_len(ngroups),
-    drop = TRUE
-  ]
-
-  fx <- if(is.finite(fit_indices[["chisq"]])) {
-
-    fit_indices[["chisq"]]/
-      sum(unlist(object@dataList$nobs))
-
+  groups <- seq_len(ngroups)
+  nobs <- unlist(object@dataList$nobs)
+  loglik_group <- fit_matrix["loglik", groups]
+  if(object@dataList$estimator %in% c("ml", "fml")) {
+    # Lavaan reports twice the per-group discrepancy times the group size.
+    loss_group <- (fit_matrix["loglik_sat", groups]-loglik_group)/nobs
   } else {
-
-    fit_matrix["penalized_loss", "overall"]
-
+    loss_group <- fit_matrix["loss", groups]*sum(nobs)/nobs
   }
-
+  fx <- sum(loss_group*nobs)/sum(nobs)
+  attr(fx, "fx.group") <- as.numeric(loss_group)
+  attr(fx, "logl.group") <- as.numeric(loglik_group)
   attr(x, "fx") <- fx
   attr(x, "iterations") <-
     as.integer(object@Optim$iterations)
@@ -351,7 +363,7 @@ lcfa_to_lavaan <- function(object, ...) {
       lavh1 = lavh1,
       lavoptions = lavoptions,
       x = x,
-      VCOV = lcfa_vcov,
+      lcfa_vcov,
       lavcache = lavcache,
       lavdata = lavdata,
       lavloglik = if(is.list(lavloglik)) lavloglik else NULL
@@ -359,14 +371,8 @@ lcfa_to_lavaan <- function(object, ...) {
     error = function(e) list()
   )
 
-  lavfit <- lav_model_fit(
-    lavpartable = lavpartable,
-    lavmodel = lavmodel,
-    lavimplied = lavimplied,
-    x = x,
-    VCOV = lcfa_vcov,
-    TEST = lavtest
-  )
+  lavfit <- lav_model_fit(lavpartable, lavmodel, lavimplied, x,
+                          lcfa_vcov, lavtest)
 
   lavoptim <- list(
     x = x,
@@ -376,9 +382,7 @@ lcfa_to_lavaan <- function(object, ...) {
     fx = as.numeric(fx),
     fx.group = as.numeric(loss_group),
     logl.group = as.numeric(loglik_group),
-    logl = as.numeric(
-      fit_matrix["penalized_loglik", "overall"]
-    ),
+    logl = sum(loglik_group),
     control = list()
   )
 

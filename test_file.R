@@ -61,3 +61,4 @@ stopifnot(max(abs(VCOV$vcov - J %*% v %*% Matrix::t(J))) < 1e-8)
 #### To-do ####
 # ML three-step SEs still need to propagate uncertainty in the estimated
 # classification-error matrix for both modal and proportional assignment.
+# Allow se = "robust" for estimator = "ml" in lcfa and lefa

@@ -38,9 +38,13 @@
 #'   when data is NULL and meanstructure = TRUE.
 #' @param sample.nobs Optional number of observations, or one value per group,
 #'   used when data is NULL.
-#' @param positive Logical. If \code{TRUE}, positive-definite covariance
-#'   structures are imposed through the corresponding manifold parameterization.
-#' @param penalties Logical value or list controlling regularization.
+#' @param positive Logical. If \code{TRUE}, estimate the residual and latent
+#'   covariance matrices using sparse Cholesky factors. Each free variance or
+#'   covariance contributes one Euclidean coordinate. Zeros specified in the
+#'   model apply to the covariance matrix itself.
+#' @param penalties Logical value or list controlling regularization. With
+#'   \code{positive = TRUE}, \code{penalties = TRUE} applies the \code{logdetR}
+#'   penalty to the latent and residual correlation matrices.
 #' @param missing Missing-data method. \code{"ml"} uses direct
 #'   pattern-likelihood FIML. \code{"fiml"} first estimates saturated
 #'   incomplete-data moments with \code{lmvnorm()} and then fits CFA as a
@@ -62,7 +66,7 @@
 #'   likelihood; multistep analyses propagate the covariance of their parent
 #'   statistics with \code{se.multistep()}.
 #' @param control Optional list of CFA optimization controls. These are
-#'   separate from \code{control.moments}.
+#'   separate from \code{control.moments}. The default optimizer is L-BFGS.
 #' @param message Logical. Print progress messages.
 #' @param do.fit Logical. If \code{FALSE}, return the prepared but unfitted
 #'   \code{"lcfa"} or \code{"multistep_lcfa"} object.
@@ -80,6 +84,28 @@
 #'   estimators where applicable.
 #'
 #' @details
+#' With \code{positive = TRUE}, the optimizer stores the free lower-triangular
+#' Cholesky entries in column order. Free diagonal entries are log pivots.
+#' Rows with a fixed variance are scaled to that variance and have no free
+#' pivot. Fixed off-diagonal entries in a partially free matrix must be zero.
+#' A covariance label can be shared when it has the same Cholesky mapping,
+#' as with equal variances in a diagonal residual matrix or identical
+#' covariance matrices across groups.
+#'
+#' The \code{xpsi} and \code{xtheta} entries of \code{control$start} accept
+#' compact coordinate vectors or square factors \eqn{X} representing
+#' \code{crossprod(X)}. For multiple groups, append the group label to the
+#' block name, for example \code{xtheta.Pasteur}.
+#'
+#' Positive polychoric and Yule models fit correlations, as does DWLS with
+#' standardized Pearson correlations. The loadings and residual covariances
+#' are on the response scale. Fitted correlations standardize the implied
+#' covariance on that scale. For Yule and standardized Pearson correlations,
+#' a residual variance without an explicit fixed value is set to one to
+#' identify the response scale. Standardized Pearson DWLS retains the
+#' diagonal of the supplied or estimated sample statistic, including the
+#' finite-sample scaling for the normal likelihood.
+#'
 #' Fitted objects retain the estimated factor order and signs. Sorting is
 #' available only through \code{latInspect(fit, sort = TRUE)} and does not
 #' modify the fitted object or its standard-error calculations.
@@ -201,7 +227,7 @@ lcfa <- function(data = NULL, model = NULL, estimator = "ml",
 
     cor <- "yule"
     std.ov <- TRUE
-    control$deltaparam <- TRUE
+    control$deltaparam <- !positive
 
   } else if(isFALSE(ordered)) {
 
@@ -968,9 +994,12 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
     names(nobs_list) <- group_label
   }
 
+  response_cor <- positive && (cor %in% c("poly", "yule") ||
+    (std.ov && estimator == "dwls" && !direct_fiml && !fiml_moments))
+
   lavaan_model <- if(structural_model) lavaan::sem else lavaan::cfa
 
-  LAV <- lavaan_model(model = model,
+  lavaan_args <- list(model = model,
                       sample.cov = unwrap_lcfa_group_input(sample.cov_lav, ngroups),
                       sample.mean = if(meanstructure) {
                         unwrap_lcfa_group_input(sample.mean_list, ngroups)
@@ -995,8 +1024,48 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
                       std.ov = std.ov,
                       meanstructure = meanstructure,
                       do.fit = FALSE,
-                      warn = FALSE,
-                      ...)
+                      warn = FALSE)
+  dots <- list(...)
+  if(response_cor) {
+    dots$parameterization <- "theta"
+    if(cor != "poly") {
+      dots$correlation <- TRUE
+      # The correlation scaffold has fixed response scales under ULS.
+      dots$estimator <- "ULS"
+      lavaan_args$ordered <- FALSE
+      # Its ULS weights cover means and correlations together.
+      lavaan_args$WLS.V <- NULL
+      lavaan_args$NACOV <- NULL
+    }
+  }
+  lavaan_args <- c(lavaan_args, dots)
+  LAV <- withCallingHandlers(do.call(lavaan_model, lavaan_args), warning = function(w) {
+    if(response_cor && cor != "poly" &&
+       grepl("variances of observed variables are ignored in a correlation",
+             conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  })
+
+  tab <- LAV@ParTable
+  if(response_cor && cor != "poly" &&
+     any(tab$user == 1L & tab$op == "~~" & tab$lhs == tab$rhs &
+         tab$lhs %in% unlist(item_names, use.names = FALSE))) {
+    # Lavaan fixes all raw residual variances to one in a correlation model.
+    # Restore any other explicitly fixed response scales from the syntax.
+    specified <- lavaan::lavaanify(model, ngroups = ngroups)
+    fixed <- which(specified$op == "~~" & specified$lhs == specified$rhs &
+                   specified$user == 1L & specified$free == 0L &
+                   !is.na(specified$ustart) & specified$ustart != 1)
+    for(j in fixed) {
+      i <- specified$group[j]
+      if(!(specified$lhs[j] %in% item_names[[i]])) next
+      row <- which(tab$group == i & tab$lhs == specified$lhs[j] &
+                   tab$op == "~~" & tab$lhs == tab$rhs)
+      tab$ustart[row] <- tab$start[row] <- tab$est[row] <- specified$ustart[j]
+    }
+    LAV@ParTable <- tab
+  }
 
   LAV@Options$positive <- positive
 
@@ -1027,6 +1096,13 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   nfactors <- lapply(model_out, FUN = \(x) ncol(x$lambda))
 
   #### Normalize mean and threshold structures ####
+
+  correlation_only <- response_cor && cor != "poly" && estimator == "dwls"
+  if(correlation_only) {
+    measured_labels <- unlist(lapply(model_out, function(x) {
+      unlist(x[c("lambda", "beta", "psi", "theta")], use.names = FALSE)
+    }), use.names = FALSE)
+  }
 
   for(i in seq_len(ngroups)) {
 
@@ -1110,6 +1186,25 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
 
     }
 
+    if(response_cor && cor != "poly") {
+      # Identify the response scales when only correlations are modeled.
+      variances <- diag(model_out[[i]]$theta)
+      free <- is.na(suppressWarnings(as.numeric(variances)))
+      variances[free] <- 1
+      diag(model_out[[i]]$theta) <- variances
+    }
+
+    if(correlation_only) {
+      # Standardized sample means have zero sampling variance and DWLS
+      # gives them zero weight. Keep coefficients shared with measured terms.
+      for(nm in c("nu", "alpha")) {
+        intercepts <- model_out[[i]][[nm]]
+        free <- is.na(suppressWarnings(as.numeric(intercepts)))
+        intercepts[free & !(intercepts %in% measured_labels)] <- 0
+        model_out[[i]][[nm]] <- intercepts
+      }
+    }
+
   }
 
   #### Number of modeled sample statistics ####
@@ -1120,6 +1215,11 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
       p <- nitems[[i]]
       p*(p-1L)/2L+length(model_out[[i]]$tau)
     })
+
+  } else if(response_cor) {
+
+    estimated_means <- meanstructure && estimator != "dwls"
+    npatterns <- lapply(nitems, FUN = \(p) p*(p-1L)/2L+estimated_means*p)
 
   } else if(meanstructure) {
 
@@ -1147,6 +1247,8 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
                    npatterns = npatterns,
                    nfactors = nfactors,
                    positive = positive,
+                   response_cor = response_cor,
+                   correlation_only = correlation_only,
                    estimator = estimator,
                    likelihood = likelihood,
                    cor = cor,
@@ -1221,15 +1323,14 @@ create_lcfa_model <- function(dataList, model = NULL, control) {
 
   #### Custom initial values ####
 
-  init_param <- custom_init_param(control$start, init_param)
+  start <- .lcfa_cholesky_starts(control$start, data_param$chol_blocks)
+  init_param <- custom_init_param(start, init_param)
 
   #### Result ####
 
   result <- list(param = param,
                  trans = trans,
                  init_param = init_param,
-                 target_psi = constraints$target_psi,
-                 target_theta = constraints$target_theta,
                  data_param = data_param,
                  control = control)
 
@@ -1248,8 +1349,6 @@ create_lcfa_modelInfo <- function(dataList, full_model, control) {
   control_manifold <- manifolds_lcfa(dataList = dataList,
                                      data_param = data_param,
                                      param = param,
-                                     target_psi = target_psi,
-                                     target_theta = target_theta,
                                      control = control)
 
   #### Transformations ####
@@ -1384,20 +1483,15 @@ lcfa_control <- function(control) {
     stop("orth.lambda = TRUE requires std.lv = TRUE")
   }
 
-  if(control$orth.lambda && isTRUE(control$positive)) {
-    stop("orth.lambda = TRUE currently requires positive = FALSE")
+  if(control$deltaparam && control$positive) {
+    stop("With positive = TRUE, theta is estimated by LLt. ",
+         "Use deltaparam = FALSE to estimate its residual variances.")
   }
 
   #### Optimizer ####
 
   if(is.null(control$opt)) {
-
-    if(control$positive) {
-      control$opt <- "grad"
-    } else {
-      control$opt <- "lbfgs"
-    }
-
+    control$opt <- "lbfgs"
   }
 
   if(is.null(control$rstarts)) {
@@ -2006,7 +2100,8 @@ previous_models_lcfa <- function(dataList) {
 
   }
 
-  if(isTRUE(dataList$meanstructure) && dataList$cor == "pearson") {
+  if(isTRUE(dataList$meanstructure) && dataList$cor == "pearson" &&
+     !isTRUE(dataList$correlation_only)) {
     for(object in dataList$fit_means) append_model(object)
   }
 
@@ -2287,7 +2382,24 @@ create_lcfa_data_param <- function(dataList, control) {
   sqrtvars_group <- paste("sqrtvars", dataList$group_label, sep = sep)
   xpsi_group <- paste("xpsi", dataList$group_label, sep = sep)
   xtheta_group <- paste("xtheta", dataList$group_label, sep = sep)
+  chol_blocks <- list()
+  if(dataList$positive) {
+    for(i in seq_len(ngroups)) {
+      chol_blocks[[xtheta_group[i]]] <-
+        .lcfa_cholesky_block(dataList$model[[i]]$theta, theta_group[i],
+                            dataList$item_label[[i]])
+      chol_blocks[[xpsi_group[i]]] <-
+        .lcfa_cholesky_block(dataList$model[[i]]$psi, psi_group[i],
+                            dataList$factor_label[[i]])
+    }
+    chol_blocks <- .lcfa_cholesky_equalities(chol_blocks, dataList$model)
+  }
   model_group <- paste("model", dataList$group_label, sep = sep)
+  raw_cov_group <- if(isTRUE(dataList$response_cor)) {
+    paste("response_cov", dataList$group_label, sep = sep)
+  } else {
+    model_group
+  }
   nu_group <- paste("nu", dataList$group_label, sep = sep)
   meanshat_group <- paste("meanshat", dataList$group_label, sep = sep)
   delta_group <- paste("delta", dataList$group_label, sep = sep)
@@ -2523,7 +2635,9 @@ create_lcfa_data_param <- function(dataList, control) {
                  latent_cov_group = latent_cov_group,
                  xtheta_group = xtheta_group,
                  xpsi_group = xpsi_group,
+                 chol_blocks = chol_blocks,
                  model_group = model_group,
+                 raw_cov_group = raw_cov_group,
                  nu_group = nu_group,
                  meanshat_group = meanshat_group,
                  delta_group = delta_group,
@@ -2601,19 +2715,14 @@ model_lcfa <- function(dataList, data_param, control) {
 
     if(dataList$positive) {
 
-      list_struct[[k]] <- list(name = xtheta_group[i],
-                               type = "matrix",
-                               dim = c(p, p),
-                               rownames = items,
-                               colnames = items)
-      k <- k+1L
-
-      list_struct[[k]] <- list(name = xpsi_group[i],
-                               type = "matrix",
-                               dim = c(q, q),
-                               rownames = factors,
-                               colnames = factors)
-      k <- k+1L
+      for(nm in c(xtheta_group[i], xpsi_group[i])) {
+        block <- chol_blocks[[nm]]
+        if(!length(block$positions)) next
+        list_struct[[k]] <- list(name = nm, type = "vector",
+                                 dim = length(block$input_labels),
+                                 labels = block$input_labels)
+        k <- k+1L
+      }
 
     }
 
@@ -2658,6 +2767,12 @@ model_lcfa <- function(dataList, data_param, control) {
                              colnames = items,
                              symmetric = TRUE)
     k <- k+1L
+
+    if(raw_cov_group[i] != model_group[i]) {
+      list_struct[[k]] <- list_struct[[k-1L]]
+      list_struct[[k]]$name <- raw_cov_group[i]
+      k <- k+1L
+    }
 
     list_struct[[k]] <- list(name = nu_group[i],
                              type = "matrix",
@@ -2723,8 +2838,6 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
   fixed <- vector("list")
   nonfixed <- vector("list")
   fixed_values_list <- vector("list")
-  target_psi <- vector("list", length = dataList$ngroups)
-  target_theta <- vector("list", length = dataList$ngroups)
 
   #### Replace latent labels by lavaan labels ####
 
@@ -2737,6 +2850,10 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
                          dataList$model[[i]]$psi,
                          dataList$model[[i]]$nu,
                          dataList$model[[i]]$alpha)
+    if(dataList$positive) {
+      model_blocks[[2L]] <- chol_blocks[[xtheta_group[i]]]$output_labels
+      model_blocks[[3L]] <- chol_blocks[[xpsi_group[i]]]$output_labels
+    }
 
     if(structural_group[i]) {
       # getmodel_fromlavaan() already places lavaan's user label, or its
@@ -2805,8 +2922,15 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
 
     if(dataList$positive) {
 
-      param[[xtheta_group[i]]] <- trans[[xtheta_group[i]]]
-      param[[xpsi_group[i]]] <- trans[[xpsi_group[i]]]
+      for(nm in c(xtheta_group[i], xpsi_group[i])) {
+        covariance <- chol_blocks[[nm]]$covariance
+        if(nm %in% names(trans)) {
+          param[[nm]] <- trans[[nm]]
+        } else {
+          param[[covariance]] <- trans[[covariance]]
+          param[[covariance]][] <- fixed_values_list[[covariance]]
+        }
+      }
 
     } else {
 
@@ -2881,7 +3005,7 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
 
     #### Sample means ####
 
-    if(control$free_M &&
+    if(control$free_M && !isTRUE(dataList$correlation_only) &&
        control$meanstructure &&
        dataList$cor == "pearson") {
       param[M_group[[i]]] <- trans[M_group[[i]]]
@@ -2946,24 +3070,6 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
 
     }
 
-    #### Positive-definite constraint targets ####
-
-    if(dataList$positive) {
-
-      target_theta[[i]] <- matrix(
-        0, nrow = p, ncol = p,
-        dimnames = dimnames(trans[[theta_group[i]]])
-      )
-      target_theta[[i]][nonfixed[[theta_group[i]]]] <- 1
-
-      target_psi[[i]] <- matrix(
-        0, nrow = q, ncol = q,
-        dimnames = dimnames(trans[[psi_group[i]]])
-      )
-      target_psi[[i]][nonfixed[[psi_group[i]]]] <- 1
-
-    }
-
   }
 
   #### Result ####
@@ -2972,9 +3078,7 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
                  trans = trans,
                  fixed = fixed,
                  nonfixed = nonfixed,
-                 fixed_values_list = fixed_values_list,
-                 target_psi = target_psi,
-                 target_theta = target_theta)
+                 fixed_values_list = fixed_values_list)
 
   return(result)
 
@@ -2983,7 +3087,10 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
 start_lcfa <- function(dataList, data_param, param, trans,
                        fixed, fixed_values_list, control) {
 
-  if(!is.null(control$fitted_start)) return(list(control$fitted_start[names(param)]))
+  if(!is.null(control$fitted_start)) {
+    start <- .lcfa_cholesky_starts(control$fitted_start, data_param$chol_blocks)
+    return(list(start[names(param)]))
+  }
 
   list2env(data_param, envir = environment())
 
@@ -3006,7 +3113,7 @@ start_lcfa <- function(dataList, data_param, param, trans,
       # init_param[[rs]][[lambda_group[i]]][fixed[[lambda_group[i]]]] <-
       #   fixed_values_list[[lambda_group[i]]]
 
-      S <- cov_params[[i]][[S_group[[i]][1L]]]
+      S <- dataList$sample.cov[[i]]
       smc <- diag(S)-1/diag(approx_Hinv(S))
       S_reduced <- S
       diag(S_reduced) <- smc
@@ -3131,24 +3238,23 @@ start_lcfa <- function(dataList, data_param, param, trans,
 
       if(dataList$positive) {
 
-        init_param[[rs]][[xtheta_group[i]]] <- rorth(p, p)
-        dimnames(init_param[[rs]][[xtheta_group[i]]]) <-
-          dimnames(trans[[xtheta_group[i]]])
-
-        init_param[[rs]][[xpsi_group[i]]] <- rorth(q, q)
-
-        dimnames(init_param[[rs]][[xpsi_group[i]]]) <-
-          dimnames(trans[[xpsi_group[i]]])
-
-        init_param[[rs]][[theta_group[i]]] <-
-          crossprod(init_param[[rs]][[xtheta_group[i]]])
-        dimnames(init_param[[rs]][[theta_group[i]]]) <-
-          dimnames(trans[[theta_group[i]]])
-
-        init_param[[rs]][[psi_group[i]]] <-
-          crossprod(init_param[[rs]][[xpsi_group[i]]])
-        dimnames(init_param[[rs]][[psi_group[i]]]) <-
-          dimnames(trans[[psi_group[i]]])
+        for(nm in c(xtheta_group[i], xpsi_group[i])) {
+          block <- chol_blocks[[nm]]
+          covariance <- block$covariance
+          if(length(block$positions)) {
+            # Zero log pivots and lower entries start at an identity matrix
+            # scaled by any fixed variances.
+            init_param[[rs]][[nm]] <-
+              setNames(numeric(length(block$positions)), names(trans[[nm]]))
+            v <- block$variances
+            v[is.na(v)] <- 1
+            init_param[[rs]][[covariance]] <- diag(v, nrow = length(v))
+            dimnames(init_param[[rs]][[covariance]]) <- dimnames(block$target)
+          } else {
+            init_param[[rs]][[covariance]] <- param[[covariance]]
+            storage.mode(init_param[[rs]][[covariance]]) <- "double"
+          }
+        }
 
       } else {
 
@@ -3288,28 +3394,16 @@ start_lcfa <- function(dataList, data_param, param, trans,
 
 #### Auxiliary functions for create_lcfa_modelInfo ####
 
-manifolds_lcfa <- function(dataList, data_param, param,
-                           target_psi, target_theta, control) {
+manifolds_lcfa <- function(dataList, data_param, param, control) {
 
   list2env(data_param, envir = environment())
 
   manifolds <- list()
   k <- 1L
+  euclidean <- character()
 
   add_euclidean <- function(parameters) {
-
-    parameters <- intersect(parameters, names(param))
-
-    if(length(parameters) > 0L) {
-      manifolds[[k]] <<- list(manifold = "euclidean",
-                              parameters = parameters)
-      k <<- k+1L
-    }
-
-    #### Result ####
-
-    return(invisible(NULL))
-
+    euclidean <<- c(euclidean, intersect(parameters, names(param)))
   }
 
   for(i in seq_len(dataList$ngroups)) {
@@ -3364,23 +3458,8 @@ manifolds_lcfa <- function(dataList, data_param, param,
 
     if(dataList$positive) {
 
-      if(xpsi_group[i] %in% names(param)) {
-        manifolds[[k]] <- list(manifold = "poblq",
-                               parameters = xpsi_group[i],
-                               extra = list(p = dataList$nfactors[[i]],
-                                            q = dataList$nfactors[[i]],
-                                            constraints = target_psi[[i]]))
-        k <- k+1L
-      }
-
-      if(xtheta_group[i] %in% names(param)) {
-        manifolds[[k]] <- list(manifold = "poblq",
-                               parameters = xtheta_group[i],
-                               extra = list(p = dataList$nitems[[i]],
-                                            q = dataList$nitems[[i]],
-                                            constraints = target_theta[[i]]))
-        k <- k+1L
-      }
+      add_euclidean(xpsi_group[i])
+      add_euclidean(xtheta_group[i])
 
     } else {
 
@@ -3391,6 +3470,12 @@ manifolds_lcfa <- function(dataList, data_param, param,
 
   }
 
+  # A coordinate shared by groups has only one Euclidean tangent direction.
+  if(length(euclidean)) {
+    manifolds[[k]] <- list(manifold = "euclidean",
+                           parameters = list(unlist(param[euclidean],
+                                                    use.names = FALSE)))
+  }
   control_manifold <- create_manifolds(manifolds = manifolds,
                                        structures = param)
 
@@ -3411,17 +3496,16 @@ transformations_lcfa <- function(dataList, data_param, trans, control) {
 
     if(dataList$positive) {
 
-      transforms[[k]] <- list(transform = "crossprod",
-                              parameters_in = xpsi_group[i],
-                              parameters_out = psi_group[i],
-                              extra = list(p = nrow(trans[[psi_group[i]]])))
-      k <- k+1L
-
-      transforms[[k]] <- list(transform = "crossprod",
-                              parameters_in = xtheta_group[i],
-                              parameters_out = theta_group[i],
-                              extra = list(p = nrow(trans[[theta_group[i]]])))
-      k <- k+1L
+      for(nm in c(xpsi_group[i], xtheta_group[i])) {
+        block <- chol_blocks[[nm]]
+        if(!length(block$positions)) next
+        transforms[[k]] <- list(transform = "LLt",
+                                parameters_in = nm,
+                                parameters_out = block$covariance,
+                                extra = list(target = block$target,
+                                             variances = block$variances))
+        k <- k+1L
+      }
 
     }
 
@@ -3492,10 +3576,22 @@ transformations_lcfa <- function(dataList, data_param, trans, control) {
                             parameters_in = c(lambda_group[i],
                                               latent_cov_group[i],
                                               theta_group[i]),
-                            parameters_out = model_group[i],
+                            parameters_out = raw_cov_group[i],
                             extra = list(p = dataList$nitems[[i]],
                                          q = dataList$nfactors[[i]]))
     k <- k+1L
+
+    if(raw_cov_group[i] != model_group[i]) {
+      extra <- list(p = dataList$nitems[[i]])
+      if(dataList$cor == "pearson") {
+        extra$variances <- diag(dataList$sample.cov[[i]])
+      }
+      transforms[[k]] <- list(transform = "cov2cor",
+                              parameters_in = raw_cov_group[i],
+                              parameters_out = model_group[i],
+                              extra = extra)
+      k <- k+1L
+    }
 
     #### Latent means ####
 
@@ -3540,7 +3636,7 @@ transformations_lcfa <- function(dataList, data_param, trans, control) {
       transforms[[k]] <- list(transform = "tau_param",
                               parameters_in = c(kappa_group[i],
                                                 meanshat_group[i],
-                                                model_group[i]),
+                                                raw_cov_group[i]),
                               parameters_out = tauhat_group[i],
                               extra = list(p = dataList$nitems[[i]],
                                            threshold_items = threshold_items))

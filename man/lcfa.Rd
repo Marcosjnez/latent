@@ -42,10 +42,14 @@ when data is NULL and meanstructure = TRUE.}
 \item{sample.nobs}{Optional number of observations, or one value per group,
 used when data is NULL.}
 
-\item{positive}{Logical. If \code{TRUE}, positive-definite covariance
-structures are imposed through the corresponding manifold parameterization.}
+\item{positive}{Logical. If \code{TRUE}, estimate the residual and latent
+covariance matrices using sparse Cholesky factors. Each free variance or
+covariance contributes one Euclidean coordinate. Zeros specified in the
+model apply to the covariance matrix itself.}
 
-\item{penalties}{Logical value or list controlling regularization.}
+\item{penalties}{Logical value or list controlling regularization. With
+\code{positive = TRUE}, \code{penalties = TRUE} applies the \code{logdetR}
+penalty to the latent and residual correlation matrices.}
 
 \item{missing}{Missing-data method. \code{"ml"} uses direct
 pattern-likelihood FIML. \code{"fiml"} first estimates saturated
@@ -75,7 +79,7 @@ likelihood; multistep analyses propagate the covariance of their parent
 statistics with \code{se.multistep()}.}
 
 \item{control}{Optional list of CFA optimization controls. These are
-separate from \code{control.moments}.}
+separate from \code{control.moments}. The default optimizer is L-BFGS.}
 
 \item{message}{Logical. Print progress messages.}
 
@@ -107,6 +111,28 @@ models using lavaan model syntax and the optimization infrastructure of
 \pkg{latent}.
 }
 \details{
+With \code{positive = TRUE}, the optimizer stores the free lower-triangular
+Cholesky entries in column order. Free diagonal entries are log pivots.
+Rows with a fixed variance are scaled to that variance and have no free
+pivot. Fixed off-diagonal entries in a partially free matrix must be zero.
+A covariance label can be shared when it has the same Cholesky mapping,
+as with equal variances in a diagonal residual matrix or identical
+covariance matrices across groups.
+
+The \code{xpsi} and \code{xtheta} entries of \code{control$start} accept
+compact coordinate vectors or square factors \eqn{X} representing
+\code{crossprod(X)}. For multiple groups, append the group label to the
+block name, for example \code{xtheta.Pasteur}.
+
+Positive polychoric and Yule models fit correlations, as does DWLS with
+standardized Pearson correlations. The loadings and residual covariances
+are on the response scale. Fitted correlations standardize the implied
+covariance on that scale. For Yule and standardized Pearson correlations,
+a residual variance without an explicit fixed value is set to one to
+identify the response scale. Standardized Pearson DWLS retains the
+diagonal of the supplied or estimated sample statistic, including the
+finite-sample scaling for the normal likelihood.
+
 Fitted objects retain the estimated factor order and signs. Sorting is
 available only through \code{latInspect(fit, sort = TRUE)} and does not
 modify the fitted object or its standard-error calculations.

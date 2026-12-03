@@ -66,6 +66,8 @@ create_transforms <- function(transforms, structures) {
       tau_param = c("p", "threshold_items"),
       exponential = character(0L),
       crossprod = "p",
+      cov2cor = "p",
+      LLt = "target",
       column_space = "X",
       deltaparam = c("p", "q"),
       multinomial = c("y", "K", "S", "J", "I"),
@@ -85,6 +87,17 @@ create_transforms <- function(transforms, structures) {
     }
 
     extra <- extra_i[transform_objects]
+    if(transform == "LLt") {
+      optional <- intersect(c("standardize", "output", "variances"), names(extra_i))
+      extra <- c(extra, extra_i[optional])
+    } else if(transform == "cov2cor" && !is.null(extra_i$variances)) {
+      variances <- extra_i$variances
+      if(!is.numeric(variances) || !isTRUE(length(variances) == extra_i$p) ||
+         any(!is.finite(variances) | variances <= 0)) {
+        stop("cov2cor requires one positive finite target variance per row.")
+      }
+      extra$variances <- variances
+    }
 
     if(length(transform_objects) > 0L) {
 

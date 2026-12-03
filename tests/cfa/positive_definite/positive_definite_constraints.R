@@ -26,7 +26,6 @@ fit <- lcfa(data = HolzingerSwineford1939,
             std.lv = std.lv,
             std.ov = std.ov,
             likelihood = likelihood,
-            # penalties = TRUE,
             penalties = list(logdet = list(w = 0.001)),
             se = "standard",
             do.fit = TRUE,
@@ -34,25 +33,24 @@ fit <- lcfa(data = HolzingerSwineford1939,
 
 # The positivity constraint and log-determinant penalty change the optimum.
 latInspect(fit, "loglik")
-# Different Gram factors give the same covariance matrix. The information
-# calculation can warn about variances of their individual coordinates.
-# Inspect the reported model-parameter SEs separately from those coordinates.
-X <- se(fit, parameters = fit@modelInfo$trans[c("lambda", "psi", "theta")])
-lapply(X$table_se, FUN = round, digits = 3L)
-
-latInspect(fit, what = "est")
-
-# fit@Optim$SE$se
 det(fit@transformed_pars$theta)
 det(fit@transformed_pars$psi)
+
+getfit(fit)
+
+# Standard errors of the loadings and fitted covariance matrices:
+X <- se(fit, parameters = fit@modelInfo$trans[c("lambda", "psi", "theta")])
+lapply(X$table_se, FUN = round, digits = 3L)
 
 # With lavaan:
 fit2 <- cfa(model, data = HolzingerSwineford1939,
             estimator = estimator, std.lv = std.lv, std.ov = std.ov,
             meanstructure = meanstructure, likelihood = likelihood)
-fitMeasures(fit2, "logl")
-fitMeasures(fit2, "unrestricted.logl")
-fitMeasures(fit2, "baseline.chisq")
 
-diag(lavaan::lavInspect(fit2, "est")$theta) # The unconstrained fit has a negative variance.
+# Compare the unconstrained fit:
+fitmeasures(fit2, fit.measures = c("cfi", "tli", "rmsea", "srmr"))
+fitMeasures(fit2, c("logl", "unrestricted.logl", "baseline.chisq"))
+
+# The unconstrained fit has a negative variance:
+diag(lavaan::lavInspect(fit2, "est")$theta)
 det(inspect(fit2, what = "est")$theta)

@@ -36,7 +36,7 @@ Type 'citation(\"%s\")' for citing this package in publications.
 # evaluated as columns in data.table or subset() expressions.
 utils::globalVariables(c(
   ".", ".weights", "A_group", "alpha_group", "any_gaussian", "any_multinomial",
-  "any_mvgaussian", "any_mvmultinomial", "B_group", "control_estimator",
+  "any_mvgaussian", "any_mvmultinomial", "B_group", "chol_blocks", "control_estimator",
   "cov_params", "cov_params_labels", "cov_patterns", "data", "data_param",
   "delta_group", "design", "eta_hat_list", "full2short", "gaussian",
   "gaussian_names", "group", "group1", "indep_pairs", "indep_pairs_list",
@@ -55,9 +55,9 @@ utils::globalVariables(c(
   "pattern_S_group", "pattern_weights", "patterns_gaussian",
   "patterns_multinomial", "patterns_mvgaussian",
   "patterns_mvmultinomial_recoded", "pdesign", "pi_hat_list",
-  "previous_models", "psi_group", "S_group", "S_matrix", "short2full",
-  "sigma_names", "sqrtvars_group", "structural_group", "target", "target_psi",
-  "target_theta", "tauhat_group", "taus_group", "taus_item", "theta_group",
+  "previous_models", "psi_group", "raw_cov_group", "S_group", "S_matrix", "short2full",
+  "sigma_names", "sqrtvars_group", "structural_group", "target",
+  "tauhat_group", "taus_group", "taus_item", "theta_group",
   "trajectory_weights", "trans", "trans2param", "transparameters",
   "transparameters_labels", "ualpha_group", "ulambda_group", "upsi_group",
   "variable_type", "variables", "X_group", "X_matrix", "Xinv_group",

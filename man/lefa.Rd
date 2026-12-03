@@ -42,7 +42,7 @@ loading model is generated automatically. By default, the loading matrix is
 dense, its columns are mutually orthogonal, and their norms are unrestricted
 (\code{control.efa$orth.lambda = TRUE}). Set this control to FALSE to use
 a lower-triangular loading matrix.
-This option requires \code{std.lv = TRUE} and \code{positive = FALSE}.}
+Orthogonal loading columns require \code{std.lv = TRUE}.}
 
 \item{ordered}{Logical value indicating whether indicators are ordinal. The
 character value \code{"yule"} requests Yule correlations.}
@@ -57,8 +57,8 @@ matrices passed to \code{lcfa()}.}
 
 \item{sample.nobs}{Optional number of observations passed to \code{lcfa()}.}
 
-\item{positive}{Logical. Request the positive-definite parameterization used
-by \code{lcfa()}.}
+\item{positive}{Logical. If \code{TRUE}, use the sparse Cholesky
+parameterization for the residual covariance matrix of the unrotated model.}
 
 \item{penalties}{Logical value or list controlling regularization in
 \code{lcfa()}.}

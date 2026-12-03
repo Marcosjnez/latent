@@ -16,6 +16,8 @@
 //   * the free lower triangle, including a log pivot on every diagonal;
 //   * when standardizing, just the free strict lower triangle. This fixes
 //     each raw pivot at one and removes the redundant row-scale parameters.
+// Optional variances gives a fixed positive variance or NA (free) per row.
+// This compact layout omits the pivots of exactly the fixed-variance rows.
 // The first two layouts implement exp(diag(temp)) even when standardizing.
 // Outputs are all p*p entries, in column-major order. For standardized rows
 // L is the row-normalized factor, so the Gram output is a correlation matrix.
@@ -30,11 +32,13 @@ class LLt final : public transformations {
   using index = arma::uword;
 
   arma::mat target;
-  bool standardize, factor_output;
+  bool factor_output, diagonal;
   index p;
-  arma::uvec positions, input_slots, overlap, constant_gram;
+  arma::uvec positions, input_slots, overlap, constant_gram, fixed_rows;
+  arma::vec variances, sd;
   arma::mat B, L, dB, dL, output_grad;
   arma::vec row_scale, scaled_norm, row_speed;
+  arma::vec diagonal_slope, diagonal_direction;
 
   // The denominator is ||B_i||. Splitting it keeps the norm calculation
   // finite even if squaring the raw entries would overflow.
@@ -77,12 +81,12 @@ class LLt final : public transformations {
     }
 
     factor_dir = raw_dir;
-    if (!standardize) return;
     speed.set_size(p);
-    for (index i = 0; i < p; ++i) {
+    for (index i : fixed_rows) {
+      const arma::rowvec unit = L.row(i) / sd[i];
       const arma::rowvec scaled = divide_by_norm(raw_dir.row(i), i);
-      speed[i] = arma::dot(L.row(i), scaled);  // d||B_i|| / ||B_i||
-      factor_dir.row(i) = scaled - speed[i] * L.row(i);
+      speed[i] = arma::dot(unit, scaled);  // d||B_i|| / ||B_i||
+      factor_dir.row(i) = sd[i] * (scaled - speed[i] * unit);
     }
   }
 
@@ -127,6 +131,11 @@ class LLt final : public transformations {
   // Pull back the supplied output gradient. With a directional seed, return
   // d(J.t()*g) = (dJ).t()*g + J.t()*dg, without constructing either Jacobian.
   arma::vec pullback(const arma::mat* dseed) const {
+    if (diagonal) {
+      if (!dseed) return diagonal_slope % output_grad.elem(positions);
+      return diagonal_slope % dseed->elem(positions) +
+        (factor_output ? 1.0 : 2.0) * diagonal_direction % output_grad.elem(positions);
+    }
     arma::mat adj, dadj;
     if (factor_output) {
       adj = output_grad;
@@ -136,17 +145,17 @@ class LLt final : public transformations {
       adj = sym * L;
       if (dseed) dadj = ((*dseed) + dseed->t()) * L + sym * dL;
     }
-    if (standardize) {
-      for (index i = 0; i < p; ++i) {
-        const arma::rowvec g = adj.row(i);
-        const double radial = arma::dot(L.row(i), g);
-        adj.row(i) = divide_by_norm(g - radial * L.row(i), i);
-        if (dseed) {
-          const arma::rowvec dg = dadj.row(i);
-          const double dradial = arma::dot(dL.row(i), g) + arma::dot(L.row(i), dg);
-          dadj.row(i) = divide_by_norm(dg - dradial * L.row(i) - radial * dL.row(i), i)
-                      - row_speed[i] * adj.row(i);
-        }
+    for (index i : fixed_rows) {
+      const arma::rowvec unit = L.row(i) / sd[i];
+      const arma::rowvec g = adj.row(i);
+      const double radial = arma::dot(unit, g);
+      adj.row(i) = sd[i] * divide_by_norm(g - radial * unit, i);
+      if (dseed) {
+        const arma::rowvec dunit = dL.row(i) / sd[i];
+        const arma::rowvec dg = dadj.row(i);
+        const double dradial = arma::dot(dunit, g) + arma::dot(unit, dg);
+        dadj.row(i) = sd[i] * divide_by_norm(dg - dradial * unit - radial * dunit, i)
+                    - row_speed[i] * adj.row(i);
       }
     }
     reverse_completion(adj, dseed ? &dadj : nullptr);
@@ -164,8 +173,9 @@ class LLt final : public transformations {
 
 public:
   LLt(const arma::mat& mask, bool unit, bool factor,
-      const arma::uvec& inputs, const arma::uvec& outputs)
-    : target(mask), standardize(unit), factor_output(factor), p(mask.n_rows) {
+      const arma::uvec& inputs, const arma::uvec& outputs,
+      const arma::vec& row_variances = arma::vec())
+    : target(mask), factor_output(factor), p(mask.n_rows), variances(row_variances) {
     if (p == 0 || mask.n_cols != p || !mask.is_finite() ||
         !mask.is_symmetric(0.0) || arma::any(mask.diag() != 1.0) ||
         arma::accu((mask != 0.0) % (mask != 1.0)) != 0) {
@@ -174,16 +184,32 @@ public:
     if (outputs.n_elem != mask.n_elem) {
       throw std::invalid_argument("LLt: the output block must contain p*p indices.");
     }
+    diagonal = arma::accu(mask) == p;
     indices_in = inputs;
     set_matrix_output(outputs);
     overlap = arma::intersect(inputs, outputs);
     arma::mat active = arma::trimatl(mask);
+    if (variances.is_empty()) {
+      variances.set_size(p);
+      variances.fill(unit ? 1.0 : NA_REAL);
+    } else if (variances.n_elem != p) {
+      throw std::invalid_argument("LLt: variances must have one entry per row.");
+    }
+    fixed_rows = arma::find_finite(variances);
+    sd.set_size(p);
+    for (index i = 0; i < p; ++i) {
+      if (R_IsNA(variances[i])) continue;
+      if (!std::isfinite(variances[i]) || variances[i] <= 0.0) {
+        throw std::invalid_argument("LLt: each variance must be positive and finite or NA.");
+      }
+      sd[i] = std::sqrt(variances[i]);
+    }
     positions = arma::find(active);
-    if (inputs.n_elem == mask.n_elem) {
+    if (row_variances.is_empty() && inputs.n_elem == mask.n_elem) {
       input_slots = positions;
     } else {
-      if (standardize && inputs.n_elem == positions.n_elem - p) {
-        active.diag().zeros();
+      if (!row_variances.is_empty() || inputs.n_elem == positions.n_elem - fixed_rows.n_elem) {
+        for (index i : fixed_rows) active(i,i) = 0.0;
         positions = arma::find(active);
       }
       if (inputs.n_elem != positions.n_elem) {
@@ -193,7 +219,7 @@ public:
       for (index k = 0; k < positions.n_elem; ++k) input_slots[k] = k;
     }
     arma::mat variable = mask;
-    if (standardize) variable.diag().zeros();
+    for (index i : fixed_rows) variable(i,i) = 0.0;
     constant_gram = arma::find(variable == 0.0);
   }
 
@@ -203,6 +229,25 @@ public:
     B.diag() = arma::exp(B.diag());
     if (!B.is_finite() || arma::any(B.diag() <= 0.0)) {
       throw std::range_error("LLt: a free input or exponentiated pivot is outside the finite range.");
+    }
+    // For a diagonal target each free output is exp(x) (factor) or exp(2*x)
+    // (variance), with no triangular completion or dense matrix product.
+    if (diagonal) {
+      L = B;
+      for (index i : fixed_rows) L(i,i) = sd[i];
+      arma::mat value(p, p, arma::fill::zeros);
+      value.diag() = L.diag();
+      if (!factor_output) {
+        value.diag() %= L.diag();
+        for (index i : fixed_rows) value(i,i) = variances[i];
+        if (!value.diag().is_finite() || arma::any(value.diag() <= 0.0)) {
+          throw std::range_error("LLt: a covariance is outside the finite range.");
+        }
+      }
+      x.transparameters.elem(indices_out) = arma::vectorise(value);
+      for (index i : fixed_rows) value(i,i) = 0.0;
+      diagonal_slope = (factor_output ? 1.0 : 2.0) * value.elem(positions);
+      return;
     }
     for (index i = 0; i < p; ++i) {
       for (index j = 0; j < i; ++j) {
@@ -217,14 +262,15 @@ public:
     if (!B.is_finite()) throw std::range_error("LLt: triangular completion overflowed.");
 
     L = B;
-    if (standardize) {
+    if (!fixed_rows.is_empty()) {
       row_scale.set_size(p);
       scaled_norm.set_size(p);
-      for (index i = 0; i < p; ++i) {
+      for (index i : fixed_rows) {
         row_scale[i] = arma::abs(B.row(i)).max();
         L.row(i) /= row_scale[i];
         scaled_norm[i] = arma::norm(L.row(i), 2);
         L.row(i) /= scaled_norm[i];
+        L.row(i) *= sd[i];
       }
       if (arma::any(L.diag() <= 0.0)) {
         throw std::range_error("LLt: a normalized pivot underflowed.");
@@ -235,7 +281,7 @@ public:
     } else {
       arma::mat gram = L * L.t();
       gram.elem(constant_gram).zeros();
-      if (standardize) gram.diag().ones();
+      for (index i : fixed_rows) gram(i,i) = variances[i];
       if (!gram.is_finite() || arma::any(gram.diag() <= 0.0)) {
         throw std::range_error("LLt: a covariance is outside the finite range.");
       }
@@ -245,6 +291,13 @@ public:
 
   void dtransform(arguments_optim& x) override {
     const arma::vec seed = x.dtransparameters.elem(indices_in.elem(input_slots));
+    if (diagonal) {
+      diagonal_direction = diagonal_slope % seed;
+      arma::vec result(target.n_elem, arma::fill::zeros);
+      result.elem(positions) = diagonal_direction;
+      x.dtransparameters.elem(indices_out) = result;
+      return;
+    }
     factor_differential(seed, dB, dL, row_speed);
     x.dtransparameters.elem(indices_out) = arma::vectorise(output_differential(dL));
   }
@@ -261,6 +314,12 @@ public:
 
   void jacobian(arguments_optim&) override {
     jacob.zeros(target.n_elem, indices_in.n_elem);
+    if (diagonal) {
+      for (index k = 0; k < positions.n_elem; ++k) {
+        jacob(positions[k], input_slots[k]) = diagonal_slope[k];
+      }
+      return;
+    }
     arma::vec seed(positions.n_elem, arma::fill::zeros);
     arma::mat raw_dir, factor_dir;
     arma::vec speed;
@@ -296,7 +355,14 @@ inline LLt* choose_LLt(const Rcpp::List& setup) {
   if (output != "gram" && output != "factor") {
     throw std::invalid_argument("LLt: output must be 'gram' or 'factor'.");
   }
-  return new LLt(target, unit, output == "factor", in[0], out[0]);
+  arma::vec variances;
+  if (setup.containsElementNamed("variances")) {
+    variances = Rcpp::as<arma::vec>(setup["variances"]);
+    if (variances.n_elem != target.n_rows) {
+      throw std::invalid_argument("LLt: variances must have one entry per row.");
+    }
+  }
+  return new LLt(target, unit, output == "factor", in[0], out[0], variances);
 }
 
 #endif  // LATENT_TRANSFORMATIONS_LLT_H
