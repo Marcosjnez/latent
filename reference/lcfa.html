@@ -91,7 +91,7 @@ models using lavaan model syntax and the optimization infrastructure of
 <span>     parameterization <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>     likelihood <span class="op">=</span> <span class="cn">NULL</span>, se <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>     control <span class="op">=</span> <span class="cn">NULL</span>, message <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>     do.fit <span class="op">=</span> <span class="cn">TRUE</span>, control.moments <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span>     do.fit <span class="op">=</span> <span class="cn">TRUE</span>, control.moments <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span>, start <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -224,6 +224,14 @@ or direct FIML).</p></dd>
 <dd><p>Additional arguments passed to lavaan and the sample-statistic
 estimators where applicable.</p></dd>
 
+
+<dt id="arg-start">start<a class="anchor" aria-label="anchor" href="#arg-start"></a></dt>
+<dd><p>Optional named list of starting values, for example
+<code>start = list(lambda = L)</code> for a loading matrix <code>L</code>. Supply
+a complete block or use names or dimnames to set individual entries.
+Unspecified entries and entries set to <code>NA</code> keep their generated
+starting values. The supplied values apply to each random start.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -240,7 +248,7 @@ pivot. Fixed off-diagonal entries in a partially free matrix must be zero.
 A covariance label can be shared when it has the same Cholesky mapping,
 as with equal variances in a diagonal residual matrix or identical
 covariance matrices across groups.</p>
-<p>The <code>xpsi</code> and <code>xtheta</code> entries of <code>control$start</code> accept
+<p>The <code>xpsi</code> and <code>xtheta</code> entries of <code>start</code> accept
 compact coordinate vectors or square factors \(X\) representing
 <code>crossprod(X)</code>. For multiple groups, append the group label to the
 block name, for example <code>xtheta.Pasteur</code>.</p>

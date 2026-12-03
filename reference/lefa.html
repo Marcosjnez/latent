@@ -93,7 +93,7 @@ with <code><a href="lrotate.html">lrotate()</a></code>.</p>
 <span>     likelihood <span class="op">=</span> <span class="cn">NULL</span>, se <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>     message <span class="op">=</span> <span class="cn">FALSE</span>, do.fit <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>     mimic <span class="op">=</span> <span class="st">"latent"</span>, control.efa <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>     control.rotation <span class="op">=</span> <span class="cn">NULL</span>, control.moments <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span>     control.rotation <span class="op">=</span> <span class="cn">NULL</span>, control.moments <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span>, start <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -243,6 +243,15 @@ See <code><a href="lcfa.html">lcfa()</a></code> for details.</p></dd>
 projection are passed only to <code><a href="lrotate.html">lrotate()</a></code>. This includes the optional
 <code>oblique</code> block specification described in Details, which is never
 passed to <code><a href="lcfa.html">lcfa()</a></code>.</p></dd>
+
+
+<dt id="arg-start">start<a class="anchor" aria-label="anchor" href="#arg-start"></a></dt>
+<dd><p>Optional named list of starting values for the unrotated
+model and the rotation. For example, <code>start = list(lambda = L,
+X = diag(2))</code> supplies initial loadings and a two-factor rotation
+matrix. In a multigroup model, append the group label to the block name,
+for example <code>lambda.Pasteur</code> or <code>X.Pasteur</code>. Rotation starts
+are used when <code>do.fit = TRUE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

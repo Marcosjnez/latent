@@ -21,7 +21,7 @@ lefa(data = NULL, nfactors = 1L, estimator = "ml",
      likelihood = NULL, se = TRUE,
      message = FALSE, do.fit = TRUE,
      mimic = "latent", control.efa = NULL,
-     control.rotation = NULL, control.moments = NULL, ...)
+     control.rotation = NULL, control.moments = NULL, ..., start = NULL)
 ```
 
 ## Arguments
@@ -187,6 +187,15 @@ lefa(data = NULL, nfactors = 1L, estimator = "ml",
   This includes the optional `oblique` block specification described in
   Details, which is never passed to
   [`lcfa()`](https://marcosjnez.github.io/latent/reference/lcfa.md).
+
+- start:
+
+  Optional named list of starting values for the unrotated model and the
+  rotation. For example, `start = list(lambda = L, X = diag(2))`
+  supplies initial loadings and a two-factor rotation matrix. In a
+  multigroup model, append the group label to the block name, for
+  example `lambda.Pasteur` or `X.Pasteur`. Rotation starts are used when
+  `do.fit = TRUE`.
 
 ## Value
 

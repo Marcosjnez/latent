@@ -17,7 +17,7 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
      parameterization = NULL,
      likelihood = NULL, se = TRUE,
      control = NULL, message = FALSE,
-     do.fit = TRUE, control.moments = NULL, ...)
+     do.fit = TRUE, control.moments = NULL, ..., start = NULL)
 ```
 
 ## Arguments
@@ -154,6 +154,14 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
   Additional arguments passed to lavaan and the sample-statistic
   estimators where applicable.
 
+- start:
+
+  Optional named list of starting values, for example
+  `start = list(lambda = L)` for a loading matrix `L`. Supply a complete
+  block or use names or dimnames to set individual entries. Unspecified
+  entries and entries set to `NA` keep their generated starting values.
+  The supplied values apply to each random start.
+
 ## Value
 
 An S4 object of class `"lcfa"` for ordinary likelihood analyses, or
@@ -170,10 +178,10 @@ zero. A covariance label can be shared when it has the same Cholesky
 mapping, as with equal variances in a diagonal residual matrix or
 identical covariance matrices across groups.
 
-The `xpsi` and `xtheta` entries of `control$start` accept compact
-coordinate vectors or square factors \\X\\ representing `crossprod(X)`.
-For multiple groups, append the group label to the block name, for
-example `xtheta.Pasteur`.
+The `xpsi` and `xtheta` entries of `start` accept compact coordinate
+vectors or square factors \\X\\ representing `crossprod(X)`. For
+multiple groups, append the group label to the block name, for example
+`xtheta.Pasteur`.
 
 Positive polychoric and Yule models fit correlations, as does DWLS with
 standardized Pearson correlations. The loadings and residual covariances

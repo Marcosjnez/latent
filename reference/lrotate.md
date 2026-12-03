@@ -10,7 +10,7 @@ criteria.
 ``` r
 lrotate(fit = NULL, lambda = NULL, psi = NULL,
         projection = "oblq", rotation = "oblimin",
-        se = TRUE, do.fit = TRUE, control = NULL, ...)
+        se = TRUE, do.fit = TRUE, control = NULL, ..., start = NULL)
 ```
 
 ## Arguments
@@ -74,6 +74,14 @@ lrotate(fit = NULL, lambda = NULL, psi = NULL,
   matrices, are preserved. Group-specific lists are supported. The
   optional `oblique` argument specifies consecutive block sizes or lists
   of factor positions; see Details for its forms and validation.
+
+- start:
+
+  Optional named list of starting rotation matrices. Use
+  `start = list(X = diag(2L))` to start a two-factor rotation at the
+  identity. For multiple groups, use the corresponding block names, for
+  example `X.Pasteur`. Supplied entries apply to every start. `NA`
+  entries retain their randomly generated values.
 
 ## Value
 
