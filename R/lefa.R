@@ -21,7 +21,7 @@
 #'      likelihood = NULL, se = TRUE,
 #'      message = FALSE, do.fit = TRUE,
 #'      mimic = "latent", control.efa = NULL,
-#'      control.rotation = NULL, control.moments = NULL, ...)
+#'      control.rotation = NULL, control.moments = NULL, ..., start = NULL)
 #'
 #' @param data Optional data frame or matrix containing the observed variables.
 #'   Alternatively, sample.cov can be supplied.
@@ -82,6 +82,12 @@
 #'   \code{polyfast()} polychoric estimation. The two-step ACOV does not use
 #'   \code{cores} or explicit OpenMP. NULL uses the moment estimators' defaults.
 #'   See \code{lcfa()} for details.
+#' @param start Optional named list of starting values for the unrotated
+#'   model and the rotation. For example, \code{start = list(lambda = L,
+#'   X = diag(2))} supplies initial loadings and a two-factor rotation
+#'   matrix. In a multigroup model, append the group label to the block name,
+#'   for example \code{lambda.Pasteur} or \code{X.Pasteur}. Rotation starts
+#'   are used when \code{do.fit = TRUE}.
 #' @param ... Additional arguments. CFA/lavaan arguments are passed to
 #'   \code{lcfa()}; arguments required by the selected rotation criterion or
 #'   projection are passed only to \code{lrotate()}. This includes the optional
@@ -177,7 +183,7 @@ lefa <- function(data = NULL, nfactors = 1L, estimator = "ml",
                  message = FALSE, do.fit = TRUE,
                  mimic = "latent", control.efa = NULL,
                  control.rotation = NULL, control.moments = NULL,
-                 ...) {
+                 ..., start = NULL) {
 
   #### Check input arguments ####
 
@@ -359,6 +365,13 @@ lefa <- function(data = NULL, nfactors = 1L, estimator = "ml",
   dots_split <- split_dots_lefa(dots = dots,
                                 projection = projection,
                                 rotation = rotation)
+
+  if(!is.null(start)) {
+    .check_start(start)
+    rotation_block <- names(start) == "X" | startsWith(names(start), "X.")
+    if(any(rotation_block)) dots_split$rotation$start <- start[rotation_block]
+    if(any(!rotation_block)) dots_split$cfa$start <- start[!rotation_block]
+  }
 
   #### Create the EFA model ####
 

@@ -16,7 +16,7 @@ lefa(data = NULL, nfactors = 1L, estimator = "ml",
      likelihood = NULL, se = TRUE,
      message = FALSE, do.fit = TRUE,
      mimic = "latent", control.efa = NULL,
-     control.rotation = NULL, control.moments = NULL, ...)
+     control.rotation = NULL, control.moments = NULL, ..., start = NULL)
 }
 \arguments{
 \item{data}{Optional data frame or matrix containing the observed variables.
@@ -109,6 +109,13 @@ See \code{lcfa()} for details.}
 projection are passed only to \code{lrotate()}. This includes the optional
 \code{oblique} block specification described in Details, which is never
 passed to \code{lcfa()}.}
+
+\item{start}{Optional named list of starting values for the unrotated
+model and the rotation. For example, \code{start = list(lambda = L,
+X = diag(2))} supplies initial loadings and a two-factor rotation
+matrix. In a multigroup model, append the group label to the block name,
+for example \code{lambda.Pasteur} or \code{X.Pasteur}. Rotation starts
+are used when \code{do.fit = TRUE}.}
 }
 \value{
 A fitted object of class \code{"lefa"}. The unrotated

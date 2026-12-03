@@ -128,6 +128,15 @@ fill_in <- function(lst, values, miss = NA) {
   args
 }
 
+.start_from_control <- function(start, control) {
+  previous <- control[["start"]]
+  if(is.null(previous)) return(start)
+  if(!is.null(start)) {
+    stop("Starting values were supplied twice. Use the start argument.")
+  }
+  previous
+}
+
 extract_unique_values <- function(chars, vals, miss = 0) {
 
   labels <- unique(as.character(unlist(chars, use.names = FALSE)))

@@ -854,6 +854,7 @@ unrestricted_model_multistep <- function(fit) {
 
   args$do.fit <- FALSE
   if("control" %in% function_args) args$control <- .se_rebuild_control(args$control, fit)
+  if("start" %in% function_args) args$start <- NULL
 
   if("se" %in% function_args) {
     args$se <- FALSE

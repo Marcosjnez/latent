@@ -19,7 +19,7 @@
 #'      parameterization = NULL,
 #'      likelihood = NULL, se = TRUE,
 #'      control = NULL, message = FALSE,
-#'      do.fit = TRUE, control.moments = NULL, ...)
+#'      do.fit = TRUE, control.moments = NULL, ..., start = NULL)
 #'
 #' @param data Optional data frame or matrix containing the observed variables.
 #'   If NULL, sample.cov and sample.nobs must be supplied.
@@ -65,6 +65,11 @@
 #'   CFA standard errors. Ordinary ML and direct FIML use information from the
 #'   likelihood; multistep analyses propagate the covariance of their parent
 #'   statistics with \code{se.multistep()}.
+#' @param start Optional named list of starting values, for example
+#'   \code{start = list(lambda = L)} for a loading matrix \code{L}. Supply
+#'   a complete block or use names or dimnames to set individual entries.
+#'   Unspecified entries and entries set to \code{NA} keep their generated
+#'   starting values. The supplied values apply to each random start.
 #' @param control Optional list of CFA optimization controls. These are
 #'   separate from \code{control.moments}. The default optimizer is L-BFGS.
 #' @param message Logical. Print progress messages.
@@ -92,7 +97,7 @@
 #' as with equal variances in a diagonal residual matrix or identical
 #' covariance matrices across groups.
 #'
-#' The \code{xpsi} and \code{xtheta} entries of \code{control$start} accept
+#' The \code{xpsi} and \code{xtheta} entries of \code{start} accept
 #' compact coordinate vectors or square factors \eqn{X} representing
 #' \code{crossprod(X)}. For multiple groups, append the group label to the
 #' block name, for example \code{xtheta.Pasteur}.
@@ -157,7 +162,7 @@ lcfa <- function(data = NULL, model = NULL, estimator = "ml",
                  likelihood = NULL, se = TRUE,
                  control = NULL, message = FALSE,
                  do.fit = TRUE, control.moments = NULL,
-                 ...) {
+                 ..., start = NULL) {
 
   #### Store original call ####
 
@@ -193,6 +198,9 @@ lcfa <- function(data = NULL, model = NULL, estimator = "ml",
   if(is.null(control)) {
     control <- list()
   }
+
+  start <- .start_from_control(start, control)
+  control$start <- NULL
 
   control.moments <- normalize_control_moments(control.moments)
 
@@ -340,7 +348,8 @@ lcfa <- function(data = NULL, model = NULL, estimator = "ml",
 
   full_model <- create_lcfa_model(dataList = dataList,
                                   model = model,
-                                  control = control)
+                                  control = control,
+                                  start = start)
   list2env(full_model, envir = environment())
   dataList$data_param <- data_param
 
@@ -1288,7 +1297,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
 
 #### Function to create the model ####
 
-create_lcfa_model <- function(dataList, model = NULL, control) {
+create_lcfa_model <- function(dataList, model = NULL, control, start = control[["start"]]) {
 
   #### Parameters from the sample statistics ####
 
@@ -1323,7 +1332,7 @@ create_lcfa_model <- function(dataList, model = NULL, control) {
 
   #### Custom initial values ####
 
-  start <- .lcfa_cholesky_starts(control$start, data_param$chol_blocks)
+  start <- .lcfa_cholesky_starts(start, data_param$chol_blocks)
   init_param <- custom_init_param(start, init_param)
 
   #### Result ####
@@ -1471,7 +1480,6 @@ lcfa_control <- function(control) {
   if(is.null(control$free_M)) control$free_M <- FALSE
   if(is.null(control$deltaparam)) control$deltaparam <- FALSE
   if(is.null(control$orth.lambda)) control$orth.lambda <- FALSE
-  if(is.null(control$start)) control$start <- NULL
 
   if(length(control$orth.lambda) != 1L ||
      !is.logical(control$orth.lambda) ||

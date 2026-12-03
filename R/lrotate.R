@@ -13,7 +13,7 @@
 #' @usage
 #' lrotate(fit = NULL, lambda = NULL, psi = NULL,
 #'         projection = "oblq", rotation = "oblimin",
-#'         se = TRUE, do.fit = TRUE, control = NULL, ...)
+#'         se = TRUE, do.fit = TRUE, control = NULL, ..., start = NULL)
 #'
 #' @param fit Optional fitted object inheriting from class \code{"lcfa"}.
 #' @param lambda Optional loading matrix or list of loading matrices. This is an
@@ -41,6 +41,11 @@
 #'   return the model specification. With a fitted \code{lcfa} input, the
 #'   unrestricted specification used for derivative calculations is returned.
 #' @param control List of optimization-control arguments.
+#' @param start Optional named list of starting rotation matrices. Use
+#'   \code{start = list(X = diag(2L))} to start a two-factor rotation at
+#'   the identity. For multiple groups, use the corresponding block names,
+#'   for example \code{X.Pasteur}. Supplied entries apply to every start.
+#'   \code{NA} entries retain their randomly generated values.
 #' @param ... Additional projection or rotation arguments shared by the
 #'   components to which they apply. Component-specific arguments take
 #'   precedence. Missing (or NULL) loading weights default to \code{1-target},
@@ -196,7 +201,7 @@
 #' @export
 lrotate <- function(fit = NULL, lambda = NULL, psi = NULL,
                     projection = "oblq", rotation = "oblimin",
-                    se = TRUE, do.fit = TRUE, control = NULL, ...) {
+                    se = TRUE, do.fit = TRUE, control = NULL, ..., start = NULL) {
 
   #### Check input arguments ####
 
@@ -250,6 +255,9 @@ lrotate <- function(fit = NULL, lambda = NULL, psi = NULL,
     control <- list()
   }
 
+  start <- .start_from_control(start, control)
+  control$start <- NULL
+
   #### Store original call ####
 
   mc <- match.call()
@@ -300,13 +308,14 @@ lrotate <- function(fit = NULL, lambda = NULL, psi = NULL,
                           rotation = rotation,
                           se = se,
                           do.fit = do.fit,
+                          start = start,
                           control = control),
                      dots)
 
   #### Create the model ####
 
   full_model <- create_lrotate_model(dataList = dataList,
-                                     control = control)
+                                     control = control, start = start)
 
   #### Create the manifold, transformation, and estimator structures ####
 
@@ -1364,7 +1373,7 @@ create_lrotate_source_model <- function(lambda, psi, alpha,
 
 #### Function to create the model ####
 
-create_lrotate_model <- function(dataList, control) {
+create_lrotate_model <- function(dataList, control, start = control[["start"]]) {
 
   data_param <- create_lrotate_data_param(dataList = dataList)
 
@@ -1389,7 +1398,7 @@ create_lrotate_model <- function(dataList, control) {
 
   #### Custom initial values ####
 
-  init_param <- custom_init_param(control$start, init_param)
+  init_param <- custom_init_param(start, init_param)
 
   # Recompute every transformed quantity from X after custom starts have been
   # inserted. The unrotated CFA parameters remain fixed at the supplied values.
@@ -2121,10 +2130,6 @@ lrotate_control <- function(control) {
 
   if(control$opt == "lbfgs") {
     control$opt <- "newton"
-  }
-
-  if(is.null(control$start)) {
-    control$start <- NULL
   }
 
   #### Result ####

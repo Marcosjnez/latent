@@ -14,7 +14,7 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
      parameterization = NULL,
      likelihood = NULL, se = TRUE,
      control = NULL, message = FALSE,
-     do.fit = TRUE, control.moments = NULL, ...)
+     do.fit = TRUE, control.moments = NULL, ..., start = NULL)
 }
 \arguments{
 \item{data}{Optional data frame or matrix containing the observed variables.
@@ -99,6 +99,12 @@ or direct FIML).}
 
 \item{...}{Additional arguments passed to lavaan and the sample-statistic
 estimators where applicable.}
+
+\item{start}{Optional named list of starting values, for example
+\code{start = list(lambda = L)} for a loading matrix \code{L}. Supply
+a complete block or use names or dimnames to set individual entries.
+Unspecified entries and entries set to \code{NA} keep their generated
+starting values. The supplied values apply to each random start.}
 }
 \value{
 An S4 object of class \code{"lcfa"} for ordinary likelihood
@@ -119,7 +125,7 @@ A covariance label can be shared when it has the same Cholesky mapping,
 as with equal variances in a diagonal residual matrix or identical
 covariance matrices across groups.
 
-The \code{xpsi} and \code{xtheta} entries of \code{control$start} accept
+The \code{xpsi} and \code{xtheta} entries of \code{start} accept
 compact coordinate vectors or square factors \eqn{X} representing
 \code{crossprod(X)}. For multiple groups, append the group label to the
 block name, for example \code{xtheta.Pasteur}.

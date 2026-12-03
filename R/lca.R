@@ -2923,6 +2923,23 @@ start_mvgaussian_lca <- function(param, dataList, rstarts) {
 
 }
 
+.check_start <- function(start) {
+
+  if(!is.list(start)) {
+    stop("start must be NULL or a named list.")
+  }
+
+  if(is.null(names(start)) ||
+     anyNA(names(start)) ||
+     any(names(start) == "") ||
+     anyDuplicated(names(start))) {
+    stop("start must have unique, non-empty names.")
+  }
+
+  invisible(NULL)
+
+}
+
 #### Function to replace starting values with custom values ####
 
 custom_init_param <- function(start, init_param) {
@@ -2937,15 +2954,7 @@ custom_init_param <- function(start, init_param) {
 
   }
 
-  if(!is.list(start)) {
-    stop("start must be NULL or a named list.")
-  }
-
-  if(is.null(names(start)) ||
-     any(names(start) == "") ||
-     anyDuplicated(names(start))) {
-    stop("start must have unique, non-empty names.")
-  }
+  .check_start(start)
 
   start_names <- names(start)
   start_names <- start_names[!vapply(start, is.null, logical(1L))]

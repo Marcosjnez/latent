@@ -35,13 +35,14 @@ fit <- lcfa(data = HolzingerSwineford1939,
             std.ov = std.ov,
             std.lv = std.lv,
             positive = TRUE,
-            penalties = TRUE,
+            penalties = list(logdet = list(w = 0.001)),
             meanstructure = meanstructure,
             likelihood = likelihood,
             se = "standard",
             do.fit = TRUE,
-            control = list(opt = "newton", step = "trust", tcg_maxit = 100L,
-                           start = start, rstarts = 1L, se_method = "RH"))
+            control = list(opt = "lbfgs",
+                           se_method = "KKT",
+                           rstarts = 10L))
 stopifnot(fit@Optim$convergence)
 latInspect(fit, "loglik")
 
