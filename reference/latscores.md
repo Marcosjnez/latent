@@ -153,9 +153,10 @@ including structural regressions when present. Scores are alpha + B'(y -
 mu). The full residual covariance Theta is retained. With exogenous
 predictors, the latent mean adds \\(I-B\_{struct})^{-1}\Gamma x\\. The
 observed mean adds this same offset multiplied by the loading matrix.
-With `meanstructure = FALSE`, predictors are centered on their fitted
-group means. Predictor values stay in their original units when the
-responses are standardized.
+With `meanstructure = FALSE`, ML centers predictors on their fitted
+group means. Conditional ULS and DWLS use the first-stage regression
+intercepts at zero predictor values. Predictors retain their original
+units when responses are standardized.
 
 Regression minimizes mean squared prediction error without a covariance
 constraint. Green minimizes its trace subject to B' Sigma B = Phi.

@@ -30,9 +30,10 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 - model:
 
   Confirmatory factor or latent structural equation model specified
-  using lavaan syntax. For continuous ML, a regression such as
-  `ability ~ age + education` estimates the effects of observed
-  exogenous predictors on a latent factor.
+  using lavaan syntax. With continuous ML, ULS, or DWLS, a regression
+  such as `ability ~ age + education` estimates the effects of observed
+  exogenous predictors on a latent factor. Both least-squares estimators
+  support ordinal indicators with `ordered = TRUE`.
 
 - estimator:
 
@@ -85,9 +86,11 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
   Missing-data method. `"ml"` uses direct pattern-likelihood FIML.
   `"fiml"` first estimates saturated incomplete-data moments with
   [`lmvnorm()`](https://marcosjnez.github.io/latent/reference/lmvnorm.md)
-  and then fits CFA as a deterministic multistep estimator. With
+  and then fits CFA as a deterministic multistep estimator. For ML with
   observed exogenous predictors, both `"ml"` and `"fiml"` use direct
-  conditional FIML.
+  conditional FIML. For ULS and DWLS with predictors,
+  `"pairwise.complete.obs"` uses the available responses and
+  `"complete.obs"` uses complete cases.
 
 - std.lv:
 
@@ -122,6 +125,14 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
   likelihood; multistep analyses propagate the covariance of their
   parent statistics with
   [`se.multistep()`](https://marcosjnez.github.io/latent/reference/se.multistep.md).
+  For ULS and DWLS with predictors, sandwich standard errors propagate
+  the full sampling covariance of the intercepts or thresholds, slopes,
+  and residual covariances or correlations. For continuous indicators
+  the default DWLS weights use normal-theory sampling variances. With
+  raw data, `se = "robust"` uses empirical sampling variances for the
+  weights as well as the empirical sampling covariance for the standard
+  errors. For ULS the sampling covariance is used only for the standard
+  errors.
 
 - control:
 
@@ -153,8 +164,8 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
   explicit OpenMP. NULL uses the moment estimators' own defaults,
   independently of `control`. Group suffixes and uncertainty propagation
   are set internally. This argument has no effect when no separate
-  moment estimator is fitted (for example, supplied sample moments or
-  direct FIML).
+  latent moment estimator is fitted (for example, supplied sample
+  moments, direct FIML, or ULS and DWLS with observed predictors).
 
 - ...:
 
@@ -171,9 +182,9 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 
 ## Value
 
-An S4 object of class `"lcfa"` for ordinary likelihood analyses, or
-`"multistep_lcfa"` when at least one parent object is marked for
-uncertainty propagation.
+An S4 object of class `"lcfa"` for ordinary likelihood analyses and
+conditional ULS or DWLS, or `"multistep_lcfa"` when at least one parent
+object is marked for uncertainty propagation.
 
 ## Details
 
@@ -224,14 +235,26 @@ and the conditional response covariance is \\\Lambda A\Psi
 A^T\Lambda^T+\Theta\\. `latInspect(fit, "Gamma", sort = FALSE)` returns
 the direct effects in model order. `latInspect(fit, "slopes")` returns
 their implied effects on the indicators. Use `start = list(Gamma = G)`
-for a starting matrix. With `meanstructure = FALSE`, fitting uses
-centered predictors and profiles out the response intercepts. In a
-multigroup model, specify a fixed-zero path such as `eta ~ 0*age` in a
-group with no predictor effects. Numeric columns, including precomputed
-contrasts and spline basis columns, can be predictors. `std.ov = TRUE`
-standardizes the responses and retains the supplied predictor units.
-With incomplete responses, request `missing = "ml"` to use the available
-indicators in each row. Rows with missing predictor values are excluded.
+for a starting matrix. With `meanstructure = FALSE`, ML centers the
+predictors and profiles out the response intercepts. Continuous ULS and
+DWLS retains the unrestricted first-stage intercepts at zero predictor
+values. In a multigroup model, specify a fixed-zero path such as
+`eta ~ 0*age` in a group with no predictor effects. Numeric columns,
+including precomputed contrasts and spline basis columns, can be
+predictors. `std.ov = TRUE` standardizes the continuous responses and
+retains the supplied predictor units. Rows with missing predictor values
+are excluded.
+
+Conditional ULS and DWLS compare first-stage response regressions with
+the slopes and residual covariances implied by the factor model. With
+ordinal indicators the fitted statistics are the probit thresholds and
+slopes and the residual polychoric correlations. ULS gives unit weight
+to each distinct statistic, counting each residual covariance or
+correlation once. Under the theta parameterization, each indicator slope
+is divided by the conditional standard deviation of its underlying
+response. `latInspect(fit, "slopes")` reports the slopes on this probit
+scale. `ordered = "yule"` estimates marginal associations and does not
+supply conditional regression slopes.
 
 Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
@@ -253,5 +276,16 @@ model.x <- 'visual =~ x1 + x2 + x3
             visual ~ ageyr'
 fit.x <- lcfa(model = model.x, data = HolzingerSwineford1939)
 latInspect(fit.x, "Gamma", sort = FALSE)
+
+fit.dwls <- lcfa(model = model.x, data = HolzingerSwineford1939,
+                 estimator = "dwls")
+latInspect(fit.dwls, "slopes", sort = FALSE)
+
+# ULS with ordered indicators
+ordinal <- lavaan::HolzingerSwineford1939
+items <- c("x1", "x2", "x3")
+ordinal[items] <- lapply(ordinal[items], function(x) ordered(cut(x, breaks = 3)))
+fit.uls <- lcfa(data = ordinal, model = model.x, estimator = "uls", ordered = TRUE)
+latInspect(fit.uls, "Gamma", sort = FALSE)
 } # }
 ```

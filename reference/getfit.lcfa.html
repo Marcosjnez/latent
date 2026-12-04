@@ -116,7 +116,10 @@ saturated model more than once.</p></dd>
   intercepts even when they are profiled out with <code>meanstructure = FALSE</code>.
   The reported <code>npar</code> counts the parameters estimated by the optimizer.
   SRMR summarizes residual covariance discrepancies, standardized by the
-  saturated conditional response variances.</p>
+  saturated conditional response variances.
+  Conditional ULS and DWLS report the unadjusted test statistic. The
+  independence model estimates the response regressions and fixes the
+  off-diagonal residual covariances to zero.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

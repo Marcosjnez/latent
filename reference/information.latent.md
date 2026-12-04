@@ -53,6 +53,9 @@ inverse is used.
 For ordinary CFA maximum-likelihood models, the Hessian is evaluated
 with the corresponding `cfa_ml` estimator because `cfa_fml` represents
 the fitted discrepancy function rather than the information contribution
-used for the covariance matrix. Conditional CFA models use the observed
+used for the covariance matrix. Conditional ML models use the observed
 Hessian of the fixed-predictor log-likelihood, summed across missingness
-patterns.
+patterns. Conditional ULS and DWLS propagate the full sampling
+covariance of the conditional moments through the estimating equations,
+including covariances between slopes, thresholds or intercepts, and
+residual association statistics.

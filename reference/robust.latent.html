@@ -114,7 +114,9 @@ directly from the observed data. Other latent models reuse a stored robust
 covariance when one is available. If no robust covariance has been defined,
 the information covariance is returned with a warning.</p>
 <p>Direct robust likelihood scores are not yet available for ordinary
-<code>"lcfa"</code> likelihood models.</p>
+<code>"lcfa"</code> likelihood models.
+For conditional ULS and DWLS, <code>robust()</code> and <code><a href="information.latent.html">information()</a></code> both use
+the joint sampling covariance of the moments supplied to the estimator.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

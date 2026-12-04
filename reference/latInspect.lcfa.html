@@ -95,10 +95,13 @@ block such as <code>"lambda"</code>, <code>"theta"</code>, <code>"psi"</code> or
 <code>"implied.thresholds"</code> or <code>"residuals"</code> for model moments.
 With observed predictors, <code>"Gamma"</code> returns their direct
 coefficients on the factors and <code>"slopes"</code> returns their implied
-coefficients on the indicators. The implied covariance is conditional
-on the predictors. Implied means refer to zero predictor values with
-<code>meanstructure = TRUE</code>, and to the group predictor means when
-the intercepts are profiled with <code>meanstructure = FALSE</code>.
+coefficients on the indicators, on the probit scale for ordinal ULS and DWLS.
+The implied covariance is conditional on the predictors. Implied
+intercepts refer to zero predictor values. With profiled intercepts
+(<code>meanstructure = FALSE</code>), ML reports means at the group predictor
+means and continuous ULS and DWLS report the first-stage regression intercepts.
+For conditional ULS and DWLS, <code>"W"</code> returns the diagonal weights
+named by sample statistic and <code>"weights"</code> returns the group weights.
 <code>"loglik"</code> and <code>"loss"</code> return fit components by group and
 overall. Log-likelihoods are available for likelihood estimators.
 Use <code>"convergence"</code>, <code>"gradient"</code> or <code>"elapsed"</code> for

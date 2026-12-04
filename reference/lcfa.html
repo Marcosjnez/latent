@@ -105,9 +105,10 @@ If NULL, sample.cov and sample.nobs must be supplied.</p></dd>
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>Confirmatory factor or latent structural equation model specified
-using lavaan syntax. For continuous ML, a regression such as
+using lavaan syntax. With continuous ML, ULS, or DWLS, a regression such as
 <code>ability ~ age + education</code> estimates the effects of observed
-exogenous predictors on a latent factor.</p></dd>
+exogenous predictors on a latent factor. Both least-squares estimators support ordinal
+indicators with <code>ordered = TRUE</code>.</p></dd>
 
 
 <dt id="arg-estimator">estimator<a class="anchor" aria-label="anchor" href="#arg-estimator"></a></dt>
@@ -161,8 +162,10 @@ penalty to the latent and residual correlation matrices.</p></dd>
 <dd><p>Missing-data method. <code>"ml"</code> uses direct
 pattern-likelihood FIML. <code>"fiml"</code> first estimates saturated
 incomplete-data moments with <code><a href="lmvnorm.html">lmvnorm()</a></code> and then fits CFA as a
-deterministic multistep estimator. With observed exogenous predictors,
-both <code>"ml"</code> and <code>"fiml"</code> use direct conditional FIML.</p></dd>
+deterministic multistep estimator. For ML with observed exogenous
+predictors, both <code>"ml"</code> and <code>"fiml"</code> use direct conditional
+FIML. For ULS and DWLS with predictors, <code>"pairwise.complete.obs"</code> uses
+the available responses and <code>"complete.obs"</code> uses complete cases.</p></dd>
 
 
 <dt id="arg-std-lv">std.lv<a class="anchor" aria-label="anchor" href="#arg-std-lv"></a></dt>
@@ -196,7 +199,14 @@ sample statistics. <code>"robust"</code> requests robust sampling covariance
 matrices where implemented. <code>FALSE</code> skips computation of the final
 CFA standard errors. Ordinary ML and direct FIML use information from the
 likelihood; multistep analyses propagate the covariance of their parent
-statistics with <code><a href="se.multistep.html">se.multistep()</a></code>.</p></dd>
+statistics with <code><a href="se.multistep.html">se.multistep()</a></code>. For ULS and DWLS with predictors,
+sandwich standard errors propagate the full sampling covariance of the
+intercepts or thresholds, slopes, and residual covariances or correlations.
+For continuous indicators the default DWLS weights use normal-theory
+sampling variances. With raw data, <code>se = "robust"</code> uses empirical
+sampling variances for the weights as well as the empirical sampling
+covariance for the standard errors.
+For ULS the sampling covariance is used only for the standard errors.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -222,8 +232,8 @@ polychoric estimation. The two-step ACOV does not use <code>cores</code> or
 explicit OpenMP. NULL uses the moment estimators' own defaults, independently
 of <code>control</code>. Group suffixes and uncertainty
 propagation are set internally. This argument has no effect when no
-separate moment estimator is fitted (for example, supplied sample moments
-or direct FIML).</p></dd>
+separate <span class="pkg">latent</span> moment estimator is fitted (for example, supplied
+sample moments, direct FIML, or ULS and DWLS with observed predictors).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -242,8 +252,8 @@ starting values. The supplied values apply to each random start.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An S4 object of class <code>"lcfa"</code> for ordinary likelihood
-  analyses, or <code>"multistep_lcfa"</code> when at least one parent object is
-  marked for uncertainty propagation.</p>
+  analyses and conditional ULS or DWLS, or <code>"multistep_lcfa"</code> when at
+  least one parent object is marked for uncertainty propagation.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -293,15 +303,25 @@ covariance is \(\Lambda A\Psi A^T\Lambda^T+\Theta\).
 <code>latInspect(fit, "Gamma", sort = FALSE)</code> returns the direct effects
 in model order. <code>latInspect(fit, "slopes")</code> returns their implied
 effects on the indicators. Use <code>start = list(Gamma = G)</code> for a
-starting matrix. With <code>meanstructure = FALSE</code>, fitting uses centered
-predictors and profiles out the response intercepts.
+starting matrix. With <code>meanstructure = FALSE</code>, ML centers the
+predictors and profiles out the response intercepts. Continuous ULS and DWLS
+retains the unrestricted first-stage intercepts at zero predictor values.
 In a multigroup model, specify a fixed-zero path such as
 <code>eta ~ 0*age</code> in a group with no predictor effects.
 Numeric columns, including precomputed contrasts and spline basis
 columns, can be predictors. <code>std.ov = TRUE</code> standardizes the
-responses and retains the supplied predictor units. With incomplete
-responses, request <code>missing = "ml"</code> to use the available indicators
-in each row. Rows with missing predictor values are excluded.</p>
+continuous responses and retains the supplied predictor units. Rows with
+missing predictor values are excluded.</p>
+<p>Conditional ULS and DWLS compare first-stage response regressions with the
+slopes and residual covariances implied by the factor model. With ordinal
+indicators the fitted statistics are the probit thresholds and slopes
+and the residual polychoric correlations. ULS gives unit weight to each
+distinct statistic, counting each residual covariance or correlation once.
+Under the theta parameterization, each indicator
+slope is divided by the conditional standard deviation of its underlying
+response. <code>latInspect(fit, "slopes")</code> reports the slopes on this
+probit scale. <code>ordered = "yule"</code> estimates marginal associations
+and does not supply conditional regression slopes.</p>
 <p>Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
 <code>lmvnorm</code> source object in <code>extra</code>; its uncertainty is propagated
@@ -322,6 +342,17 @@ automatically.</p>
 <span class="r-in"><span><span class="st">            visual ~ ageyr'</span></span></span>
 <span class="r-in"><span><span class="va">fit.x</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>model <span class="op">=</span> <span class="va">model.x</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit.x</span>, <span class="st">"Gamma"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">fit.dwls</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>model <span class="op">=</span> <span class="va">model.x</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span>,</span></span>
+<span class="r-in"><span>                 estimator <span class="op">=</span> <span class="st">"dwls"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit.dwls</span>, <span class="st">"slopes"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># ULS with ordered indicators</span></span></span>
+<span class="r-in"><span><span class="va">ordinal</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lavaan/man/HolzingerSwineford1939.html" class="external-link">HolzingerSwineford1939</a></span></span></span>
+<span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ordinal</span><span class="op">[</span><span class="va">items</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ordinal</span><span class="op">[</span><span class="va">items</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">ordered</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">x</span>, breaks <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit.uls</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>data <span class="op">=</span> <span class="va">ordinal</span>, model <span class="op">=</span> <span class="va">model.x</span>, estimator <span class="op">=</span> <span class="st">"uls"</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit.uls</span>, <span class="st">"Gamma"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
