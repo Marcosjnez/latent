@@ -10,6 +10,12 @@
 #'   block such as \code{"lambda"}, \code{"theta"}, \code{"psi"} or
 #'   \code{"intercepts"}. Use \code{"implied"}, \code{"implied.means"},
 #'   \code{"implied.thresholds"} or \code{"residuals"} for model moments.
+#'   With observed predictors, \code{"Gamma"} returns their direct
+#'   coefficients on the factors and \code{"slopes"} returns their implied
+#'   coefficients on the indicators. The implied covariance is conditional
+#'   on the predictors. Implied means refer to zero predictor values with
+#'   \code{meanstructure = TRUE}, and to the group predictor means when
+#'   the intercepts are profiled with \code{meanstructure = FALSE}.
 #'   \code{"loglik"} and \code{"loss"} return fit components by group and
 #'   overall. Log-likelihoods are available for likelihood estimators.
 #'   Use \code{"convergence"}, \code{"gradient"} or \code{"elapsed"} for
@@ -53,12 +59,14 @@ latInspect.lcfa <- function(x, what = "est", sort = TRUE, ..., fit = x) {
   groups <- switch(what,
     labels =, est =, estimates =, parameters =, fixed =
       c("lambda_group", "theta_group", "psi_group", "alpha_group", "nu_group",
-        "B_group", "A_group", "latent_cov_group", "latent_means_group",
+        "B_group", "A_group", "Gamma_group", "latent_cov_group", "latent_means_group",
         "kappa_group", "delta_group"),
     rhat =, model =, implied =, implied.cov =, implied_cov = "model_group",
     lambda =, loadings = "lambda_group",
     psi = "psi_group",
     b =, beta =, structural.coefficients =, structural_coefficients = "B_group",
+    gamma = "Gamma_group",
+    slopes = "slopes_group",
     a =, structural.inverse =, structural_inverse = "A_group",
     latent.cov =, latent_cov =, cov.lv =, cov_lv =
       if(is.null(data_param$latent_cov_group)) "psi_group" else "latent_cov_group",

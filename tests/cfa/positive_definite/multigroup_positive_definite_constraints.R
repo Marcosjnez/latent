@@ -60,5 +60,6 @@ getfit(fit)
 fitmeasures(fit2, fit.measures = c("cfi", "tli", "rmsea", "srmr"))
 fitMeasures(fit2, c("logl", "unrestricted.logl", "baseline.chisq"))
 
-diag(lavaan::lavInspect(fit2, "est")$Pasteur$theta) # Unconstrained residual variances
+# Unconstrained residual variances:
+diag(lavaan::lavInspect(fit2, "est")$Pasteur$theta)
 det(inspect(fit2, what = "est")$Pasteur$theta)

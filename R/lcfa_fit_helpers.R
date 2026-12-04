@@ -243,29 +243,41 @@ lcfa_independence_loglik <- function(fit) {
     if(isTRUE(fit@dataList$direct_fiml)) {
 
       X <- fit@dataList$data_per_group[[i]]
+      design <- NULL
+      if(isTRUE(fit@dataList$conditional_x)) {
+        rows <- lcfa_group_rows(data = fit@dataList$data, group = fit@dataList$group,
+                                group_label = fit@dataList$group_label, i = i,
+                                ngroups = ngroups)
+        design <- cbind(1, as.matrix(fit@dataList$data[
+          rows, fit@dataList$x_names[[i]], drop = FALSE
+        ]))
+      }
       loglik <- 0
 
       for(j in seq_len(ncol(X))) {
 
         x <- X[[j]]
-        x <- x[is.finite(x)]
+        observed <- is.finite(x)
+        x <- x[observed]
 
         if(length(x) < 2L) {
           loglik <- NA_real_
           break
         }
 
-        mu <- mean(x)
-        variance <- mean((x-mu)^2)
+        residuals <- if(is.null(design)) {
+          x-mean(x)
+        } else {
+          stats::lm.fit(design[observed, , drop = FALSE], x)$residuals
+        }
+        variance <- mean(residuals^2)
 
         if(!is.finite(variance) || variance <= 0) {
           loglik <- NA_real_
           break
         }
 
-        loglik <- loglik-0.5*sum(
-          log(2*pi)+log(variance)+(x-mu)^2/variance
-        )
+        loglik <- loglik-0.5*length(x)*(log(2*pi)+log(variance)+1)
 
       }
 
@@ -349,10 +361,15 @@ lcfa_fit_matrix <- function(fit, compute_h1 = TRUE) {
   total_nobs <- sum(unlist(fit@dataList$nobs))
   if(likelihood_model) {
 
-    result["loglik_base", ] <-
-      lcfa_independence_loglik(fit)
+    if(!isTRUE(fit@dataList$conditional_x) || isTRUE(fit@dataList$direct_fiml)) {
+      result["loglik_base", ] <- lcfa_independence_loglik(fit)
+    }
 
-    if(isTRUE(fit@dataList$direct_fiml)) {
+    if(isTRUE(fit@dataList$direct_fiml) && isTRUE(fit@dataList$conditional_x)) {
+      # The scaffold fits the saturated regression and residual covariance
+      # jointly across response-missingness patterns in each group.
+      result["loglik_sat", ] <- fit@dataList$LAV@h1$logl$loglik.group
+    } else if(isTRUE(fit@dataList$direct_fiml)) {
 
       # The saturated model has one distribution per group across all patterns.
       result["loglik_sat", ] <- NA_real_
@@ -413,6 +430,11 @@ lcfa_residuals <- function(fit) {
   group_labels <- lcfa_group_display_labels(fit)
   result <- vector("list", fit@dataList$ngroups)
   names(result) <- group_labels
+  conditional <- isTRUE(fit@dataList$conditional_x)
+  if(conditional) {
+    h1 <- lavaan::lavInspect(fit@dataList$LAV, "h1",
+                             drop.list.single.group = FALSE)
+  }
 
   for(i in seq_len(fit@dataList$ngroups)) {
 
@@ -421,6 +443,10 @@ lcfa_residuals <- function(fit) {
 
     model_cov <- fit@transformed_pars[[model_name]]
     sample_cov <- fit@dataList$sample.cov[[i]]
+    if(conditional) {
+      items <- rownames(model_cov)
+      sample_cov <- h1[[i]]$res.cov[items, items, drop = FALSE]
+    }
 
     covariance <- sample_cov-model_cov
     dimnames(covariance) <- dimnames(model_cov)
@@ -432,6 +458,7 @@ lcfa_residuals <- function(fit) {
        isTRUE(fit@dataList$meanstructure)) {
 
       sample_mean <- fit@dataList$sample.mean[[i]]
+      if(conditional) sample_mean <- h1[[i]]$res.int
       model_mean <- c(fit@transformed_pars[[meanshat_name]])
       names(model_mean) <- rownames(fit@transformed_pars[[meanshat_name]])
       means <- sample_mean[names(model_mean)]-model_mean
@@ -460,6 +487,12 @@ lcfa_residuals <- function(fit) {
       means = means,
       thresholds = thresholds
     )
+    if(conditional) {
+      slopes <- fit@transformed_pars[[data_param$slopes_group[i]]]
+      result[[i]]$slopes <- h1[[i]]$res.slopes[
+        rownames(slopes), colnames(slopes), drop = FALSE
+      ]-slopes
+    }
 
   }
 

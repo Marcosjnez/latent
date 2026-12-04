@@ -19,7 +19,9 @@ if (!methods::isClass("latscores")) {
 #' @param data Raw observations; NULL uses the original fitting data. A matrix
 #'   or data frame is accepted. For multiple groups, use the fitting group
 #'   column, or a named list of matrices/data frames (one per fitted group).
-#'   Columns are matched by name. An unnamed matrix must be in indicator order.
+#'   Columns are matched by name. For a conditional model, include the fitted
+#'   exogenous predictors. In an unnamed matrix, supply the indicators in model
+#'   order followed by the predictors in the column order of Gamma.
 #' @param method One of "regression", "tenBerge", "Bartlett", "Harman", or
 #'   "Green", ignoring case. "determinant", "Krijnen", and "McDonald" are
 #'   aliases for tenBerge; "OLS" is an alias for Harman.
@@ -29,7 +31,9 @@ if (!methods::isClass("latscores")) {
 #' @param missing "patterns" uses each person's observed indicators;
 #'   "complete" returns NA scores for incomplete rows without deleting them.
 #'   Regression permits any pattern, including no observed indicators (the
-#'   fitted latent mean). Other methods require full column rank within every
+#'   fitted latent mean at that person's predictor values). Missing exogenous
+#'   predictors give missing scores and prediction errors for that row.
+#'   Other methods require full column rank within every
 #'   scored pattern and stop if that requirement is not met.
 #' @param center,scale Optional raw-data centering and scaling constants, as
 #'   vectors in indicator order (or named vectors), or lists by fitted group.
@@ -47,6 +51,12 @@ if (!methods::isClass("latscores")) {
 #' Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov, including
 #'   structural regressions when present. Scores are alpha + B'(y - mu).
 #'   The full residual covariance Theta is retained.
+#'   With exogenous predictors, the latent mean adds
+#'   \eqn{(I-B_{struct})^{-1}\Gamma x}. The observed mean adds this same
+#'   offset multiplied by the loading matrix.
+#'   With \code{meanstructure = FALSE}, predictors are centered on their fitted
+#'   group means. Predictor values stay in their original units when the
+#'   responses are standardized.
 #'
 #' Regression minimizes mean squared prediction error without a covariance
 #' constraint. Green minimizes its trace subject to B' Sigma B = Phi.
@@ -192,9 +202,11 @@ create_latscores_dataList <- function(fit, data, center, scale, control) {
   groups <- if (ng == 1L) "1" else as.character(d$group_label)
   blocks <- if (ng == 1L) "scores" else paste0("scores.", groups)
   std <- isTRUE(source@modelInfo$control_optimizer$std.ov)
+  conditional <- isTRUE(d$conditional_x)
   original <- d$args$data
   has_original <- is.data.frame(original) || is.matrix(original)
-  stored_std <- std && d$missing %in% c("ml", "fiml") && !has_original
+  stored_std <- std && !has_original &&
+    (d$missing %in% c("ml", "fiml") || (conditional && !is.null(d$data)))
   default_data <- is.null(data)
   if (is.null(data)) data <- if (has_original) original else d$data
   if (is.null(data)) stop("No raw data were retained; supply data.")
@@ -223,8 +235,20 @@ create_latscores_dataList <- function(fit, data, center, scale, control) {
     lapply(groups, function(a) x[g == a, , drop = FALSE])
   }
   raw <- split_data(data)
+  if (conditional && has_original) {
+    # lcfa standardizes after dropping rows with missing predictors or responses.
+    original <- as.data.frame(original)
+    original <- original[match(rownames(d$data), rownames(original)), , drop = FALSE]
+  }
   training <- if (has_original) split_data(original) else d$data_per_group
   if (is.null(training)) training <- rep(list(NULL), ng)
+  sample_mean <- d$args$sample.mean
+  if (conditional && d$sample_stats_only && !is.null(sample_mean)) {
+    joint_names <- Map(c, d$item_label, d$x_names)
+    sample_mean <- latent::normalize_lcfa_sample_mean(sample_mean, joint_names, ng,
+      d$group_label, d$meanstructure, std.ov = FALSE)
+    sample_mean <- Map(`[`, sample_mean, d$item_label)
+  }
 
   block <- function(pars, map, key, g, fallback = NULL) {
     for (field in c(key, fallback)) {
@@ -260,18 +284,18 @@ create_latscores_dataList <- function(fit, data, center, scale, control) {
   select <- function(x, items) {
     if (!is.matrix(x) && !is.data.frame(x)) stop("Each data group must be a matrix or data frame.")
     if (is.null(colnames(x))) {
-      if (ncol(x) != length(items)) stop("An unnamed matrix must have one column per indicator.")
+      if (ncol(x) != length(items)) stop("An unnamed matrix must have one column per model variable.")
       colnames(x) <- items
     }
     if (anyNA(colnames(x)) || anyDuplicated(colnames(x)) ||
-        !all(items %in% colnames(x))) stop("Data columns must include the model's unique indicator names.")
+        !all(items %in% colnames(x))) stop("Data columns must include the model's unique indicator and predictor names.")
     x <- x[, items, drop = FALSE]
     if (is.data.frame(x) && !all(vapply(x, is.numeric, logical(1L)))) {
-      stop("All scored indicators must be numeric continuous variables.")
+      stop("All scored variables must be numeric.")
     }
     x <- as.matrix(x)
     if (!length(x)) storage.mode(x) <- "double"
-    if (!is.numeric(x) || any(is.infinite(x))) stop("Indicators must be numeric without infinite values.")
+    if (!is.numeric(x) || any(is.infinite(x))) stop("Scored variables must be numeric without infinite values.")
     x
   }
 
@@ -310,14 +334,19 @@ create_latscores_dataList <- function(fit, data, center, scale, control) {
       mu <- c(nu) + c(L %*% a)
     }
     if (length(mu) != p || any(!is.finite(mu))) stop("Invalid fitted observed means.")
-    X <- select(raw[[g]], items)
+    predictors <- d$x_names[[g]]
+    X <- select(raw[[g]], c(items, predictors))
+    if (conditional) {
+      Z <- X[, predictors, drop = FALSE]
+      X <- X[, items, drop = FALSE]
+    }
     train <- if (is.null(training[[g]])) NULL else select(training[[g]], items)
     c0 <- option(center, g, items)
     s0 <- option(scale, g, items)
 
     # Obtain the original training moments only when they are actually needed.
     train_mean <- if (!is.null(train) && nrow(train)) colMeans(train, na.rm = TRUE) else NULL
-    if (is.null(train_mean)) train_mean <- option(d$args$sample.mean, g, items)
+    if (is.null(train_mean)) train_mean <- option(sample_mean, g, items)
     if (is.null(s0)) {
       s0 <- rep(1, p)
       if (std && !stored_std) {
@@ -347,6 +376,13 @@ create_latscores_dataList <- function(fit, data, center, scale, control) {
     raw[[g]] <- X
     models[[g]] <- list(lambda = L, latent_cov = P, theta = T,
                          model = S, latent_means = stats::setNames(c(a), factors))
+    if (conditional) {
+      if (!d$meanstructure) Z <- sweep(Z, 2L, d$x_mean[[g]][predictors], "-")
+      latent_slopes <- block(fit@transformed_pars, factor_map, "latent_slopes_group", g, "Gamma_group")
+      slopes <- block(source@transformed_pars, source_map, "slopes_group", g)
+      models[[g]]$latent_offset <- tcrossprod(Z, latent_slopes[, predictors, drop = FALSE])
+      centered[[g]] <- centered[[g]] - tcrossprod(Z, slopes[items, predictors, drop = FALSE])
+    }
     index <- if (is.null(orderings)) seq_len(q) else orderings[[g]]
     direction <- signs[[factor_map$lambda_group[g]]]
     direction <- if (is.null(direction)) rep(1, q) else direction[1L, ]
@@ -440,13 +476,17 @@ fit_latscores <- function(dataList, modelInfo) {
     m <- dataList$models[[g]]
     q <- ncol(m$lambda)
     F <- matrix(NA_real_, nrow(X), q, dimnames = list(rownames(X), colnames(m$lambda)))
-    if (anyNA(X)) {
-      key <- do.call(paste, unname(as.list(as.data.frame(is.na(X)))))
-      membership <- match(key, unique(key))
-      rows_by_pattern <- split(seq_len(nrow(X)), factor(membership, levels = seq_len(max(membership))))
+    rows <- seq_len(nrow(X))
+    if (!is.null(m$latent_offset)) rows <- rows[stats::complete.cases(m$latent_offset)]
+    membership <- rep.int(NA_integer_, nrow(X))
+    if (length(rows) && anyNA(X)) {
+      key <- do.call(paste, unname(as.list(as.data.frame(is.na(X[rows, , drop = FALSE])))))
+      index <- match(key, unique(key))
+      membership[rows] <- index
+      rows_by_pattern <- split(rows, index)
     } else {
-      membership <- rep.int(1L, nrow(X))
-      rows_by_pattern <- if (nrow(X)) list(seq_len(nrow(X))) else list()
+      membership[rows] <- 1L
+      rows_by_pattern <- if (length(rows)) list(rows) else list()
     }
     pats <- wts <- vector("list", length(rows_by_pattern))
     for (k in seq_along(rows_by_pattern)) {
@@ -467,6 +507,7 @@ fit_latscores <- function(dataList, modelInfo) {
       wts[[k]] <- B
       F[rows, ] <- sweep(X[rows, obs, drop = FALSE] %*% B, 2L, m$latent_means, "+")
     }
+    if (!is.null(m$latent_offset)) F <- F + m$latent_offset
     names(pats) <- names(wts) <- if (length(pats)) paste0("pattern", seq_along(pats)) else character(0L)
     names(membership) <- rownames(X)
     scores[[g]] <- F; weights[[g]] <- wts
@@ -552,6 +593,7 @@ vcov.latscores <- function(object, person = NULL, group = NULL, ...) {
   if (!is.numeric(person) || length(person) != 1L || !is.finite(person) ||
       person != as.integer(person) || person < 1L || person > object@dataList$nobs[[group]]) stop("Invalid person row number.")
   block <- out$case_pattern[[group]][person]
+  if (is.na(block)) stop("Prediction errors are unavailable when exogenous predictors are missing.")
   E <- out$VCOV[[group]][[block]]
   if (is.null(E)) stop("This person has no scores under missing = 'complete'.")
   E

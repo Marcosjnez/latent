@@ -39,5 +39,6 @@ When no active constraint is found, the ordinary Hessian inverse is used.
 For ordinary CFA maximum-likelihood models, the Hessian is evaluated with the
 corresponding \code{cfa_ml} estimator because \code{cfa_fml} represents the
 fitted discrepancy function rather than the information contribution used
-for the covariance matrix.
+for the covariance matrix. Conditional CFA models use the observed Hessian
+of the fixed-predictor log-likelihood, summed across missingness patterns.
 }

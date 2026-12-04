@@ -26,3 +26,10 @@ A named numeric vector containing model dimensions and available fit
 \description{
 Fit Indices for CFA Models
 }
+\details{
+For conditional ML, AIC and BIC count the unrestricted response
+  intercepts even when they are profiled out with \code{meanstructure = FALSE}.
+  The reported \code{npar} counts the parameters estimated by the optimizer.
+  SRMR summarizes residual covariance discrepancies, standardized by the
+  saturated conditional response variances.
+}

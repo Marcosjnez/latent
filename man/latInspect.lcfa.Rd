@@ -14,6 +14,12 @@
 block such as \code{"lambda"}, \code{"theta"}, \code{"psi"} or
 \code{"intercepts"}. Use \code{"implied"}, \code{"implied.means"},
 \code{"implied.thresholds"} or \code{"residuals"} for model moments.
+With observed predictors, \code{"Gamma"} returns their direct
+coefficients on the factors and \code{"slopes"} returns their implied
+coefficients on the indicators. The implied covariance is conditional
+on the predictors. Implied means refer to zero predictor values with
+\code{meanstructure = TRUE}, and to the group predictor means when
+the intercepts are profiled with \code{meanstructure = FALSE}.
 \code{"loglik"} and \code{"loss"} return fit components by group and
 overall. Log-likelihoods are available for likelihood estimators.
 Use \code{"convergence"}, \code{"gradient"} or \code{"elapsed"} for

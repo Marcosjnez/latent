@@ -29,7 +29,8 @@
 #' For ordinary CFA maximum-likelihood models, the Hessian is evaluated with the
 #' corresponding \code{cfa_ml} estimator because \code{cfa_fml} represents the
 #' fitted discrepancy function rather than the information contribution used
-#' for the covariance matrix.
+#' for the covariance matrix. Conditional CFA models use the observed Hessian
+#' of the fixed-predictor log-likelihood, summed across missingness patterns.
 #'
 #' @aliases information
 #' @param x Fitted model or collection of fitted models passed to the method.
@@ -202,6 +203,11 @@ information.latent <- function(x, ..., fit = x) {
 
     if(identical(estimator, "cfa_fml")) {
       fit_information@modelInfo$control_estimator[[i]]$estimator <- "cfa_ml"
+    } else if(identical(estimator, "cfa_fml_x")) {
+      # Use the conditional negative log-likelihood Hessian. The optimizer
+      # weights the same discrepancy by n / total_nobs for each pattern.
+      pattern_n <- fit_information@modelInfo$control_estimator[[i]]$n
+      fit_information@modelInfo$control_estimator[[i]]$w <- pattern_n/2
     }
 
   }

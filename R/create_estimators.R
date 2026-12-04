@@ -79,6 +79,7 @@ create_estimators <- function(estimators, structures) {
       cfa_dwls_poly      = c("q", "w", "p", "W", "w_thresholds"),
       cfa_ml             = c("p", "w", "n"),
       cfa_fml            = c("p", "w", "n"),
+      cfa_fml_x          = c("p", "w", "n", "mean_x", "Sxx", "Syx"),
       stop("Unknown estimator: ", estimator)
     )
 

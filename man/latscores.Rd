@@ -32,7 +32,9 @@ latscores(
 \item{data}{Raw observations; NULL uses the original fitting data. A matrix
 or data frame is accepted. For multiple groups, use the fitting group
 column, or a named list of matrices/data frames (one per fitted group).
-Columns are matched by name. An unnamed matrix must be in indicator order.}
+Columns are matched by name. For a conditional model, include the fitted
+exogenous predictors. In an unnamed matrix, supply the indicators in model
+order followed by the predictors in the column order of Gamma.}
 
 \item{method}{One of "regression", "tenBerge", "Bartlett", "Harman", or
 "Green", ignoring case. "determinant", "Krijnen", and "McDonald" are
@@ -45,7 +47,9 @@ from estimating loadings, covariances, means, or standardization constants.}
 \item{missing}{"patterns" uses each person's observed indicators;
 "complete" returns NA scores for incomplete rows without deleting them.
 Regression permits any pattern, including no observed indicators (the
-fitted latent mean). Other methods require full column rank within every
+fitted latent mean at that person's predictor values). Missing exogenous
+predictors give missing scores and prediction errors for that row.
+Other methods require full column rank within every
 scored pattern and stop if that requirement is not met.}
 
 \item{center, scale}{Optional raw-data centering and scaling constants, as
@@ -104,6 +108,12 @@ closed-form weights. No numerical optimization or score Hessian is needed.
 Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov, including
   structural regressions when present. Scores are alpha + B'(y - mu).
   The full residual covariance Theta is retained.
+  With exogenous predictors, the latent mean adds
+  \eqn{(I-B_{struct})^{-1}\Gamma x}. The observed mean adds this same
+  offset multiplied by the loading matrix.
+  With \code{meanstructure = FALSE}, predictors are centered on their fitted
+  group means. Predictor values stay in their original units when the
+  responses are standardized.
 
 Regression minimizes mean squared prediction error without a covariance
 constraint. Green minimizes its trace subject to B' Sigma B = Phi.

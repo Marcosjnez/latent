@@ -126,13 +126,15 @@ sort_latent <- function(fit) {
       }
       Xinv_name <- if(rotation) data_param$Xinv_group[i] else character(0L)
       covariance_names <- unique(c(psi_name, latent_cov_name))
-      means_names <- unique(c(alpha_name, latent_means_name))
+      factor_row_blocks <- unique(c(alpha_name, latent_means_name,
+                                    data_param$Gamma_group[i],
+                                    data_param$latent_slopes_group[i]))
       structural_names <- unique(c(B_name, A_name))
-      row_factor_names <- unique(c(covariance_names, means_names,
+      row_factor_names <- unique(c(covariance_names, factor_row_blocks,
                                    structural_names, Xinv_name))
       column_factor_names <- unique(c(lambda_name, covariance_names,
                                       structural_names, X_name))
-      blocks <- intersect(unique(c(lambda_name, covariance_names, means_names,
+      blocks <- intersect(unique(c(lambda_name, covariance_names, factor_row_blocks,
                                    structural_names, X_name, Xinv_name)),
                           names(result$transformed_pars))
 

@@ -24,18 +24,23 @@
 #' @param data Optional data frame or matrix containing the observed variables.
 #'   If NULL, sample.cov and sample.nobs must be supplied.
 #' @param model Confirmatory factor or latent structural equation model specified
-#'   using lavaan syntax.
+#'   using lavaan syntax. For continuous ML, a regression such as
+#'   \code{ability ~ age + education} estimates the effects of observed
+#'   exogenous predictors on a latent factor.
 #' @param estimator Estimation method. Available options include \code{"ml"},
 #'   \code{"uls"}, and \code{"dwls"}. The value \code{"fiml"} requests
-#'   direct pattern-likelihood FIML unless \code{missing = "fiml"} is
-#'   supplied explicitly.
+#'   direct pattern-likelihood FIML by default. See \code{missing} for
+#'   the treatment of incomplete responses.
 #' @param ordered Logical value indicating whether indicators are ordinal. The
 #'   character value \code{"yule"} requests Yule correlations.
 #' @param group Optional character string identifying the grouping variable.
 #' @param sample.cov Optional sample covariance matrix or list of covariance
-#'   matrices. Used when data is NULL.
+#'   matrices. Used when data is NULL. Models with observed predictors need
+#'   the joint covariance matrix of the indicators and predictors, including
+#'   their cross-covariances.
 #' @param sample.mean Optional sample mean vector or list of vectors. Required
-#'   when data is NULL and meanstructure = TRUE.
+#'   when data is NULL and meanstructure = TRUE. Include the predictor means
+#'   in a model with observed predictors.
 #' @param sample.nobs Optional number of observations, or one value per group,
 #'   used when data is NULL.
 #' @param positive Logical. If \code{TRUE}, estimate the residual and latent
@@ -48,7 +53,8 @@
 #' @param missing Missing-data method. \code{"ml"} uses direct
 #'   pattern-likelihood FIML. \code{"fiml"} first estimates saturated
 #'   incomplete-data moments with \code{lmvnorm()} and then fits CFA as a
-#'   deterministic multistep estimator.
+#'   deterministic multistep estimator. With observed exogenous predictors,
+#'   both \code{"ml"} and \code{"fiml"} use direct conditional FIML.
 #' @param std.lv Logical. Standardize latent variables.
 #' @param std.ov Logical. Standardize observed variables. With direct or
 #'   saturated-moment FIML, raw variables are standardized within
@@ -131,6 +137,25 @@
 #' thresholds are computed from the unstandardized thresholds, model-implied
 #' means, and model-implied variances.
 #'
+#' With observed exogenous predictors \eqn{x}, the structural equation is
+#' \deqn{\eta=\alpha+B\eta+\Gamma x+\zeta.}
+#' Rows of \code{Gamma} correspond to factors and columns to predictors.
+#' The conditional response intercept is \eqn{\nu+\Lambda A\alpha}, the
+#' response slopes are \eqn{\Lambda A\Gamma}, and the conditional response
+#' covariance is \eqn{\Lambda A\Psi A^T\Lambda^T+\Theta}.
+#' \code{latInspect(fit, "Gamma", sort = FALSE)} returns the direct effects
+#' in model order. \code{latInspect(fit, "slopes")} returns their implied
+#' effects on the indicators. Use \code{start = list(Gamma = G)} for a
+#' starting matrix. With \code{meanstructure = FALSE}, fitting uses centered
+#' predictors and profiles out the response intercepts.
+#' In a multigroup model, specify a fixed-zero path such as
+#' \code{eta ~ 0*age} in a group with no predictor effects.
+#' Numeric columns, including precomputed contrasts and spline basis
+#' columns, can be predictors. \code{std.ov = TRUE} standardizes the
+#' responses and retains the supplied predictor units. With incomplete
+#' responses, request \code{missing = "ml"} to use the available indicators
+#' in each row. Rows with missing predictor values are excluded.
+#'
 #' Direct FIML creates one likelihood contribution for every missingness
 #' pattern and substantive group. Saturated-moment FIML instead stores one
 #' \code{lmvnorm} source object in \code{extra}; its uncertainty is propagated
@@ -148,6 +173,11 @@
 #'   speed   =~ x7 + x8 + x9
 #' '
 #' fit <- lcfa(model = HS.model, data = HolzingerSwineford1939)
+#'
+#' model.x <- 'visual =~ x1 + x2 + x3
+#'             visual ~ ageyr'
+#' fit.x <- lcfa(model = model.x, data = HolzingerSwineford1939)
+#' latInspect(fit.x, "Gamma", sort = FALSE)
 #' }
 #'
 #' @export
@@ -485,33 +515,33 @@ lcfa <- function(data = NULL, model = NULL, estimator = "ml",
 
 lcfa_structural_regressions <- function(model, ngroups = 1L) {
 
+  .lcfa_regressions(model, ngroups)$structural
+
+}
+
+.lcfa_regressions <- function(model, ngroups) {
+
   partable <- lavaan::lavaanify(model, ngroups = ngroups)
-  latent_variables <- unique(partable$lhs[partable$op == "=~"])
-  regression_rows <- which(partable$op == "~")
-
-  if(length(regression_rows) > 0L) {
-
-    regressions <- partable[regression_rows, , drop = FALSE]
-    latent_regressions <- regressions$lhs %in% latent_variables &
-      regressions$rhs %in% latent_variables
-
-    if(any(!latent_regressions)) {
-      unsupported <- paste0(regressions$lhs[!latent_regressions], " ~ ",
-                            regressions$rhs[!latent_regressions])
-      stop("lcfa currently supports structural regressions among latent ",
-           "variables only. Observed-variable regressions/covariates require ",
-           "a separate structural parameterization. Unsupported regression(s): ",
-           paste(unsupported, collapse = ", "))
+  x_names <- vector("list", ngroups)
+  structural <- FALSE
+  for(i in seq_len(ngroups)) {
+    tab <- partable[partable$group == i, , drop = FALSE]
+    lv <- tab$lhs[tab$op == "=~"]
+    indicators <- setdiff(tab$rhs[tab$op == "=~"], lv)
+    paths <- tab[tab$op == "~", , drop = FALSE]
+    unsupported <- !paths$lhs %in% lv | paths$rhs %in% indicators
+    if(any(unsupported)) {
+      stop("lcfa supports regressions of factors on other factors or on ",
+           "exogenous observed predictors. Unsupported regression(s): ",
+           paste(paste(paths$lhs[unsupported], "~", paths$rhs[unsupported]),
+                 collapse = ", "))
     }
-
+    x_names[[i]] <- setdiff(paths$rhs, lv)
+    structural <- structural || nrow(paths) > 0L ||
+      any(tab$op == "=~" & tab$rhs %in% lv)
   }
 
-  higher_order <- partable$op == "=~" &
-    partable$rhs %in% latent_variables
-
-  #### Result ####
-
-  return(length(regression_rows) > 0L || any(higher_order))
+  list(structural = structural, x_names = x_names)
 
 }
 
@@ -609,7 +639,26 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
 
   }
 
-  structural_model <- lcfa_structural_regressions(model, ngroups = ngroups)
+  regressions <- .lcfa_regressions(model, ngroups)
+  structural_model <- regressions$structural
+  x_names <- regressions$x_names
+  conditional_x <- any(lengths(x_names) > 0L)
+  dots <- list(...)
+  if(conditional_x) {
+    if(any(lengths(x_names) == 0L)) {
+      stop("The conditional multigroup model requires a predictor in each group. ",
+           "Use a fixed-zero path (for example, 'factor ~ 0*age') ",
+           "in a group without an estimated predictor effect.")
+    }
+    if(cor != "pearson" || !estimator %in% c("ml", "fml") ||
+       !identical(likelihood, "normal")) {
+      stop("Observed exogenous predictors require continuous outcomes and normal ML or FIML.")
+    }
+    if(se_type == "robust") stop("Conditional ML currently provides information standard errors.")
+    if(isFALSE(dots$fixed.x) || isFALSE(dots$conditional.x)) {
+      stop("Observed exogenous predictors require fixed.x = TRUE and conditional.x = TRUE.")
+    }
+  }
   item_names <- extract_item_names_lavaan(model, ngroups = ngroups)
 
   for(i in seq_len(ngroups)) {
@@ -623,6 +672,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   if(!sample_stats_only) {
 
     keep <- rep(FALSE, nrow(data))
+    missing_x <- 0L
 
     for(i in seq_len(ngroups)) {
 
@@ -639,17 +689,34 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
       } else {
         observed > 0L
       }
+      if(length(x_names[[i]])) {
+        predictors <- x_names[[i]]
+        if(!all(predictors %in% names(data))) {
+          stop("Missing exogenous predictor column(s): ",
+               paste(setdiff(predictors, names(data)), collapse = ", "))
+        }
+        x <- data[group_i, predictors, drop = FALSE]
+        if(!all(vapply(x, is.numeric, logical(1L))) || any(is.infinite(as.matrix(x)))) {
+          stop("Exogenous predictors must be numeric and finite; use numeric basis or dummy columns.")
+        }
+        incomplete <- !stats::complete.cases(x)
+        missing_x <- missing_x + sum(incomplete & keep[group_i])
+        keep[group_i] <- keep[group_i] & !incomplete
+      }
       if(!any(keep[group_i])) stop("No observations remain in group ", i)
 
     }
 
     data <- data[keep, , drop = FALSE]
+    if(missing_x > 0L) {
+      warning("Excluded ", missing_x, " observation(s) with missing exogenous predictors.")
+    }
 
     if(nrow(data) == 0L) {
       stop("No observations remain after removing cases with all model variables missing")
     }
 
-    if(std.ov && missing %in% c("ml", "fiml")) {
+    if(std.ov && (conditional_x || missing %in% c("ml", "fiml"))) {
       data <- standardize_lcfa_raw_data(data = data,
                                         group = group,
                                         group_label = group_label,
@@ -677,8 +744,49 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   fiml_moments <- FALSE
   direct_fiml <- FALSE
   direct_patterns <- vector("list", length = ngroups)
+  x_patterns <- x_mean <- vector("list", ngroups)
 
-  if(sample_stats_only) {
+  if(conditional_x) {
+
+    joint_names <- Map(c, item_names, x_names)
+    joint_cov <- joint_mean <- vector("list", ngroups)
+    if(sample_stats_only) {
+      nobs_list <- normalize_lcfa_sample_nobs(sample.nobs, ngroups, group_label)
+      joint_mean <- normalize_lcfa_sample_mean(sample.mean, joint_names, ngroups,
+                                              group_label, meanstructure, std.ov = FALSE)
+    } else {
+      sample.cov <- vector("list", ngroups)
+    }
+    for(i in seq_len(ngroups)) {
+      raw <- NULL
+      if(!sample_stats_only) {
+        raw <- extract_lcfa_group_data(data, group, group_label, joint_names, i, ngroups)
+        X[[i]] <- raw[, item_names[[i]], drop = FALSE]
+        if(anyNA(X[[i]])) {
+          if(!missing %in% c("ml", "fiml")) {
+            stop("With incomplete outcomes and observed predictors, use missing = 'ml' ",
+                 "for conditional FIML or 'complete.obs' for complete cases.")
+          }
+          direct_fiml <- TRUE
+        }
+      }
+      moments <- .lcfa_x_moments(raw, item_names[[i]], x_names[[i]], sample.cov[[i]],
+                                 joint_mean[[i]], nobs_list[[i]], meanstructure, std.ov)
+      n <- moments$n
+      nobs_list[[i]] <- n
+      sample.cov[[i]] <- moments$cov
+      sample.cov_input[[i]] <- moments$cov_input
+      sample.mean_list[[i]] <- moments$means
+      x_patterns[[i]] <- moments$x_patterns
+      direct_patterns[[i]] <- moments$patterns
+      x_mean[[i]] <- moments$mean_x
+      if(sample_stats_only) {
+        joint_cov[[i]] <- moments$joint_cov
+        joint_mean[[i]] <- moments$joint_mean
+      }
+    }
+
+  } else if(sample_stats_only) {
 
     nobs_list <- normalize_lcfa_sample_nobs(sample.nobs = sample.nobs,
                                             ngroups = ngroups,
@@ -1034,7 +1142,22 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
                       meanstructure = meanstructure,
                       do.fit = FALSE,
                       warn = FALSE)
-  dots <- list(...)
+  if(conditional_x) {
+    dots$fixed.x <- TRUE
+    dots$conditional.x <- TRUE
+    lavaan_args$NACOV <- lavaan_args$WLS.V <- NULL
+    # Responses have already been standardized if requested; predictors retain their units.
+    lavaan_args$std.ov <- FALSE
+    if(sample_stats_only) {
+      names(joint_cov) <- names(joint_mean) <- group_label
+      lavaan_args$sample.cov <- unwrap_lcfa_group_input(joint_cov, ngroups)
+      lavaan_args$sample.mean <- unwrap_lcfa_group_input(joint_mean, ngroups)
+    } else {
+      lavaan_args$sample.cov <- lavaan_args$sample.mean <- lavaan_args$sample.nobs <- NULL
+      lavaan_args$data <- data
+      if(direct_fiml) dots$missing <- "ml"
+    }
+  }
   if(response_cor) {
     dots$parameterization <- "theta"
     if(cor != "poly") {
@@ -1081,8 +1204,6 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   lavmodel <- LAV@Model
   item_label <- LAV@Data@ov.names
   nobs_list <- LAV@Data@nobs
-  factor_label <- replicate(ngroups,
-                            list(LAV@Model@dimNames[[1L]][[2L]]))
 
   if(sample_stats_only && ngroups > 1L) {
 
@@ -1103,6 +1224,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
 
   nitems <- as.list(lavmodel@nvar)
   nfactors <- lapply(model_out, FUN = \(x) ncol(x$lambda))
+  factor_label <- lapply(seq_len(ngroups), FUN = \(i) lavaan::lavNames(LAV, "lv", group = i))
 
   #### Normalize mean and threshold structures ####
 
@@ -1133,7 +1255,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
     missing_beta <- is.null(model_out[[i]]$beta) ||
       length(model_out[[i]]$beta) == 0L
 
-    if(structural_model && missing_beta) {
+    if(structural_model && missing_beta && !conditional_x) {
       stop("lavaan did not provide the LISREL beta matrix required for the ",
            "latent structural regressions.")
     }
@@ -1165,6 +1287,17 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
 
       model_out[[i]]$beta <- beta
 
+    }
+
+    if(length(x_names[[i]])) {
+      gamma <- model_out[[i]]$gamma
+      predictors <- LAV@Data@ov.names.x[[i]]
+      if(!is.matrix(gamma) || !setequal(predictors, x_names[[i]]) ||
+         !identical(dim(gamma), c(q, length(predictors)))) {
+        stop("The lavaan Gamma matrix does not match the model factors and predictors.")
+      }
+      dimnames(gamma) <- list(factors, predictors)
+      model_out[[i]]$gamma <- gamma[, x_names[[i]], drop = FALSE]
     }
 
     if(cor == "poly") {
@@ -1239,6 +1372,9 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
     npatterns <- lapply(nitems, FUN = \(p) 0.5*p*(p+1))
 
   }
+  if(conditional_x) {
+    npatterns <- Map(function(n, p, x) n+p*length(x), npatterns, nitems, x_names)
+  }
 
   if(is.null(args)) {
     args <- as.list(match.call(expand.dots = TRUE))[-1L]
@@ -1265,6 +1401,10 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
                    control.moments = control.moments,
                    meanstructure = meanstructure,
                    structural_model = structural_model,
+                   conditional_x = conditional_x,
+                   x_names = x_names,
+                   x_mean = x_mean,
+                   x_patterns = x_patterns,
                    missing = missing,
                    group = group,
                    group_label = group_label,
@@ -2379,6 +2519,9 @@ create_lcfa_data_param <- function(dataList, control) {
   latent_means_group <- paste("latent_means", dataList$group_label, sep = sep)
   B_group <- paste("B", dataList$group_label, sep = sep)
   A_group <- paste("A", dataList$group_label, sep = sep)
+  Gamma_group <- paste("Gamma", dataList$group_label, sep = sep)
+  latent_slopes_group <- paste("latent_slopes", dataList$group_label, sep = sep)
+  slopes_group <- paste("slopes", dataList$group_label, sep = sep)
   psi_group <- paste("psi", dataList$group_label, sep = sep)
   latent_cov_group <- paste("latent_cov", dataList$group_label, sep = sep)
 
@@ -2429,7 +2572,7 @@ create_lcfa_data_param <- function(dataList, control) {
   NVCOV_cov <- vector("list", length = ngroups)
   nobs_ij <- vector("list", length = ngroups)
 
-  if(isTRUE(dataList$sample_stats_only)) {
+  if(isTRUE(dataList$sample_stats_only) && !isTRUE(dataList$conditional_x)) {
 
     for(i in seq_len(ngroups)) {
 
@@ -2492,7 +2635,7 @@ create_lcfa_data_param <- function(dataList, control) {
 
     }
 
-  } else if(isTRUE(dataList$direct_fiml)) {
+  } else if(isTRUE(dataList$direct_fiml) || isTRUE(dataList$conditional_x)) {
 
     for(i in seq_len(ngroups)) {
 
@@ -2543,19 +2686,21 @@ create_lcfa_data_param <- function(dataList, control) {
         cov_params[[i]][[S_name]] <- pattern$covariance
         dimnames(cov_params[[i]][[S_name]]) <- list(items, items)
 
-        mean_labels <- c(means_struct[[means_name]])
-        S_labels <- c(cov_struct[[S_name]][lower.tri(cov_struct[[S_name]],
-                                                     diag = TRUE)])
-        VCOV_means[[i]][[j]] <- matrix(
-          0, nrow = length(mean_labels), ncol = length(mean_labels),
-          dimnames = list(mean_labels, mean_labels)
-        )
-        NVCOV_means[[i]][[j]] <- VCOV_means[[i]][[j]]
-        VCOV_cov[[i]][[j]] <- matrix(
-          0, nrow = length(S_labels), ncol = length(S_labels),
-          dimnames = list(S_labels, S_labels)
-        )
-        NVCOV_cov[[i]][[j]] <- VCOV_cov[[i]][[j]]
+        if(!isTRUE(dataList$conditional_x)) {
+          mean_labels <- c(means_struct[[means_name]])
+          S_labels <- c(cov_struct[[S_name]][lower.tri(cov_struct[[S_name]],
+                                                       diag = TRUE)])
+          VCOV_means[[i]][[j]] <- matrix(
+            0, nrow = length(mean_labels), ncol = length(mean_labels),
+            dimnames = list(mean_labels, mean_labels)
+          )
+          NVCOV_means[[i]][[j]] <- VCOV_means[[i]][[j]]
+          VCOV_cov[[i]][[j]] <- matrix(
+            0, nrow = length(S_labels), ncol = length(S_labels),
+            dimnames = list(S_labels, S_labels)
+          )
+          NVCOV_cov[[i]][[j]] <- VCOV_cov[[i]][[j]]
+        }
 
         M_group[[i]] <- c(M_group[[i]], means_name)
         S_group[[i]] <- c(S_group[[i]], S_name)
@@ -2636,6 +2781,9 @@ create_lcfa_data_param <- function(dataList, control) {
                  latent_means_group = latent_means_group,
                  B_group = B_group,
                  A_group = A_group,
+                 Gamma_group = Gamma_group,
+                 latent_slopes_group = latent_slopes_group,
+                 slopes_group = slopes_group,
                  structural_group = structural_group,
                  theta_group = theta_group,
                  sqrtvars_group = sqrtvars_group,
@@ -2702,6 +2850,25 @@ model_lcfa <- function(dataList, data_param, control) {
                              rownames = factors,
                              colnames = "mean")
     k <- k+1L
+
+    if(isTRUE(dataList$conditional_x)) {
+      predictors <- dataList$x_names[[i]]
+      nx <- length(predictors)
+      list_struct[[k]] <- list(name = Gamma_group[i], type = "matrix",
+                               dim = c(q, nx), rownames = factors,
+                               colnames = predictors)
+      k <- k+1L
+      if(structural_group[i]) {
+        list_struct[[k]] <- list(name = latent_slopes_group[i], type = "matrix",
+                                 dim = c(q, nx), rownames = factors,
+                                 colnames = predictors)
+        k <- k+1L
+      }
+      list_struct[[k]] <- list(name = slopes_group[i], type = "matrix",
+                               dim = c(p, nx), rownames = items,
+                               colnames = predictors)
+      k <- k+1L
+    }
 
     if(structural_group[i]) {
 
@@ -2870,6 +3037,11 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
       model_blocks <- c(model_blocks, list(dataList$model[[i]]$beta))
     }
 
+    if(isTRUE(dataList$conditional_x)) {
+      group_names <- c(group_names, Gamma_group[i])
+      model_blocks <- c(model_blocks, list(dataList$model[[i]]$gamma))
+    }
+
     if(dataList$cor == "poly") {
       group_names <- c(group_names, kappa_group[i])
       model_blocks <- c(model_blocks, list(dataList$model[[i]]$tau))
@@ -2922,10 +3094,9 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
     param[[lambda_group[i]]][fixed[[lambda_group[i]]]] <-
       fixed_values_list[[lambda_group[i]]]
 
-    if(structural_group[i]) {
-      param[[B_group[i]]] <- trans[[B_group[i]]]
-      param[[B_group[i]]][fixed[[B_group[i]]]] <-
-        fixed_values_list[[B_group[i]]]
+    for(nm in intersect(c(B_group[i], Gamma_group[i]), names(trans))) {
+      param[[nm]] <- trans[[nm]]
+      param[[nm]][fixed[[nm]]] <- fixed_values_list[[nm]]
     }
 
     if(dataList$positive) {
@@ -2982,7 +3153,12 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
       for(j in seq_along(S_group[[i]])) {
 
         S_name <- S_group[[i]][j]
-        statistic_labels <- rownames(NVCOV_cov[[i]][[j]])
+        statistic_labels <- if(isTRUE(dataList$conditional_x)) {
+          S <- trans[[S_name]]
+          S[lower.tri(S, diag = TRUE)]
+        } else {
+          rownames(NVCOV_cov[[i]][[j]])
+        }
 
         if(is.null(statistic_labels)) {
           stop("The sample covariance matrix must have parameter labels before it can be freed.")
@@ -3064,7 +3240,7 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
 
     if(control$deltaparam) {
 
-      if(control$std.ov && !fiml_missing) {
+      if(control$std.ov && !fiml_missing && !isTRUE(dataList$conditional_x)) {
         # param[[delta_group[i]]] <- matrix(
         #   1, nrow = p, ncol = 1L,
         #   dimnames = dimnames(trans[[delta_group[i]]])
@@ -3150,68 +3326,38 @@ start_lcfa <- function(dataList, data_param, param, trans,
 
       latent_variance_start <- rep(1, q)
 
-      if(!dataList$positive) {
+      lambda_numeric <- matrix(suppressWarnings(as.numeric(dataList$model[[i]]$lambda)), p, q)
+      psi_numeric <- matrix(suppressWarnings(as.numeric(dataList$model[[i]]$psi)), q, q)
 
-        lambda_numeric <- matrix(
-          suppressWarnings(as.numeric(dataList$model[[i]]$lambda)),
-          nrow = p, ncol = q
-        )
-        psi_numeric <- matrix(
-          suppressWarnings(as.numeric(dataList$model[[i]]$psi)),
-          nrow = q, ncol = q
-        )
+      for(k in seq_len(q)) {
 
-        for(k in seq_len(q)) {
+        fixed_psi_variance <- psi_numeric[k, k]
+        if(is.finite(fixed_psi_variance) && fixed_psi_variance > 0) {
+          latent_variance_start[k] <- fixed_psi_variance
+        }
 
-          fixed_psi_variance <- psi_numeric[k, k]
+        fixed_loadings <- which(is.finite(lambda_numeric[, k]) & lambda_numeric[, k] != 0)
+        if(length(fixed_loadings)) {
+          marker <- fixed_loadings[1L]
+          marker_loading <- lambda_numeric[marker, k]
+          # Eigenvector signs are arbitrary. Orient the whole column before
+          # replacing the marker loading with its fixed value.
+          if(lambda[marker, k]*marker_loading < 0) lambda[, k] <- -lambda[, k]
 
-          if(is.finite(fixed_psi_variance) &&
-             fixed_psi_variance > 0) {
-            latent_variance_start[k] <- fixed_psi_variance
-          }
-
-          free_psi_variance <- !is.finite(fixed_psi_variance)
-          fixed_nonzero_loadings <- which(
-            is.finite(lambda_numeric[, k]) &
-              lambda_numeric[, k] != 0
-          )
-
-          if(free_psi_variance &&
-             length(fixed_nonzero_loadings) > 0L) {
-
-            marker <- fixed_nonzero_loadings[1L]
-            marker_loading <- lambda_numeric[marker, k]
+          if(!dataList$positive && !is.finite(fixed_psi_variance)) {
             marker_variance <- S[marker, marker]
             marker_common_variance <- smc[marker]
-
-            if(!is.finite(marker_common_variance)) {
-              marker_common_variance <- 0.5*marker_variance
-            }
-
-            marker_common_variance <- min(
-              max(marker_common_variance, 0.05*marker_variance),
-              0.95*marker_variance
-            )
-
-            latent_variance_start[k] <-
-              marker_common_variance/(marker_loading^2)
-
-            if(is.finite(lambda[marker, k]) &&
-               lambda[marker, k]*marker_loading < 0) {
-              lambda[, k] <- -lambda[, k]
-            }
-
+            if(!is.finite(marker_common_variance)) marker_common_variance <- 0.5*marker_variance
+            marker_common_variance <- min(max(marker_common_variance, 0.05*marker_variance),
+                                          0.95*marker_variance)
+            latent_variance_start[k] <- marker_common_variance/(marker_loading^2)
           }
-
-          if(!is.finite(latent_variance_start[k]) ||
-             latent_variance_start[k] <= 0) {
-            latent_variance_start[k] <- 1
-          }
-
-          lambda[, k] <-
-            lambda[, k]/sqrt(latent_variance_start[k])
-
         }
+
+        if(!is.finite(latent_variance_start[k]) || latent_variance_start[k] <= 0) {
+          latent_variance_start[k] <- 1
+        }
+        lambda[, k] <- lambda[, k]/sqrt(latent_variance_start[k])
 
       }
 
@@ -3222,6 +3368,13 @@ start_lcfa <- function(dataList, data_param, param, trans,
         fixed_values_list[[lambda_group[i]]]
 
       A_start <- NULL
+
+      if(isTRUE(dataList$conditional_x)) {
+        nm <- Gamma_group[i]
+        init_param[[rs]][[nm]] <- matrix(0, nrow = q, ncol = length(dataList$x_names[[i]]),
+                                         dimnames = dimnames(trans[[nm]]))
+        init_param[[rs]][[nm]][fixed[[nm]]] <- fixed_values_list[[nm]]
+      }
 
       if(structural_group[i]) {
         init_param[[rs]][[B_group[i]]] <-
@@ -3457,6 +3610,7 @@ manifolds_lcfa <- function(dataList, data_param, param, control) {
     add_euclidean(nu_group[i])
     add_euclidean(alpha_group[i])
     add_euclidean(B_group[i])
+    add_euclidean(Gamma_group[i])
     add_euclidean(kappa_group[i])
     add_euclidean(delta_group[i])
     add_euclidean(sqrtvars_group[i])
@@ -3632,6 +3786,27 @@ transformations_lcfa <- function(dataList, data_param, trans, control) {
                                          q = dataList$nfactors[[i]]))
     k <- k+1L
 
+    if(isTRUE(dataList$conditional_x)) {
+      # Use XtY with transposed input labels for the rectangular products
+      # A * Gamma and lambda * latent_slopes.
+      latent_slopes <- trans[[Gamma_group[i]]]
+      if(structural_group[i]) {
+        transforms[[k]] <- list(transform = "XtY",
+                                parameters_in = list(t(trans[[A_group[i]]]), latent_slopes),
+                                parameters_out = latent_slopes_group[i],
+                                extra = list(p = nrow(latent_slopes), q = nrow(latent_slopes),
+                                             r = ncol(latent_slopes)))
+        k <- k+1L
+        latent_slopes <- trans[[latent_slopes_group[i]]]
+      }
+      transforms[[k]] <- list(transform = "XtY",
+                              parameters_in = list(t(trans[[lambda_group[i]]]), latent_slopes),
+                              parameters_out = slopes_group[i],
+                              extra = list(p = nrow(latent_slopes), q = dataList$nitems[[i]],
+                                           r = ncol(latent_slopes)))
+      k <- k+1L
+    }
+
     #### Model-implied standardized ordinal thresholds ####
 
     if(dataList$cor == "poly") {
@@ -3783,6 +3958,23 @@ estimators_lcfa <- function(dataList, data_param, trans, control) {
 
         model_means <- c(trans[[meanshat_group[i]]][pick, , drop = FALSE])
         sample_means <- c(trans[[M_group_ij]])
+
+        if(isTRUE(dataList$conditional_x)) {
+          x_stats <- dataList$x_patterns[[i]][[j]]
+          estimators[[k]] <- list(
+            estimator = "cfa_fml_x",
+            parameters = list(model_covariance, sample_covariance, model_means,
+                              sample_means, c(trans[[slopes_group[i]]][pick, , drop = FALSE])),
+            extra = list(p = p, w = contribution_weight, n = nobs_ij[[i]][[j]],
+                         mean_x = x_stats$mean_x, Sxx = x_stats$Sxx, Syx = x_stats$Syx,
+                         group_index = i, group_label = dataList$group_label[i],
+                         pattern_index = j, role = "cfa", covariance_name = S_group_ij,
+                         means_name = M_group_ij, double_names = S_group_ij,
+                         matrix_names = c(S_group_ij, M_group_ij))
+          )
+          k <- k+1L
+          next
+        }
 
         if(control$estimator == "uls") {
 

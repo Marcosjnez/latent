@@ -21,12 +21,14 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 If NULL, sample.cov and sample.nobs must be supplied.}
 
 \item{model}{Confirmatory factor or latent structural equation model specified
-using lavaan syntax.}
+using lavaan syntax. For continuous ML, a regression such as
+\code{ability ~ age + education} estimates the effects of observed
+exogenous predictors on a latent factor.}
 
 \item{estimator}{Estimation method. Available options include \code{"ml"},
 \code{"uls"}, and \code{"dwls"}. The value \code{"fiml"} requests
-direct pattern-likelihood FIML unless \code{missing = "fiml"} is
-supplied explicitly.}
+direct pattern-likelihood FIML by default. See \code{missing} for
+the treatment of incomplete responses.}
 
 \item{ordered}{Logical value indicating whether indicators are ordinal. The
 character value \code{"yule"} requests Yule correlations.}
@@ -34,10 +36,13 @@ character value \code{"yule"} requests Yule correlations.}
 \item{group}{Optional character string identifying the grouping variable.}
 
 \item{sample.cov}{Optional sample covariance matrix or list of covariance
-matrices. Used when data is NULL.}
+matrices. Used when data is NULL. Models with observed predictors need
+the joint covariance matrix of the indicators and predictors, including
+their cross-covariances.}
 
 \item{sample.mean}{Optional sample mean vector or list of vectors. Required
-when data is NULL and meanstructure = TRUE.}
+when data is NULL and meanstructure = TRUE. Include the predictor means
+in a model with observed predictors.}
 
 \item{sample.nobs}{Optional number of observations, or one value per group,
 used when data is NULL.}
@@ -54,7 +59,8 @@ penalty to the latent and residual correlation matrices.}
 \item{missing}{Missing-data method. \code{"ml"} uses direct
 pattern-likelihood FIML. \code{"fiml"} first estimates saturated
 incomplete-data moments with \code{lmvnorm()} and then fits CFA as a
-deterministic multistep estimator.}
+deterministic multistep estimator. With observed exogenous predictors,
+both \code{"ml"} and \code{"fiml"} use direct conditional FIML.}
 
 \item{std.lv}{Logical. Standardize latent variables.}
 
@@ -159,6 +165,25 @@ In CFA, \eqn{B=0}, so \eqn{A=I}, \eqn{\mu_\eta=\alpha}, and
 thresholds are computed from the unstandardized thresholds, model-implied
 means, and model-implied variances.
 
+With observed exogenous predictors \eqn{x}, the structural equation is
+\deqn{\eta=\alpha+B\eta+\Gamma x+\zeta.}
+Rows of \code{Gamma} correspond to factors and columns to predictors.
+The conditional response intercept is \eqn{\nu+\Lambda A\alpha}, the
+response slopes are \eqn{\Lambda A\Gamma}, and the conditional response
+covariance is \eqn{\Lambda A\Psi A^T\Lambda^T+\Theta}.
+\code{latInspect(fit, "Gamma", sort = FALSE)} returns the direct effects
+in model order. \code{latInspect(fit, "slopes")} returns their implied
+effects on the indicators. Use \code{start = list(Gamma = G)} for a
+starting matrix. With \code{meanstructure = FALSE}, fitting uses centered
+predictors and profiles out the response intercepts.
+In a multigroup model, specify a fixed-zero path such as
+\code{eta ~ 0*age} in a group with no predictor effects.
+Numeric columns, including precomputed contrasts and spline basis
+columns, can be predictors. \code{std.ov = TRUE} standardizes the
+responses and retains the supplied predictor units. With incomplete
+responses, request \code{missing = "ml"} to use the available indicators
+in each row. Rows with missing predictor values are excluded.
+
 Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
 \code{lmvnorm} source object in \code{extra}; its uncertainty is propagated
@@ -172,6 +197,11 @@ HS.model <- '
   speed   =~ x7 + x8 + x9
 '
 fit <- lcfa(model = HS.model, data = HolzingerSwineford1939)
+
+model.x <- 'visual =~ x1 + x2 + x3
+            visual ~ ageyr'
+fit.x <- lcfa(model = model.x, data = HolzingerSwineford1939)
+latInspect(fit.x, "Gamma", sort = FALSE)
 }
 
 }

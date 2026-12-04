@@ -51,7 +51,7 @@
   # A loading (or another model coefficient) sharing a covariance label
   # would constrain the transformed covariance, not its Cholesky input.
   other_labels <- unlist(lapply(models, function(model) {
-    unlist(model[intersect(c("lambda", "beta", "alpha", "nu", "tau"), names(model))],
+    unlist(model[intersect(c("lambda", "beta", "gamma", "alpha", "nu", "tau"), names(model))],
            use.names = FALSE)
   }), use.names = FALSE)
   cross_block <- intersect(entries$label, other_labels)

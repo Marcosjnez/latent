@@ -12,6 +12,11 @@
 #'
 #' @return A named numeric vector containing model dimensions and available fit
 #'   statistics.
+#' @details For conditional ML, AIC and BIC count the unrestricted response
+#'   intercepts even when they are profiled out with \code{meanstructure = FALSE}.
+#'   The reported \code{npar} counts the parameters estimated by the optimizer.
+#'   SRMR summarizes residual covariance discrepancies, standardized by the
+#'   saturated conditional response variances.
 #'
 #' @param x Fitted model or collection of fitted models passed to the method.
 #' @param ... Additional arguments to the generic.
@@ -69,8 +74,12 @@ getfit.lcfa <- function(x, digits = 3L, fit_matrix = NULL, ..., model = x) {
     }
 
     if(is.finite(loglik)) {
-      AIC <- -2*loglik+2*nparam
-      BIC <- -2*loglik+log(nobs)*nparam
+      k <- nparam
+      if(isTRUE(model@dataList$conditional_x) && !model@dataList$meanstructure) {
+        k <- k+sum(nitems)
+      }
+      AIC <- -2*loglik+2*k
+      BIC <- -2*loglik+log(nobs)*k
     }
 
   } else {
@@ -135,6 +144,10 @@ getfit.lcfa <- function(x, digits = 3L, fit_matrix = NULL, ..., model = x) {
 
       covariance <- residuals[[i]]$covariance
       sample_covariance <- model@dataList$sample.cov[[i]]
+      if(isTRUE(model@dataList$conditional_x)) {
+        model_name <- model@dataList$data_param$model_group[i]
+        sample_covariance <- covariance+model@transformed_pars[[model_name]]
+      }
       variances <- diag(sample_covariance)
 
       if(all(is.finite(variances)) &&

@@ -16,6 +16,9 @@
 #' and model-matrix conventions. It depends on non-exported lavaan constructors,
 #' so compatibility is checked at run time and a descriptive error is returned
 #' when the installed lavaan version is incompatible.
+#' For a conditional fit with \code{meanstructure = FALSE}, the converter
+#' recovers the response intercepts at zero predictor values. This requires
+#' joint sample means when the fit was obtained from a covariance matrix.
 #'
 #' @export
 lcfa_to_lavaan <- function(object, ...) {
@@ -41,7 +44,7 @@ lcfa_to_lavaan <- function(object, ...) {
 
   #### Lavaan scaffold ####
 
-  if(isTRUE(object@dataList$direct_fiml)) {
+  if(isTRUE(object@dataList$direct_fiml) && !isTRUE(object@dataList$conditional_x)) {
 
     args <- object@dataList$args
 
@@ -94,6 +97,10 @@ lcfa_to_lavaan <- function(object, ...) {
   lavoptions <- scaffold@Options
   lavcache <- scaffold@Cache
   ngroups <- object@dataList$ngroups
+  profiled <- isTRUE(object@dataList$conditional_x) && !object@dataList$meanstructure
+  if(profiled && object@dataList$sample_stats_only && is.null(object@dataList$args$sample.mean)) {
+    stop("Supply joint sample means when fitting to recover intercepts on the original predictor scale.")
+  }
 
   #### Parameter estimates ####
 
@@ -139,6 +146,16 @@ lcfa_to_lavaan <- function(object, ...) {
   }
 
   est[fixed] <- lavpartable$start[fixed]
+  if(profiled) {
+    for(i in seq_len(ngroups)) {
+      slopes <- object@transformed_pars[[object@dataList$data_param$slopes_group[i]]]
+      rows <- which(lavpartable$group == i & lavpartable$op == "~1" &
+                    lavpartable$lhs %in% rownames(slopes))
+      items <- lavpartable$lhs[rows]
+      xbar <- object@dataList$x_mean[[i]][colnames(slopes)]
+      est[rows] <- object@dataList$sample.mean[[i]][items] - slopes[items, , drop = FALSE] %*% xbar
+    }
+  }
 
   #### Standard errors and free-parameter covariance ####
 
@@ -163,7 +180,34 @@ lcfa_to_lavaan <- function(object, ...) {
     error = function(e) NULL
   )
 
-  if(!is.null(stored_vcov) &&
+  if(profiled && !is.null(stored_vcov)) {
+    # On the centered predictor scale, the unrestricted intercept is ybar,
+    # with covariance Sigma/n and zero covariance with the fitted parameters.
+    # Transform it back to ybar - slopes %*% xbar for lavaan.
+    blocks <- object@dataList$data_param
+    slope_labels <- object@modelInfo$trans[blocks$slopes_group]
+    base_labels <- object@modelInfo$parameters_labels
+    labels <- unique(c(base_labels, free_labels, unlist(slope_labels, use.names = FALSE)))
+    jac <- jacobian.latent(object, parameters = labels)[, base_labels, drop = FALSE]
+    J <- as.matrix(jac[free_labels, , drop = FALSE])
+    nuisance <- matrix(0, length(free_labels), length(free_labels))
+    for(i in seq_len(ngroups)) {
+      rows <- which(lavpartable$group[free_rows] == i & lavpartable$op[free_rows] == "~1" &
+                    lavpartable$lhs[free_rows] %in% rownames(slope_labels[[i]]))
+      items <- lavpartable$lhs[free_rows[rows]]
+      xbar <- object@dataList$x_mean[[i]][colnames(slope_labels[[i]])]
+      J[rows, ] <- 0
+      for(j in seq_along(xbar)) {
+        J[rows, ] <- J[rows, , drop = FALSE] -
+          xbar[j]*as.matrix(jac[slope_labels[[i]][items, j], , drop = FALSE])
+      }
+      covariance <- object@transformed_pars[[blocks$model_group[i]]]
+      nuisance[rows, rows] <- covariance[items, items, drop = FALSE]/object@dataList$nobs[[i]]
+    }
+    stored_vcov <- J %*% stored_vcov[base_labels, base_labels, drop = FALSE] %*% t(J) + nuisance
+    dimnames(stored_vcov) <- list(free_labels, free_labels)
+    stored_se <- standard_errors_from_vcov(stored_vcov)
+  } else if(!is.null(stored_vcov) &&
      !all(free_labels %in% rownames(stored_vcov)) &&
      all(object@modelInfo$parameters_labels %in% rownames(stored_vcov)) &&
      all(free_labels %in% names(transparameters))) {

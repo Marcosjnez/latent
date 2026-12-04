@@ -64,3 +64,24 @@ stopifnot(max(abs(comparison[1L, ] - comparison[2L, ])) < 1e-5)
 lavaan::lavInspect(fit2, "est")$beta
 round(latent::latInspect(fit, "est", sort = FALSE)$B, 3)
 fit2
+
+
+
+library(latent)
+
+data <- lavaan::HolzingerSwineford1939
+data$age <- data$ageyr + data$agemo/12
+model <- 'F =~ x1 + x2 + x3
+          H =~ x4 + x5 + x6
+          H ~ F + age
+          F ~ age'
+control <- list(opt = "lbfgs", rstarts = 1L, eps = 1e-8)
+fit <- lcfa(data, model, se = TRUE, control = control)
+fit@modelInfo$param
+fit@modelInfo$trans
+
+library(lavaan)
+fit2 <- sem(model, data = data)
+inspect(fit2, what = "est")
+latInspect(fit, "est")[c("lambda", "theta", "psi", "B", "Gamma", "latent_cov")]
+
