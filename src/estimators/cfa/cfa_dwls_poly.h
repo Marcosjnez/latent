@@ -8,26 +8,28 @@
  * Confirmatory factor analysis for ordinal variables
  * (diagonally weighted least-squares)
  *
- * The discrepancy function compares:
- *   - sample and model-implied polychoric correlations;
- *   - sample and model-implied standardized thresholds.
+ * The discrepancy function compares sample and model-implied polychoric
+ * correlations and standardized thresholds. With observed predictors, the
+ * conditional moment vector also includes the standardized probit slopes.
  */
 
 class cfa_dwls_poly: public estimators {
 
 public:
 
-  int p, ntau;
   double loss, w;
   arma::uvec indices_S, indices_Shat, indices_taus, indices_tauhat;
+  arma::uvec indices_slopes, indices_slopehat;
+  arma::uvec correlations, thresholds, slopes;
   arma::mat S, Shat, dShat, dS, residuals, W, W_residuals;
   arma::vec taus, tauhat, dtaus, dtauhat, threshold_residuals,
     w_thresholds, W_threshold_residuals;
+  arma::vec slope_residuals, w_slopes, W_slope_residuals;
 
   void param(arguments_optim& x) {
 
-    Shat = arma::reshape(x.transparameters(indices_Shat), p, p);
-    S = arma::reshape(x.transparameters(indices_S), p, p);
+    Shat = arma::reshape(x.transparameters(indices_Shat), W.n_rows, W.n_cols);
+    S = arma::reshape(x.transparameters(indices_S), W.n_rows, W.n_cols);
     tauhat = x.transparameters(indices_tauhat);
     taus = x.transparameters(indices_taus);
 
@@ -35,6 +37,10 @@ public:
     W_residuals = W % residuals;
     threshold_residuals = taus-tauhat;
     W_threshold_residuals = w_thresholds % threshold_residuals;
+    if(!slopes.is_empty()) {
+      slope_residuals = x.transparameters(indices_slopes)-x.transparameters(indices_slopehat);
+      W_slope_residuals = w_slopes % slope_residuals;
+    }
 
   }
 
@@ -42,7 +48,8 @@ public:
 
     loss = w*0.5*(
       arma::accu(residuals % W_residuals)+
-      arma::accu(threshold_residuals % W_threshold_residuals)
+      arma::accu(threshold_residuals % W_threshold_residuals)+
+      arma::dot(slope_residuals, W_slope_residuals)
     );
 
     x.f += loss;
@@ -55,13 +62,17 @@ public:
     x.grad.elem(indices_Shat) += w*arma::vectorise(-W_residuals);
     x.grad.elem(indices_taus) += w*W_threshold_residuals;
     x.grad.elem(indices_tauhat) += -w*W_threshold_residuals;
+    if(!slopes.is_empty()) {
+      x.grad.elem(indices_slopes) += w*W_slope_residuals;
+      x.grad.elem(indices_slopehat) -= w*W_slope_residuals;
+    }
 
   }
 
   void dG(arguments_optim& x) {
 
-    dShat = arma::reshape(x.dtransparameters(indices_Shat), p, p);
-    dS = arma::reshape(x.dtransparameters(indices_S), p, p);
+    dShat = arma::reshape(x.dtransparameters(indices_Shat), W.n_rows, W.n_cols);
+    dS = arma::reshape(x.dtransparameters(indices_S), W.n_rows, W.n_cols);
     dtauhat = x.dtransparameters(indices_tauhat);
     dtaus = x.dtransparameters(indices_taus);
 
@@ -75,6 +86,13 @@ public:
       w*arma::vectorise(W % dShat-W % dS);
     x.dgrad.elem(indices_taus) += w*W_dthreshold_residuals;
     x.dgrad.elem(indices_tauhat) += -w*W_dthreshold_residuals;
+    if(!slopes.is_empty()) {
+      arma::vec dslope_residuals = x.dtransparameters(indices_slopes)-
+        x.dtransparameters(indices_slopehat);
+      arma::vec W_dslope_residuals = w_slopes % dslope_residuals;
+      x.dgrad.elem(indices_slopes) += w*W_dslope_residuals;
+      x.dgrad.elem(indices_slopehat) -= w*W_dslope_residuals;
+    }
 
   }
 
@@ -83,10 +101,10 @@ public:
     (void)x;
 
     arma::mat residuals_indep = S;
-    residuals_indep.diag().zeros();
+    if(slopes.is_empty()) residuals_indep.diag().zeros();
     arma::mat W_residuals_indep = W % residuals_indep;
 
-    // Thresholds are saturated in the independence model.
+    // Both thresholds and predictor slopes are saturated in the independence model.
     double loss_indep =
       0.5*arma::accu(residuals_indep % W_residuals_indep);
     double loss_sat = 0.00;
@@ -100,13 +118,20 @@ public:
     doubles[5] = 0.00;
     doubles[6] = 0.00;
 
-    vectors.resize(1);
-    vectors[0] = threshold_residuals;
-    names_vectors.resize(1);
-    names_vectors[0] = "threshold residuals";
-
     matrices.resize(1);
-    matrices[0] = residuals;
+    if(slopes.is_empty()) {
+      vectors.resize(1);
+      vectors[0] = threshold_residuals;
+      names_vectors.resize(1);
+      names_vectors[0] = "threshold residuals";
+      matrices[0] = residuals;
+    } else {
+      // Reassemble the residuals in the order of the conditional sample moments.
+      matrices[0].set_size(correlations.n_elem+thresholds.n_elem+slopes.n_elem, 1);
+      matrices[0].elem(correlations) = arma::vectorise(residuals);
+      matrices[0].elem(thresholds) = threshold_residuals;
+      matrices[0].elem(slopes) = slope_residuals;
+    }
 
   }
 
@@ -114,11 +139,43 @@ public:
 
 cfa_dwls_poly* choose_cfa_dwls_poly(const Rcpp::List& estimator_setup) {
 
-  cfa_dwls_poly* myestimator = new cfa_dwls_poly();
-
   std::vector<arma::uvec> indices = estimator_setup["indices"];
-  int p = estimator_setup["p"];
   double w = estimator_setup["w"];
+  if(estimator_setup.containsElementNamed("weights")) {
+    // Conditional samples contain each residual correlation only once.
+    arma::vec weights = estimator_setup["weights"];
+    arma::uvec correlations = estimator_setup["off_diagonal"];
+    arma::uvec thresholds = estimator_setup["threshold_index"];
+    arma::uvec slopes = estimator_setup["slope_index"];
+    arma::uvec positions = arma::join_cols(correlations, thresholds, slopes);
+    arma::uvec unique = arma::unique(positions);
+    if(indices.size() != 2L || indices[0].n_elem != weights.n_elem ||
+       indices[1].n_elem != weights.n_elem || thresholds.is_empty() || slopes.is_empty() ||
+       positions.n_elem != weights.n_elem || unique.n_elem != weights.n_elem ||
+       positions.max() >= weights.n_elem) {
+      Rcpp::stop("Conditional cfa_dwls_poly requires a threshold, slope or correlation index for every moment.");
+    }
+    if(!std::isfinite(w) || w <= 0.0 || !weights.is_finite() || arma::any(weights < 0.0)) {
+      Rcpp::stop("Conditional cfa_dwls_poly received invalid weights.");
+    }
+    cfa_dwls_poly* myestimator = new cfa_dwls_poly();
+    myestimator->correlations = correlations;
+    myestimator->thresholds = thresholds;
+    myestimator->slopes = slopes;
+    myestimator->indices_Shat = indices[0].elem(correlations);
+    myestimator->indices_S = indices[1].elem(correlations);
+    myestimator->indices_tauhat = indices[0].elem(thresholds);
+    myestimator->indices_taus = indices[1].elem(thresholds);
+    myestimator->indices_slopehat = indices[0].elem(slopes);
+    myestimator->indices_slopes = indices[1].elem(slopes);
+    myestimator->w = w;
+    myestimator->W = weights.elem(correlations);
+    myestimator->w_thresholds = weights.elem(thresholds);
+    myestimator->w_slopes = weights.elem(slopes);
+    return myestimator;
+  }
+
+  int p = estimator_setup["p"];
   arma::mat W = estimator_setup["W"];
   arma::vec w_thresholds = estimator_setup["w_thresholds"];
 
@@ -148,12 +205,11 @@ cfa_dwls_poly* choose_cfa_dwls_poly(const Rcpp::List& estimator_setup) {
     Rcpp::stop("cfa_dwls_poly requires one finite non-negative weight per threshold.");
   }
 
+  cfa_dwls_poly* myestimator = new cfa_dwls_poly();
   myestimator->indices_Shat = indices[0];
   myestimator->indices_S = indices[1];
   myestimator->indices_tauhat = indices[2];
   myestimator->indices_taus = indices[3];
-  myestimator->p = p;
-  myestimator->ntau = static_cast<int>(ntau);
   myestimator->W = W;
   myestimator->w = w;
   myestimator->w_thresholds = w_thresholds;

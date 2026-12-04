@@ -62,6 +62,7 @@ public:
 
 #include "cfa/cfa_dwls.h"
 #include "cfa/cfa_dwls_poly.h"
+#include "cfa/cfa_dwls_x.h"
 #include "cfa/cfa_ml.h"
 #include "cfa/cfa_fml.h"
 #include "cfa/cfa_fml_x.h"
@@ -76,6 +77,7 @@ using EstimatorFactory = std::function<estimators*(const Rcpp::List&)>;
 static const std::unordered_map<std::string, EstimatorFactory> estimator_factories = {
   { "cfa_dwls",                    choose_cfa_dwls                  },
   { "cfa_dwls_poly",               choose_cfa_dwls_poly             },
+  { "cfa_dwls_x",                  choose_cfa_dwls_x                },
   { "cfa_ml",                      choose_cfa_ml                    },
   { "cfa_fml",                     choose_cfa_fml                   },
   { "cfa_fml_x",                   choose_cfa_fml_x                 },

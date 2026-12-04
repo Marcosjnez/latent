@@ -29,8 +29,11 @@
 #' For ordinary CFA maximum-likelihood models, the Hessian is evaluated with the
 #' corresponding \code{cfa_ml} estimator because \code{cfa_fml} represents the
 #' fitted discrepancy function rather than the information contribution used
-#' for the covariance matrix. Conditional CFA models use the observed Hessian
+#' for the covariance matrix. Conditional ML models use the observed Hessian
 #' of the fixed-predictor log-likelihood, summed across missingness patterns.
+#' Conditional ULS and DWLS propagate the full sampling covariance of the conditional
+#' moments through the estimating equations, including covariances between
+#' slopes, thresholds or intercepts, and residual association statistics.
 #'
 #' @aliases information
 #' @param x Fitted model or collection of fitted models passed to the method.
@@ -50,6 +53,10 @@ information.latent <- function(x, ..., fit = x) {
   }
 
   labels <- fit@modelInfo$parameters_labels
+
+  if(length(fit@dataList$dwls_x) && length(labels)) {
+    return(.lcfa_dwls_information(fit))
+  }
 
   #### Deterministic multistep covariance ####
 
@@ -238,4 +245,65 @@ information.latent <- function(x, ..., fit = x) {
 
   return(result)
 
+}
+
+#### Conditional least-squares sandwich covariance ####
+
+.lcfa_dwls_information <- function(fit, include_intercepts = FALSE) {
+
+  labels <- fit@modelInfo$parameters_labels
+  trans <- fit@modelInfo$transparameters_labels
+  n <- unlist(fit@dataList$nobs)
+  N <- sum(n)
+  J <- get_jacob(fit)$jacob[, match(labels, trans), drop = FALSE]
+  H <- B <- matrix(0, length(labels), length(labels), dimnames = list(labels, labels))
+  estimates <- fit@modelInfo$control_estimator
+  controls <- Filter(function(e) !is.null(e$moment_index), estimates)
+  stopifnot(length(controls) == length(n))
+
+  if(include_intercepts) {
+    intercepts <- fit@modelInfo$trans[fit@dataList$data_param$nu_group]
+    names_mu <- unlist(intercepts, use.names = FALSE)
+    cross <- matrix(0, length(labels), length(names_mu), dimnames = list(labels, names_mu))
+    Vmu <- matrix(0, length(names_mu), length(names_mu), dimnames = list(names_mu, names_mu))
+  }
+
+  for(control in controls) {
+    i <- control$group_index
+    stats <- fit@dataList$dwls_x[[i]]
+    index <- control$moment_index
+    D <- as.matrix(J[control$indices[[1L]] + 1L, , drop = FALSE])
+    WD <- stats$weights[index]*D
+    fraction <- n[i]/N
+    H <- H + fraction*crossprod(D, WD)
+    B <- B + fraction*crossprod(WD, stats$NACOV[index, index, drop = FALSE] %*% WD)
+
+    if(include_intercepts) {
+      # Profiled intercepts equal the unrestricted first-stage intercepts.
+      # Their covariance with the fitted slopes is in the same joint NACOV.
+      mu <- c(intercepts[[i]])
+      j <- match(paste0(rownames(intercepts[[i]]), "~1"), names(stats$observed))
+      cross[, mu] <- crossprod(WD, stats$NACOV[index, j, drop = FALSE])
+      Vmu[mu, mu] <- stats$NACOV[j, j, drop = FALSE]/fraction
+    }
+  }
+
+  # Include residual curvature for observed information and the Hessian of
+  # any penalty in the derivative of the estimating equations.
+  bread <- fit@dataList$LAV@Options$information.bread
+  observed <- identical(bread, "observed") ||
+    (identical(bread, "default") && fit@dataList$cor == "poly")
+  if(observed || length(controls) < length(estimates)) {
+    H <- hessian(fit)
+  }
+  Hinv <- invert_hessian_latent(fit, H, labels, object_name = "conditional least-squares information")
+  df_n <- N-length(n)
+  V <- Hinv %*% B %*% Hinv / df_n
+  if(include_intercepts) {
+    cross <- Hinv %*% cross / df_n
+    V <- rbind(cbind(V, cross), cbind(t(cross), Vmu/df_n))
+  }
+  V <- (V+t(V))/2
+  list(H = H, B = B/df_n, VCOV = V, se = standard_errors_from_vcov(V),
+       type = "sandwich")
 }

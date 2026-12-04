@@ -16,13 +16,21 @@ class deltaparam: public transformations {
 public:
 
   int p, q;
+  bool inverse_scale;
   arma::uvec indices_vars, indices_X, indices_Y, indices_xyxt;
   arma::mat X, Y, dX, dY, grad_in_X, grad_in_Y;
-  arma::vec vars, dvars, xyxt, dxyxt, grad_out, grad_in_vars;
+  arma::vec vars, dvars, xyxt, dxyxt, grad_out, grad_in_vars, scale, dvariance_dscale;
 
   void transform(arguments_optim& x) {
 
     vars = x.transparameters.elem(indices_vars);
+    if(inverse_scale) {
+      // In an ordinal delta model, a response scaling coefficient s
+      // specifies a total conditional variance of 1/s^2.
+      scale = vars;
+      vars = 1.0/arma::square(scale);
+      dvariance_dscale = -2.0*vars/scale;
+    }
     X = arma::reshape(x.transparameters.elem(indices_X), p, q);
     Y = arma::reshape(x.transparameters.elem(indices_Y), q, q);
     xyxt = vars - arma::diagvec(X * Y * X.t());
@@ -40,6 +48,7 @@ public:
     arma::mat Dg = arma::diagmat(grad_out);
 
     grad_in_vars = grad_out;
+    if(inverse_scale) grad_in_vars %= dvariance_dscale;
     grad_in_X = -Dg * X * (Y + Y.t());
     grad_in_Y = -X.t() * Dg * X;
 
@@ -54,6 +63,7 @@ public:
     X = arma::reshape(x.transparameters.elem(indices_X), p, q);
     Y = arma::reshape(x.transparameters.elem(indices_Y), q, q);
     dvars = x.dtransparameters.elem(indices_vars);
+    if(inverse_scale) dvars %= dvariance_dscale;
     dX = arma::reshape(x.dtransparameters.elem(indices_X), p, q);
     dY = arma::reshape(x.dtransparameters.elem(indices_Y), q, q);
 
@@ -77,6 +87,11 @@ public:
     arma::mat Ddg = arma::diagmat(dgrad_out);
 
     arma::vec dgrad_in_vars = dgrad_out;
+    if(inverse_scale) {
+      arma::vec dscale = x.dtransparameters.elem(indices_vars);
+      dgrad_in_vars = dgrad_out % dvariance_dscale +
+        6.0*grad_out % arma::square(vars) % dscale;
+    }
     arma::mat dgrad_in_X = -Ddg * X * (Y + Y.t()) - Dg * dX * (Y + Y.t()) - Dg * X * (dY + dY.t());
     arma::mat dgrad_in_Y = -(dX.t() * Dg * X + X.t() * Ddg * X + X.t() * Dg * dX);
 
@@ -92,6 +107,7 @@ public:
     Y = arma::reshape(x.transparameters.elem(indices_Y), q, q);
 
     arma::mat Jvars = arma::eye(p, p);
+    if(inverse_scale) Jvars.diag() = dvariance_dscale;
     arma::mat S = Y + Y.t();
     arma::mat Jx(p, p * q, arma::fill::zeros);
     arma::mat Jy(p, q * q, arma::fill::zeros);
@@ -142,6 +158,8 @@ deltaparam* choose_deltaparam(const Rcpp::List& trans_setup) {
   mytrans->indices_xyxt = indices_xyxt;
   mytrans->p = p;
   mytrans->q = q;
+  mytrans->inverse_scale = trans_setup.containsElementNamed("inverse_scale") &&
+    Rcpp::as<bool>(trans_setup["inverse_scale"]);
 
   return mytrans;
 

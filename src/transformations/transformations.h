@@ -68,6 +68,7 @@ public:
 #include "sem_means_model.h"
 #include "inverse_of_I_minusX.h"
 #include "tau_param.h"
+#include "standardize_slopes.h"
 #include "matrix_inverse.h"
 #include "XY.h"
 #include "matrix_vector.h"
@@ -105,6 +106,7 @@ static const std::unordered_map<std::string, TransformFactory> transform_factori
   { "sem_means_model", choose_sem_means_model },
   { "inverse_of_I_minusX", choose_inverse_of_I_minusX },
   { "tau_param",       choose_tau_param       },
+  { "standardize_slopes", choose_standardize_slopes },
   { "matrix_inverse",  choose_matrix_inverse  },
   { "XY",              choose_XY              },
   { "matrix_vector",   choose_matrix_vector   },

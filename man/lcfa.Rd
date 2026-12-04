@@ -21,9 +21,10 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 If NULL, sample.cov and sample.nobs must be supplied.}
 
 \item{model}{Confirmatory factor or latent structural equation model specified
-using lavaan syntax. For continuous ML, a regression such as
+using lavaan syntax. With continuous ML, ULS, or DWLS, a regression such as
 \code{ability ~ age + education} estimates the effects of observed
-exogenous predictors on a latent factor.}
+exogenous predictors on a latent factor. Both least-squares estimators support ordinal
+indicators with \code{ordered = TRUE}.}
 
 \item{estimator}{Estimation method. Available options include \code{"ml"},
 \code{"uls"}, and \code{"dwls"}. The value \code{"fiml"} requests
@@ -59,8 +60,10 @@ penalty to the latent and residual correlation matrices.}
 \item{missing}{Missing-data method. \code{"ml"} uses direct
 pattern-likelihood FIML. \code{"fiml"} first estimates saturated
 incomplete-data moments with \code{lmvnorm()} and then fits CFA as a
-deterministic multistep estimator. With observed exogenous predictors,
-both \code{"ml"} and \code{"fiml"} use direct conditional FIML.}
+deterministic multistep estimator. For ML with observed exogenous
+predictors, both \code{"ml"} and \code{"fiml"} use direct conditional
+FIML. For ULS and DWLS with predictors, \code{"pairwise.complete.obs"} uses
+the available responses and \code{"complete.obs"} uses complete cases.}
 
 \item{std.lv}{Logical. Standardize latent variables.}
 
@@ -82,7 +85,14 @@ sample statistics. \code{"robust"} requests robust sampling covariance
 matrices where implemented. \code{FALSE} skips computation of the final
 CFA standard errors. Ordinary ML and direct FIML use information from the
 likelihood; multistep analyses propagate the covariance of their parent
-statistics with \code{se.multistep()}.}
+statistics with \code{se.multistep()}. For ULS and DWLS with predictors,
+sandwich standard errors propagate the full sampling covariance of the
+intercepts or thresholds, slopes, and residual covariances or correlations.
+For continuous indicators the default DWLS weights use normal-theory
+sampling variances. With raw data, \code{se = "robust"} uses empirical
+sampling variances for the weights as well as the empirical sampling
+covariance for the standard errors.
+For ULS the sampling covariance is used only for the standard errors.}
 
 \item{control}{Optional list of CFA optimization controls. These are
 separate from \code{control.moments}. The default optimizer is L-BFGS.}
@@ -100,8 +110,8 @@ polychoric estimation. The two-step ACOV does not use \code{cores} or
 explicit OpenMP. NULL uses the moment estimators' own defaults, independently
 of \code{control}. Group suffixes and uncertainty
 propagation are set internally. This argument has no effect when no
-separate moment estimator is fitted (for example, supplied sample moments
-or direct FIML).}
+separate \pkg{latent} moment estimator is fitted (for example, supplied
+sample moments, direct FIML, or ULS and DWLS with observed predictors).}
 
 \item{...}{Additional arguments passed to lavaan and the sample-statistic
 estimators where applicable.}
@@ -114,8 +124,8 @@ starting values. The supplied values apply to each random start.}
 }
 \value{
 An S4 object of class \code{"lcfa"} for ordinary likelihood
-  analyses, or \code{"multistep_lcfa"} when at least one parent object is
-  marked for uncertainty propagation.
+  analyses and conditional ULS or DWLS, or \code{"multistep_lcfa"} when at
+  least one parent object is marked for uncertainty propagation.
 }
 \description{
 Fit confirmatory factor analysis and latent-variable structural equation
@@ -174,15 +184,26 @@ covariance is \eqn{\Lambda A\Psi A^T\Lambda^T+\Theta}.
 \code{latInspect(fit, "Gamma", sort = FALSE)} returns the direct effects
 in model order. \code{latInspect(fit, "slopes")} returns their implied
 effects on the indicators. Use \code{start = list(Gamma = G)} for a
-starting matrix. With \code{meanstructure = FALSE}, fitting uses centered
-predictors and profiles out the response intercepts.
+starting matrix. With \code{meanstructure = FALSE}, ML centers the
+predictors and profiles out the response intercepts. Continuous ULS and DWLS
+retains the unrestricted first-stage intercepts at zero predictor values.
 In a multigroup model, specify a fixed-zero path such as
 \code{eta ~ 0*age} in a group with no predictor effects.
 Numeric columns, including precomputed contrasts and spline basis
 columns, can be predictors. \code{std.ov = TRUE} standardizes the
-responses and retains the supplied predictor units. With incomplete
-responses, request \code{missing = "ml"} to use the available indicators
-in each row. Rows with missing predictor values are excluded.
+continuous responses and retains the supplied predictor units. Rows with
+missing predictor values are excluded.
+
+Conditional ULS and DWLS compare first-stage response regressions with the
+slopes and residual covariances implied by the factor model. With ordinal
+indicators the fitted statistics are the probit thresholds and slopes
+and the residual polychoric correlations. ULS gives unit weight to each
+distinct statistic, counting each residual covariance or correlation once.
+Under the theta parameterization, each indicator
+slope is divided by the conditional standard deviation of its underlying
+response. \code{latInspect(fit, "slopes")} reports the slopes on this
+probit scale. \code{ordered = "yule"} estimates marginal associations
+and does not supply conditional regression slopes.
 
 Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
@@ -202,6 +223,17 @@ model.x <- 'visual =~ x1 + x2 + x3
             visual ~ ageyr'
 fit.x <- lcfa(model = model.x, data = HolzingerSwineford1939)
 latInspect(fit.x, "Gamma", sort = FALSE)
+
+fit.dwls <- lcfa(model = model.x, data = HolzingerSwineford1939,
+                 estimator = "dwls")
+latInspect(fit.dwls, "slopes", sort = FALSE)
+
+# ULS with ordered indicators
+ordinal <- lavaan::HolzingerSwineford1939
+items <- c("x1", "x2", "x3")
+ordinal[items] <- lapply(ordinal[items], function(x) ordered(cut(x, breaks = 3)))
+fit.uls <- lcfa(data = ordinal, model = model.x, estimator = "uls", ordered = TRUE)
+latInspect(fit.uls, "Gamma", sort = FALSE)
 }
 
 }

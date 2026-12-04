@@ -35,4 +35,6 @@ the information covariance is returned with a warning.
 
 Direct robust likelihood scores are not yet available for ordinary
 \code{"lcfa"} likelihood models.
+For conditional ULS and DWLS, \code{robust()} and \code{information()} both use
+the joint sampling covariance of the moments supplied to the estimator.
 }

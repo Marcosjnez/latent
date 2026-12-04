@@ -17,6 +17,9 @@
 #'   The reported \code{npar} counts the parameters estimated by the optimizer.
 #'   SRMR summarizes residual covariance discrepancies, standardized by the
 #'   saturated conditional response variances.
+#'   Conditional ULS and DWLS report the unadjusted test statistic. The
+#'   independence model estimates the response regressions and fixes the
+#'   off-diagonal residual covariances to zero.
 #'
 #' @param x Fitted model or collection of fitted models passed to the method.
 #' @param ... Additional arguments to the generic.
@@ -125,7 +128,13 @@ getfit.lcfa <- function(x, digits = 3L, fit_matrix = NULL, ..., model = x) {
   RMSEA <- if(is.finite(X2) &&
               dof > 0L &&
               nobs > 1L) {
-    sqrt(max((X2-dof)/(dof*(nobs-1L)), 0))
+    # Conditional least squares uses n_g - 1 observations per group in the test statistic.
+    sample_size <- if(length(model@dataList$dwls_x)) {
+      (nobs-model@dataList$ngroups)/model@dataList$ngroups
+    } else {
+      nobs-1L
+    }
+    sqrt(max((X2-dof)/(dof*sample_size), 0))
   } else {
     NA_real_
   }

@@ -16,10 +16,13 @@ block such as \code{"lambda"}, \code{"theta"}, \code{"psi"} or
 \code{"implied.thresholds"} or \code{"residuals"} for model moments.
 With observed predictors, \code{"Gamma"} returns their direct
 coefficients on the factors and \code{"slopes"} returns their implied
-coefficients on the indicators. The implied covariance is conditional
-on the predictors. Implied means refer to zero predictor values with
-\code{meanstructure = TRUE}, and to the group predictor means when
-the intercepts are profiled with \code{meanstructure = FALSE}.
+coefficients on the indicators, on the probit scale for ordinal ULS and DWLS.
+The implied covariance is conditional on the predictors. Implied
+intercepts refer to zero predictor values. With profiled intercepts
+(\code{meanstructure = FALSE}), ML reports means at the group predictor
+means and continuous ULS and DWLS report the first-stage regression intercepts.
+For conditional ULS and DWLS, \code{"W"} returns the diagonal weights
+named by sample statistic and \code{"weights"} returns the group weights.
 \code{"loglik"} and \code{"loss"} return fit components by group and
 overall. Log-likelihoods are available for likelihood estimators.
 Use \code{"convergence"}, \code{"gradient"} or \code{"elapsed"} for

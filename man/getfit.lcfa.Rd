@@ -32,4 +32,7 @@ For conditional ML, AIC and BIC count the unrestricted response
   The reported \code{npar} counts the parameters estimated by the optimizer.
   SRMR summarizes residual covariance discrepancies, standardized by the
   saturated conditional response variances.
+  Conditional ULS and DWLS report the unadjusted test statistic. The
+  independence model estimates the response regressions and fixes the
+  off-diagonal residual covariances to zero.
 }

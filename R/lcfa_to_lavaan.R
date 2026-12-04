@@ -97,7 +97,9 @@ lcfa_to_lavaan <- function(object, ...) {
   lavoptions <- scaffold@Options
   lavcache <- scaffold@Cache
   ngroups <- object@dataList$ngroups
-  profiled <- isTRUE(object@dataList$conditional_x) && !object@dataList$meanstructure
+  dwls_x <- length(object@dataList$dwls_x) > 0L
+  profiled <- isTRUE(object@dataList$conditional_x) && !object@dataList$meanstructure &&
+    object@dataList$cor == "pearson"
   if(profiled && object@dataList$sample_stats_only && is.null(object@dataList$args$sample.mean)) {
     stop("Supply joint sample means when fitting to recover intercepts on the original predictor scale.")
   }
@@ -153,7 +155,11 @@ lcfa_to_lavaan <- function(object, ...) {
                     lavpartable$lhs %in% rownames(slopes))
       items <- lavpartable$lhs[rows]
       xbar <- object@dataList$x_mean[[i]][colnames(slopes)]
-      est[rows] <- object@dataList$sample.mean[[i]][items] - slopes[items, , drop = FALSE] %*% xbar
+      est[rows] <- if(dwls_x) {
+        object@dataList$dwls_x[[i]]$means[items]
+      } else {
+        object@dataList$sample.mean[[i]][items] - slopes[items, , drop = FALSE] %*% xbar
+      }
     }
   }
 
@@ -180,7 +186,20 @@ lcfa_to_lavaan <- function(object, ...) {
     error = function(e) NULL
   )
 
-  if(profiled && !is.null(stored_vcov)) {
+  if(profiled && dwls_x && !is.null(stored_vcov)) {
+    blocks <- object@dataList$data_param
+    names_mu <- unlist(object@modelInfo$trans[blocks$nu_group], use.names = FALSE)
+    labels <- object@modelInfo$parameters_labels
+    jac <- jacobian.latent(object, parameters = unique(c(labels, free_labels)))
+    J <- matrix(0, length(free_labels), length(labels)+length(names_mu),
+                dimnames = list(free_labels, c(labels, names_mu)))
+    J[, labels] <- as.matrix(jac[free_labels, labels, drop = FALSE])
+    rows <- which(free_labels %in% names_mu)
+    J[cbind(rows, match(free_labels[rows], colnames(J)))] <- 1
+    joint_vcov <- .lcfa_dwls_information(object, include_intercepts = TRUE)$VCOV
+    stored_vcov <- J %*% joint_vcov %*% t(J)
+    stored_se <- standard_errors_from_vcov(stored_vcov)
+  } else if(profiled && !is.null(stored_vcov)) {
     # On the centered predictor scale, the unrestricted intercept is ybar,
     # with covariance Sigma/n and zero covariance with the fitted parameters.
     # Transform it back to ybar - slopes %*% xbar for lavaan.

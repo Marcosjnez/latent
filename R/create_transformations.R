@@ -64,6 +64,7 @@ create_transforms <- function(transforms, structures) {
       sem_cov_model = c("p", "q"),
       sem_means_model = c("p", "q"),
       tau_param = c("p", "threshold_items"),
+      standardize_slopes = character(0L),
       exponential = character(0L),
       crossprod = "p",
       cov2cor = "p",
@@ -90,6 +91,8 @@ create_transforms <- function(transforms, structures) {
     if(transform == "LLt") {
       optional <- intersect(c("standardize", "output", "variances"), names(extra_i))
       extra <- c(extra, extra_i[optional])
+    } else if(transform == "deltaparam" && isTRUE(extra_i$inverse_scale)) {
+      extra$inverse_scale <- TRUE
     } else if(transform == "cov2cor" && !is.null(extra_i$variances)) {
       variances <- extra_i$variances
       if(!is.numeric(variances) || !isTRUE(length(variances) == extra_i$p) ||

@@ -121,7 +121,7 @@ lcfa_fit_components <- function(fit) {
           "penalty")
       )
 
-      if(control$estimator %in% c("cfa_dwls", "cfa_dwls_poly")) {
+      if(control$estimator %in% c("cfa_dwls", "cfa_dwls_poly", "cfa_dwls_x")) {
         # The estimator returns the independence discrepancy before group weighting.
         component$fit["loss_base"] <- control$w*component$fit["loss_base"]
         component$fit[c("loglik", "loglik_base", "loglik_sat")] <- NA_real_
@@ -431,7 +431,8 @@ lcfa_residuals <- function(fit) {
   result <- vector("list", fit@dataList$ngroups)
   names(result) <- group_labels
   conditional <- isTRUE(fit@dataList$conditional_x)
-  if(conditional) {
+  dwls_x <- fit@dataList$dwls_x
+  if(conditional && !length(dwls_x)) {
     h1 <- lavaan::lavInspect(fit@dataList$LAV, "h1",
                              drop.list.single.group = FALSE)
   }
@@ -443,7 +444,9 @@ lcfa_residuals <- function(fit) {
 
     model_cov <- fit@transformed_pars[[model_name]]
     sample_cov <- fit@dataList$sample.cov[[i]]
-    if(conditional) {
+    if(length(dwls_x)) {
+      sample_cov <- dwls_x[[i]]$cov[rownames(model_cov), colnames(model_cov), drop = FALSE]
+    } else if(conditional) {
       items <- rownames(model_cov)
       sample_cov <- h1[[i]]$res.cov[items, items, drop = FALSE]
     }
@@ -458,7 +461,11 @@ lcfa_residuals <- function(fit) {
        isTRUE(fit@dataList$meanstructure)) {
 
       sample_mean <- fit@dataList$sample.mean[[i]]
-      if(conditional) sample_mean <- h1[[i]]$res.int
+      if(length(dwls_x)) {
+        sample_mean <- dwls_x[[i]]$means
+      } else if(conditional) {
+        sample_mean <- h1[[i]]$res.int
+      }
       model_mean <- c(fit@transformed_pars[[meanshat_name]])
       names(model_mean) <- rownames(fit@transformed_pars[[meanshat_name]])
       means <- sample_mean[names(model_mean)]-model_mean
@@ -473,10 +480,14 @@ lcfa_residuals <- function(fit) {
         fit@transformed_pars[[tauhat_name]]
       )
 
-      sample_thresholds <- lcfa_order_thresholds(
-        threshold_blocks = fit@transformed_pars[data_param$taus_group[[i]]],
-        model_tau = fit@dataList$model[[i]]$tau
-      )
+      sample_thresholds <- if(length(dwls_x)) {
+        dwls_x[[i]]$thresholds[names(model_thresholds)]
+      } else {
+        lcfa_order_thresholds(
+          threshold_blocks = fit@transformed_pars[data_param$taus_group[[i]]],
+          model_tau = fit@dataList$model[[i]]$tau
+        )
+      }
       names(sample_thresholds) <- names(model_thresholds)
       thresholds <- sample_thresholds-model_thresholds
 
@@ -489,7 +500,8 @@ lcfa_residuals <- function(fit) {
     )
     if(conditional) {
       slopes <- fit@transformed_pars[[data_param$slopes_group[i]]]
-      result[[i]]$slopes <- h1[[i]]$res.slopes[
+      sample_slopes <- if(length(dwls_x)) dwls_x[[i]]$slopes else h1[[i]]$res.slopes
+      result[[i]]$slopes <- sample_slopes[
         rownames(slopes), colnames(slopes), drop = FALSE
       ]-slopes
     }

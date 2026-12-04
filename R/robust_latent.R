@@ -25,6 +25,8 @@
 #'
 #' Direct robust likelihood scores are not yet available for ordinary
 #' \code{"lcfa"} likelihood models.
+#' For conditional ULS and DWLS, \code{robust()} and \code{information()} both use
+#' the joint sampling covariance of the moments supplied to the estimator.
 #'
 #' @aliases robust
 #' @param x Fitted model or collection of fitted models passed to the method.
@@ -58,6 +60,7 @@ robust.latent <- function(x, ..., fit = x) {
   #### Direct CFA likelihood ####
 
   if(inherits(fit, "lcfa")) {
+    if(length(fit@dataList$dwls_x)) return(information.latent(fit))
     stop("Robust standard errors are not yet implemented for ordinary lcfa ",
          "likelihood models. Use information standard errors, or a multistep ",
          "analysis whose parent statistic supplies a robust VCOV matrix.")

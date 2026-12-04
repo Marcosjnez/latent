@@ -23,7 +23,7 @@ create_estimators <- function(estimators, structures) {
 
   metadata_names <- c("group_index", "group_label",
                       "pattern_index", "role",
-                      "covariance_name", "means_name")
+                      "covariance_name", "means_name", "moment_index")
 
   experimental_estimators <- c(
     "beta_loglik",
@@ -76,7 +76,12 @@ create_estimators <- function(estimators, structures) {
       logdetmat          = c("lower_indices", "logdetw", "p"),
       logdetR            = c("lower_indices", "logdetw", "p"),
       cfa_dwls           = c("q", "w", "p", "W", "w_means"),
-      cfa_dwls_poly      = c("q", "w", "p", "W", "w_thresholds"),
+      cfa_dwls_poly      = if(is.null(dots[[i]]$weights)) {
+        c("q", "w", "p", "W", "w_thresholds")
+      } else {
+        c("w", "weights", "off_diagonal", "threshold_index", "slope_index")
+      },
+      cfa_dwls_x         = c("w", "weights", "off_diagonal"),
       cfa_ml             = c("p", "w", "n"),
       cfa_fml            = c("p", "w", "n"),
       cfa_fml_x          = c("p", "w", "n", "mean_x", "Sxx", "Syx"),

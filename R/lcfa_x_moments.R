@@ -52,3 +52,27 @@
        patterns = patterns, x_patterns = x_patterns)
 
 }
+
+# Normal-theory sampling covariance for least squares supplied with joint sample moments.
+# Lavaan orders the intercept and slopes for each response before the lower
+# triangle of the residual covariance. The two blocks are independent under
+# conditional normality.
+.lcfa_normal_dwls_x <- function(S, means, items, predictors) {
+
+  Sxx <- S[predictors, predictors, drop = FALSE]
+  Syx <- S[items, predictors, drop = FALSE]
+  factor <- tryCatch(chol(Sxx), error = function(e) NULL)
+  if(is.null(factor)) stop("The conditional predictor covariance must be positive definite.")
+  precision <- chol2inv(factor)
+  residual <- S[items, items, drop = FALSE] - tcrossprod(Syx %*% precision, Syx)
+  if(any(diag(residual) <= 0)) stop("Conditional least squares requires positive residual response variances.")
+  xbar <- means[predictors]
+  # Invert E[(1,x)(1,x)'] using the centered predictor covariance.
+  offset <- c(precision %*% xbar)
+  design_inverse <- rbind(c(1 + sum(xbar*offset), -offset),
+                          cbind(-offset, precision))
+  reg <- kronecker(residual, design_inverse)
+  cov <- asymptotic_normal(residual, cov = TRUE)
+  as.matrix(Matrix::bdiag(reg, cov))
+
+}

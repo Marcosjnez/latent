@@ -111,8 +111,9 @@ Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov, including
   With exogenous predictors, the latent mean adds
   \eqn{(I-B_{struct})^{-1}\Gamma x}. The observed mean adds this same
   offset multiplied by the loading matrix.
-  With \code{meanstructure = FALSE}, predictors are centered on their fitted
-  group means. Predictor values stay in their original units when the
+  With \code{meanstructure = FALSE}, ML centers predictors on their fitted
+  group means. Conditional ULS and DWLS use the first-stage regression intercepts
+  at zero predictor values. Predictors retain their original units when
   responses are standardized.
 
 Regression minimizes mean squared prediction error without a covariance

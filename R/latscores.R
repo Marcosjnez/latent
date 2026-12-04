@@ -54,8 +54,9 @@ if (!methods::isClass("latscores")) {
 #'   With exogenous predictors, the latent mean adds
 #'   \eqn{(I-B_{struct})^{-1}\Gamma x}. The observed mean adds this same
 #'   offset multiplied by the loading matrix.
-#'   With \code{meanstructure = FALSE}, predictors are centered on their fitted
-#'   group means. Predictor values stay in their original units when the
+#'   With \code{meanstructure = FALSE}, ML centers predictors on their fitted
+#'   group means. Conditional ULS and DWLS use the first-stage regression intercepts
+#'   at zero predictor values. Predictors retain their original units when
 #'   responses are standardized.
 #'
 #' Regression minimizes mean squared prediction error without a covariance
@@ -203,6 +204,7 @@ create_latscores_dataList <- function(fit, data, center, scale, control) {
   blocks <- if (ng == 1L) "scores" else paste0("scores.", groups)
   std <- isTRUE(source@modelInfo$control_optimizer$std.ov)
   conditional <- isTRUE(d$conditional_x)
+  conditional_ls <- length(d$dwls_x) > 0L
   original <- d$args$data
   has_original <- is.data.frame(original) || is.matrix(original)
   stored_std <- std && !has_original &&
@@ -361,7 +363,8 @@ create_latscores_dataList <- function(fit, data, center, scale, control) {
       } else if (std) {
         if (is.null(train_mean)) stop("Original observed means are unavailable; supply center.")
         c0 <- train_mean + s0 * c(mu)
-      } else if (isTRUE(d$meanstructure)) {
+      } else if (isTRUE(d$meanstructure) ||
+                 (conditional_ls && (!d$sample_stats_only || !is.null(sample_mean)))) {
         c0 <- c(mu)
       } else {
         if (is.null(train_mean)) stop("No mean structure or training means; supply center (0 for centered data).")
@@ -377,7 +380,7 @@ create_latscores_dataList <- function(fit, data, center, scale, control) {
     models[[g]] <- list(lambda = L, latent_cov = P, theta = T,
                          model = S, latent_means = stats::setNames(c(a), factors))
     if (conditional) {
-      if (!d$meanstructure) Z <- sweep(Z, 2L, d$x_mean[[g]][predictors], "-")
+      if (!d$meanstructure && !conditional_ls) Z <- sweep(Z, 2L, d$x_mean[[g]][predictors], "-")
       latent_slopes <- block(fit@transformed_pars, factor_map, "latent_slopes_group", g, "Gamma_group")
       slopes <- block(source@transformed_pars, source_map, "slopes_group", g)
       models[[g]]$latent_offset <- tcrossprod(Z, latent_slopes[, predictors, drop = FALSE])

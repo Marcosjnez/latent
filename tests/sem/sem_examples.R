@@ -77,6 +77,9 @@ model <- 'F =~ x1 + x2 + x3
           F ~ age'
 control <- list(opt = "lbfgs", rstarts = 1L, eps = 1e-8)
 fit <- lcfa(data, model, se = TRUE, control = control)
+latInspect(fit, "Gamma", sort = FALSE)  # Direct effects on ability
+latInspect(fit, "slopes", sort = FALSE) # Implied effects on each indicator
+
 fit@modelInfo$param
 fit@modelInfo$trans
 
