@@ -30,13 +30,15 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 - model:
 
   Confirmatory factor or latent structural equation model specified
-  using lavaan syntax.
+  using lavaan syntax. For continuous ML, a regression such as
+  `ability ~ age + education` estimates the effects of observed
+  exogenous predictors on a latent factor.
 
 - estimator:
 
   Estimation method. Available options include `"ml"`, `"uls"`, and
   `"dwls"`. The value `"fiml"` requests direct pattern-likelihood FIML
-  unless `missing = "fiml"` is supplied explicitly.
+  by default. See `missing` for the treatment of incomplete responses.
 
 - ordered:
 
@@ -50,12 +52,15 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 - sample.cov:
 
   Optional sample covariance matrix or list of covariance matrices. Used
-  when data is NULL.
+  when data is NULL. Models with observed predictors need the joint
+  covariance matrix of the indicators and predictors, including their
+  cross-covariances.
 
 - sample.mean:
 
   Optional sample mean vector or list of vectors. Required when data is
-  NULL and meanstructure = TRUE.
+  NULL and meanstructure = TRUE. Include the predictor means in a model
+  with observed predictors.
 
 - sample.nobs:
 
@@ -80,7 +85,9 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
   Missing-data method. `"ml"` uses direct pattern-likelihood FIML.
   `"fiml"` first estimates saturated incomplete-data moments with
   [`lmvnorm()`](https://marcosjnez.github.io/latent/reference/lmvnorm.md)
-  and then fits CFA as a deterministic multistep estimator.
+  and then fits CFA as a deterministic multistep estimator. With
+  observed exogenous predictors, both `"ml"` and `"fiml"` use direct
+  conditional FIML.
 
 - std.lv:
 
@@ -209,6 +216,23 @@ intercepts and \\\Psi\\ contains latent disturbance covariances whenever
 are computed from the unstandardized thresholds, model-implied means,
 and model-implied variances.
 
+With observed exogenous predictors \\x\\, the structural equation is
+\$\$\eta=\alpha+B\eta+\Gamma x+\zeta.\$\$ Rows of `Gamma` correspond to
+factors and columns to predictors. The conditional response intercept is
+\\\nu+\Lambda A\alpha\\, the response slopes are \\\Lambda A\Gamma\\,
+and the conditional response covariance is \\\Lambda A\Psi
+A^T\Lambda^T+\Theta\\. `latInspect(fit, "Gamma", sort = FALSE)` returns
+the direct effects in model order. `latInspect(fit, "slopes")` returns
+their implied effects on the indicators. Use `start = list(Gamma = G)`
+for a starting matrix. With `meanstructure = FALSE`, fitting uses
+centered predictors and profiles out the response intercepts. In a
+multigroup model, specify a fixed-zero path such as `eta ~ 0*age` in a
+group with no predictor effects. Numeric columns, including precomputed
+contrasts and spline basis columns, can be predictors. `std.ov = TRUE`
+standardizes the responses and retains the supplied predictor units.
+With incomplete responses, request `missing = "ml"` to use the available
+indicators in each row. Rows with missing predictor values are excluded.
+
 Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
 `lmvnorm` source object in `extra`; its uncertainty is propagated
@@ -224,5 +248,10 @@ HS.model <- '
   speed   =~ x7 + x8 + x9
 '
 fit <- lcfa(model = HS.model, data = HolzingerSwineford1939)
+
+model.x <- 'visual =~ x1 + x2 + x3
+            visual ~ ageyr'
+fit.x <- lcfa(model = model.x, data = HolzingerSwineford1939)
+latInspect(fit.x, "Gamma", sort = FALSE)
 } # }
 ```

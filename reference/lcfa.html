@@ -105,14 +105,16 @@ If NULL, sample.cov and sample.nobs must be supplied.</p></dd>
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>Confirmatory factor or latent structural equation model specified
-using lavaan syntax.</p></dd>
+using lavaan syntax. For continuous ML, a regression such as
+<code>ability ~ age + education</code> estimates the effects of observed
+exogenous predictors on a latent factor.</p></dd>
 
 
 <dt id="arg-estimator">estimator<a class="anchor" aria-label="anchor" href="#arg-estimator"></a></dt>
 <dd><p>Estimation method. Available options include <code>"ml"</code>,
 <code>"uls"</code>, and <code>"dwls"</code>. The value <code>"fiml"</code> requests
-direct pattern-likelihood FIML unless <code>missing = "fiml"</code> is
-supplied explicitly.</p></dd>
+direct pattern-likelihood FIML by default. See <code>missing</code> for
+the treatment of incomplete responses.</p></dd>
 
 
 <dt id="arg-ordered">ordered<a class="anchor" aria-label="anchor" href="#arg-ordered"></a></dt>
@@ -126,12 +128,15 @@ character value <code>"yule"</code> requests Yule correlations.</p></dd>
 
 <dt id="arg-sample-cov">sample.cov<a class="anchor" aria-label="anchor" href="#arg-sample-cov"></a></dt>
 <dd><p>Optional sample covariance matrix or list of covariance
-matrices. Used when data is NULL.</p></dd>
+matrices. Used when data is NULL. Models with observed predictors need
+the joint covariance matrix of the indicators and predictors, including
+their cross-covariances.</p></dd>
 
 
 <dt id="arg-sample-mean">sample.mean<a class="anchor" aria-label="anchor" href="#arg-sample-mean"></a></dt>
 <dd><p>Optional sample mean vector or list of vectors. Required
-when data is NULL and meanstructure = TRUE.</p></dd>
+when data is NULL and meanstructure = TRUE. Include the predictor means
+in a model with observed predictors.</p></dd>
 
 
 <dt id="arg-sample-nobs">sample.nobs<a class="anchor" aria-label="anchor" href="#arg-sample-nobs"></a></dt>
@@ -156,7 +161,8 @@ penalty to the latent and residual correlation matrices.</p></dd>
 <dd><p>Missing-data method. <code>"ml"</code> uses direct
 pattern-likelihood FIML. <code>"fiml"</code> first estimates saturated
 incomplete-data moments with <code><a href="lmvnorm.html">lmvnorm()</a></code> and then fits CFA as a
-deterministic multistep estimator.</p></dd>
+deterministic multistep estimator. With observed exogenous predictors,
+both <code>"ml"</code> and <code>"fiml"</code> use direct conditional FIML.</p></dd>
 
 
 <dt id="arg-std-lv">std.lv<a class="anchor" aria-label="anchor" href="#arg-std-lv"></a></dt>
@@ -278,6 +284,24 @@ In CFA, \(B=0\), so \(A=I\), \(\mu_\eta=\alpha\), and
 \(\Sigma_\eta=\Psi\). For ordinal models, standardized model
 thresholds are computed from the unstandardized thresholds, model-implied
 means, and model-implied variances.</p>
+<p>With observed exogenous predictors \(x\), the structural equation is
+$$\eta=\alpha+B\eta+\Gamma x+\zeta.$$
+Rows of <code>Gamma</code> correspond to factors and columns to predictors.
+The conditional response intercept is \(\nu+\Lambda A\alpha\), the
+response slopes are \(\Lambda A\Gamma\), and the conditional response
+covariance is \(\Lambda A\Psi A^T\Lambda^T+\Theta\).
+<code>latInspect(fit, "Gamma", sort = FALSE)</code> returns the direct effects
+in model order. <code>latInspect(fit, "slopes")</code> returns their implied
+effects on the indicators. Use <code>start = list(Gamma = G)</code> for a
+starting matrix. With <code>meanstructure = FALSE</code>, fitting uses centered
+predictors and profiles out the response intercepts.
+In a multigroup model, specify a fixed-zero path such as
+<code>eta ~ 0*age</code> in a group with no predictor effects.
+Numeric columns, including precomputed contrasts and spline basis
+columns, can be predictors. <code>std.ov = TRUE</code> standardizes the
+responses and retains the supplied predictor units. With incomplete
+responses, request <code>missing = "ml"</code> to use the available indicators
+in each row. Rows with missing predictor values are excluded.</p>
 <p>Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
 <code>lmvnorm</code> source object in <code>extra</code>; its uncertainty is propagated
@@ -293,6 +317,11 @@ automatically.</p>
 <span class="r-in"><span><span class="st">  speed   =~ x7 + x8 + x9</span></span></span>
 <span class="r-in"><span><span class="st">'</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>model <span class="op">=</span> <span class="va">HS.model</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">model.x</span> <span class="op">&lt;-</span> <span class="st">'visual =~ x1 + x2 + x3</span></span></span>
+<span class="r-in"><span><span class="st">            visual ~ ageyr'</span></span></span>
+<span class="r-in"><span><span class="va">fit.x</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>model <span class="op">=</span> <span class="va">model.x</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit.x</span>, <span class="st">"Gamma"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

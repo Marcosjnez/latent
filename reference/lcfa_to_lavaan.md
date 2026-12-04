@@ -29,4 +29,7 @@ This converter uses a lavaan scaffold to preserve lavaan's
 parameter-table and model-matrix conventions. It depends on non-exported
 lavaan constructors, so compatibility is checked at run time and a
 descriptive error is returned when the installed lavaan version is
-incompatible.
+incompatible. For a conditional fit with `meanstructure = FALSE`, the
+converter recovers the response intercepts at zero predictor values.
+This requires joint sample means when the fit was obtained from a
+covariance matrix.

@@ -37,3 +37,11 @@ getfit(x, digits = 3L, fit_matrix = NULL, ..., model = x)
 
 A named numeric vector containing model dimensions and available fit
 statistics.
+
+## Details
+
+For conditional ML, AIC and BIC count the unrestricted response
+intercepts even when they are profiled out with `meanstructure = FALSE`.
+The reported `npar` counts the parameters estimated by the optimizer.
+SRMR summarizes residual covariance discrepancies, standardized by the
+saturated conditional response variances.

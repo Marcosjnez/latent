@@ -110,6 +110,14 @@ saturated model more than once.</p></dd>
     <p>A named numeric vector containing model dimensions and available fit
   statistics.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>For conditional ML, AIC and BIC count the unrestricted response
+  intercepts even when they are profiled out with <code>meanstructure = FALSE</code>.
+  The reported <code>npar</code> counts the parameters estimated by the optimizer.
+  SRMR summarizes residual covariance discrepancies, standardized by the
+  saturated conditional response variances.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

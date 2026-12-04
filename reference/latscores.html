@@ -113,7 +113,9 @@ closed-form weights. No numerical optimization or score Hessian is needed.</p>
 <dd><p>Raw observations; NULL uses the original fitting data. A matrix
 or data frame is accepted. For multiple groups, use the fitting group
 column, or a named list of matrices/data frames (one per fitted group).
-Columns are matched by name. An unnamed matrix must be in indicator order.</p></dd>
+Columns are matched by name. For a conditional model, include the fitted
+exogenous predictors. In an unnamed matrix, supply the indicators in model
+order followed by the predictors in the column order of Gamma.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -132,7 +134,9 @@ from estimating loadings, covariances, means, or standardization constants.</p><
 <dd><p>"patterns" uses each person's observed indicators;
 "complete" returns NA scores for incomplete rows without deleting them.
 Regression permits any pattern, including no observed indicators (the
-fitted latent mean). Other methods require full column rank within every
+fitted latent mean at that person's predictor values). Missing exogenous
+predictors give missing scores and prediction errors for that row.
+Other methods require full column rank within every
 scored pattern and stop if that requirement is not met.</p></dd>
 
 
@@ -215,7 +219,13 @@ list of covariance blocks; case-to-pattern indices are in Optim$case_pattern.</p
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov, including
   structural regressions when present. Scores are alpha + B'(y - mu).
-  The full residual covariance Theta is retained.</p>
+  The full residual covariance Theta is retained.
+  With exogenous predictors, the latent mean adds
+  \((I-B_{struct})^{-1}\Gamma x\). The observed mean adds this same
+  offset multiplied by the loading matrix.
+  With <code>meanstructure = FALSE</code>, predictors are centered on their fitted
+  group means. Predictor values stay in their original units when the
+  responses are standardized.</p>
 <p>Regression minimizes mean squared prediction error without a covariance
 constraint. Green minimizes its trace subject to B' Sigma B = Phi.
 tenBerge is the determinant-optimal covariance-preserving version given in

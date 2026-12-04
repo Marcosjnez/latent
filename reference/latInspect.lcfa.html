@@ -93,6 +93,12 @@
 block such as <code>"lambda"</code>, <code>"theta"</code>, <code>"psi"</code> or
 <code>"intercepts"</code>. Use <code>"implied"</code>, <code>"implied.means"</code>,
 <code>"implied.thresholds"</code> or <code>"residuals"</code> for model moments.
+With observed predictors, <code>"Gamma"</code> returns their direct
+coefficients on the factors and <code>"slopes"</code> returns their implied
+coefficients on the indicators. The implied covariance is conditional
+on the predictors. Implied means refer to zero predictor values with
+<code>meanstructure = TRUE</code>, and to the group predictor means when
+the intercepts are profiled with <code>meanstructure = FALSE</code>.
 <code>"loglik"</code> and <code>"loss"</code> return fit components by group and
 overall. Log-likelihoods are available for likelihood estimators.
 Use <code>"convergence"</code>, <code>"gradient"</code> or <code>"elapsed"</code> for

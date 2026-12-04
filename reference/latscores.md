@@ -41,8 +41,10 @@ latInspect(x, what = "est", sort = TRUE, ..., fit = x)
   Raw observations; NULL uses the original fitting data. A matrix or
   data frame is accepted. For multiple groups, use the fitting group
   column, or a named list of matrices/data frames (one per fitted
-  group). Columns are matched by name. An unnamed matrix must be in
-  indicator order.
+  group). Columns are matched by name. For a conditional model, include
+  the fitted exogenous predictors. In an unnamed matrix, supply the
+  indicators in model order followed by the predictors in the column
+  order of Gamma.
 
 - method:
 
@@ -62,8 +64,10 @@ latInspect(x, what = "est", sort = TRUE, ..., fit = x)
   "patterns" uses each person's observed indicators; "complete" returns
   NA scores for incomplete rows without deleting them. Regression
   permits any pattern, including no observed indicators (the fitted
-  latent mean). Other methods require full column rank within every
-  scored pattern and stop if that requirement is not met.
+  latent mean at that person's predictor values). Missing exogenous
+  predictors give missing scores and prediction errors for that row.
+  Other methods require full column rank within every scored pattern and
+  stop if that requirement is not met.
 
 - center, scale:
 
@@ -146,7 +150,12 @@ later.
 
 Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov,
 including structural regressions when present. Scores are alpha + B'(y -
-mu). The full residual covariance Theta is retained.
+mu). The full residual covariance Theta is retained. With exogenous
+predictors, the latent mean adds \\(I-B\_{struct})^{-1}\Gamma x\\. The
+observed mean adds this same offset multiplied by the loading matrix.
+With `meanstructure = FALSE`, predictors are centered on their fitted
+group means. Predictor values stay in their original units when the
+responses are standardized.
 
 Regression minimizes mean squared prediction error without a covariance
 constraint. Green minimizes its trace subject to B' Sigma B = Phi.
