@@ -10,7 +10,8 @@
 \item{object}{Fitted model or collection of fitted models passed to the method.}
 
 \item{v}{Variance-covariance matrix of the freely estimated, untransformed
-parameters, in the original fitting coordinates.}
+parameters, in the original fitting coordinates. Omit \code{v} to obtain
+the fitted covariance matrix directly.}
 
 \item{parameters}{Optional parameter specification identifying the parameters
 or transformed parameters to return. The default follows the original
@@ -21,14 +22,14 @@ order of the freely estimated parameters.}
 \item{fit}{A fitted object inheriting from class \code{"latent"}.}
 }
 \value{
-A list containing the selected variance-covariance matrix and
-  standard errors.
+The covariance matrix when \code{v} is omitted. With a supplied
+  \code{v}, a list containing the selected covariance matrix and standard errors.
 }
 \description{
 Variance-Covariance Matrix for Latent Objects
 }
 \details{
-Transformation covariances are propagated incrementally in C++. The internal
-Jacobian workspace used by that computation is not returned because it is not
-the cumulative Jacobian exposed by \code{jacobian.latent()}.
+Transformation covariances are propagated incrementally in C++ using each
+transformation's local derivatives. Use \code{jacobian.latent()} to request
+the cumulative dependency Jacobian.
 }

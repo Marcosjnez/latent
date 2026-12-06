@@ -184,14 +184,9 @@ lcfa_to_lavaan <- function(object, ...) {
   free_plabels <- lavpartable$plabel[free_rows]
   free_labels <- model_labels[free_rows]
 
-  stored_se <- tryCatch(
-    object@Optim$SE$se,
-    error = function(e) NULL
-  )
-  stored_vcov <- tryCatch(
-    object@Optim$SE$VCOV,
-    error = function(e) NULL
-  )
+  uncertainty <- .fit_uncertainty(object)
+  stored_se <- uncertainty$se
+  stored_vcov <- uncertainty$vcov
 
   if(profiled && dwls_x && !is.null(stored_vcov)) {
     blocks <- object@dataList$data_param

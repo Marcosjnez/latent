@@ -84,6 +84,7 @@ ci.llca <- function(x, type = "information", confidence = 0.95,
            type = type,
            parameters = parameters,
            digits = NULL,
+           .compact = TRUE,
            ...)
 
   critical <- stats::qnorm((1-confidence)/2, lower.tail = FALSE)

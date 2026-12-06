@@ -16,7 +16,7 @@
 }
 \value{
 A list containing the Hessian, variance-covariance matrix, standard
-  errors, and covariance-method metadata. Multistep objects additionally
+  errors, and covariance-method metadata. Multistep and multistage fits also
   return the propagation matrices and joint covariance matrix.
 }
 \description{
@@ -24,8 +24,8 @@ Compute the variance-covariance matrix of the freely estimated parameters of
 a fitted latent-variable model.
 }
 \details{
-Three covariance calculations are handled directly. Deterministic multistep
-models use the covariance propagated from preceding estimation steps. Source
+Multistep and multistage models propagate the joint covariance from preceding
+fits. Stochastic stages also include their conditional sampling covariance. Source
 estimators such as \code{lmean()}, \code{lpearson()}, \code{lpoly()},
 \code{lyule()}, and \code{lmvnorm()} use their analytic information
 covariance. Remaining latent models use the inverse Hessian.

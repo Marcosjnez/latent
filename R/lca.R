@@ -23,7 +23,7 @@
 #'     covariates = NULL, outcomes = NULL, model = NULL, weights = NULL,
 #'     adjustment = "bk", classification = "modal", penalties = TRUE,
 #'     start = NULL, control = NULL, do.fit = TRUE, verbose = TRUE,
-#'     time = NULL, id = NULL)
+#'     time = NULL, id = NULL, se = FALSE)
 #'
 #' @param data A \code{data.frame} containing the observed variables. Variables
 #'   listed in \code{gaussian} and/or \code{multinomial} are used as indicators.
@@ -127,6 +127,10 @@
 #'   latent class model is estimated.
 #' @param id Optional name of the trajectory variable. When \code{time} is
 #'   supplied and \code{id = NULL}, all observations form one trajectory.
+#' @param se Logical. If \code{TRUE}, store the parameter covariance matrix
+#'   and standard errors in \code{@uncertainty}. Both adjustments propagate
+#'   uncertainty from the measurement model. The ML adjustment also accounts
+#'   for estimating the classification-error matrix on the same observations.
 #'
 #'
 #' @details
@@ -157,7 +161,19 @@
 #' measurement parameters fixed. When \code{adjustment = "ml"}, the measurement
 #' model is first estimated, cases are assigned to classes using either modal or
 #' proportional classification, and the structural model is estimated using a
-#' classification-error correction.
+#' classification-error correction. With proportional assignment, the
+#' standard errors account for the fitted posteriors in both the correction
+#' and each person's structural likelihood weights. With modal assignment,
+#' derivatives hold the winning class of each observed response pattern fixed.
+#' This gives the local derivative for discrete indicators with unique winners
+#' and an approximation for continuous or mixed indicators, or ties.
+#' Both inference types use the same person-level sandwich for this adjustment.
+#' Penalized fits use the penalized curvature and hold the penalty calibration
+#' values fixed when computing standard errors.
+#' A fitted model supplied through \code{model} provides measurement parameters.
+#' Propagating their uncertainty requires matching participants and frequency
+#' weights across measurement fits. Fixed classification logits require
+#' positive probabilities in every cell of the correction matrix.
 #'
 #' For ordinary latent class models, the function compresses the data into
 #' unique response/covariate patterns and
@@ -215,6 +231,8 @@
 #'   transformations, including class probabilities, item probabilities,
 #'   variances, standard deviations, joint probabilities, and log-likelihood
 #'   components. Empty when \code{do.fit = FALSE}.}
+#'   \item{\code{uncertainty}}{Parameter covariance, standard errors and
+#'   the matrices used for inference, when requested.}
 #'   \item{\code{extra}}{Additional information reserved for downstream methods.}
 #' }
 #'
@@ -299,13 +317,17 @@ lca <- function(data,
                 do.fit = TRUE,
                 verbose = TRUE,
                 time = NULL,
-                id = NULL) {
+                id = NULL,
+                se = FALSE) {
 
   #### Check input arguments ####
 
   # Check that data is a data.frame:
   if(!is.data.frame(data)) {
     stop("data must be a data.frame")
+  }
+  if(!is.logical(se) || length(se) != 1L || is.na(se)) {
+    stop("se must be TRUE or FALSE.")
   }
 
   temporal <- FALSE
@@ -440,7 +462,7 @@ lca <- function(data,
                          adjustment = adjustment, classification = classification,
                          penalties = penalties, start = start,
                          control = control, do.fit = do.fit, verbose = verbose,
-                         time = time, id = id)
+                         time = time, id = id, se = se)
 
       names(result)[i] <- paste("nclasses=", nclasses[i], sep = "")
 
@@ -474,7 +496,8 @@ lca <- function(data,
                               start = start,
                               control = control,
                               do.fit = do.fit,
-                              verbose = verbose)
+                              verbose = verbose,
+                              se = se)
 
     } else if(adjustment == "ml") { # ML LatentGold adjustment
 
@@ -491,7 +514,8 @@ lca <- function(data,
                        control = control,
                        do.fit = do.fit,
                        verbose = verbose,
-                       classification = classification)
+                       classification = classification,
+                       se = se)
 
     } else {
       stop("Unknown adjustment method")
@@ -671,6 +695,7 @@ lca <- function(data,
                 parameters         = parameters,
                 transformed_pars   = transformed_pars,
                 extra              = previous_models)
+  if(se) result <- .fit_with_uncertainty(result)
 
   #### Result ####
 
@@ -847,7 +872,7 @@ create_lca_dataList <- function(data = NULL,
   # check_mvgaussian outputs gaussian, mvgaussian, and target:
   list2env(gaussian_objects, envir = environment())
 
-  multinomial <- objects_multinomial_lca(data, patterns, multinomial, nclasses)
+  multinomial <- objects_multinomial_lca(data, patterns, multinomial, nclasses, model)
   gaussian <- objects_gaussian_lca(data, patterns, gaussian, nclasses)
   mvgaussian <- objects_mvgaussian_lca(data, patterns, mvgaussian, nclasses,
                                        target)
@@ -1915,7 +1940,8 @@ lca_bakk_kuha <- function(data,
                           start = NULL,
                           control = NULL,
                           do.fit = TRUE,
-                          verbose = TRUE) {
+                          verbose = TRUE,
+                          se = FALSE) {
 
   # This is the Bakk and Kuha method for estimating covariates:
   # https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/bmsp.12227
@@ -1935,7 +1961,8 @@ lca_bakk_kuha <- function(data,
               adjustment = "none",
               control = control,
               do.fit = do.fit,
-              verbose = verbose)
+              verbose = verbose,
+              se = se)
 
   #### Step 2: Fitting the structural part and fixing the measurement part ####
 
@@ -1952,7 +1979,8 @@ lca_bakk_kuha <- function(data,
               adjustment = "none",
               control = control,
               do.fit = do.fit,
-              verbose = verbose)
+              verbose = verbose,
+              se = se)
 
   #### Result ####
 
@@ -1973,7 +2001,8 @@ lca_ml <- function(data,
                    control = NULL,
                    do.fit = TRUE,
                    verbose = TRUE,
-                   classification = "modal") {
+                   classification = "modal",
+                   se = FALSE) {
 
   # This code runs the three-steps method of LatentGold with options:
   # Analysis: Covariates
@@ -1982,6 +2011,33 @@ lca_ml <- function(data,
 
   #### Step 1: Measurement model ####
 
+  classification <- match.arg(classification, c("modal", "prop"))
+  data <- as.data.frame(data)
+  # A dependency belongs to the stage that observes both variables.
+  blocks <- if(inherits(model, "llca")) list(model) else model
+  pairs <- extract_cov_pairs(blocks)
+  measurement_model <- blocks
+  if(!is.null(pairs)) {
+    items <- c(gaussian, multinomial)
+    distal <- unlist(outcomes, use.names = FALSE)
+    first <- pairs$lhs %in% items & pairs$rhs %in% items
+    last <- pairs$lhs %in% distal & pairs$rhs %in% distal
+    if(any(!first & !last)) {
+      stop("Each ML-adjusted residual dependency must link two indicators or two distal outcomes.")
+    }
+    syntax <- vapply(blocks, function(block) {
+      is.character(block) && any(grepl("~~", block, fixed = TRUE))
+    }, logical(1L))
+    statements <- paste(pairs$lhs, "~~", pairs$rhs)
+    blocks <- blocks[!syntax]
+    measurement_model <- c(blocks, as.list(statements[first]))
+  }
+  structural_model <- blocks[!vapply(blocks, inherits, logical(1L), what = "llca")]
+  if(!is.null(pairs)) structural_model <- c(structural_model, as.list(statements[last]))
+  if(!is.null(rownames(measurement_model$beta))) {
+    intercept <- rownames(measurement_model$beta) == "(Intercept)"
+    measurement_model$beta <- if(any(intercept)) measurement_model$beta[intercept, , drop = FALSE]
+  }
   fit1 <- lca(data = data,
               nclasses = nclasses,
               gaussian = gaussian,
@@ -1989,7 +2045,7 @@ lca_ml <- function(data,
               covariates = NULL,
               outcomes = NULL,
               penalties = penalties,
-              model = model,
+              model = measurement_model,
               weights = weights,
               start = start,
               adjustment = "none",
@@ -1997,46 +2053,42 @@ lca_ml <- function(data,
               do.fit = do.fit,
               verbose = verbose)
 
-  #### Step 2: Modal assignment ####
+  #### Step 2: Classification probabilities and assignments ####
 
-  if(classification == "modal") {
-
-    data$states <- latInspect(fit1, what = "state", sort = FALSE)
-    class_error <- latInspect(fit1, what = "classification", sort = FALSE)$class_error_modal
-
-  } else if(classification == "prop") {
-
-    N <- nrow(data)
-    data <- data[rep(seq_len(N), each = nclasses), ] # Expand the dataset
-    data$states <- factor(rep(seq_len(nclasses), times = N),
-                                   levels = seq_len(nclasses))
-    posterior <- latInspect(fit1, what = "posterior", sort = FALSE)
-    if(!is.null(weights)) posterior <- posterior * weights
-    weights <- as.vector(t(posterior))
-    # Rows with zero assignment probability have no structural likelihood contribution.
-    keep <- weights > 0
-    data <- data[keep, , drop = FALSE]
-    weights <- weights[keep]
-    class_error <- latInspect(fit1, what = "classification", sort = FALSE)$class_error_prop
-
-  } else {
-    stop("Unknown classification method")
+  assignment <- .ml_classification(fit1, classification, derivatives = FALSE)
+  class_error <- assignment$D
+  if(any(!is.finite(class_error)) || any(colSums(class_error) == 0)) {
+    stop("ML adjustment requires positive mass for each latent and assigned class.")
   }
+  if(any(class_error == 0)) {
+    stop("A classification-error probability is zero. Its reference logit is undefined.")
+  }
+  person <- seq_len(nrow(data))
+  case_weights <- if(is.null(weights)) rep(1, length(person)) else weights
+  pattern <- fit1@dataList$short2full
+  if(classification == "modal") {
+    state <- max.col(assignment$posterior, ties.method = "first")[pattern]
+  } else {
+    state <- rep(seq_len(nclasses), times = length(person))
+    person <- rep(person, each = nclasses)
+    weights <- case_weights[person] * assignment$posterior[cbind(pattern[person], state)]
+    keep <- weights > 0
+    person <- person[keep]
+    state <- state[keep]
+    weights <- weights[keep]
+    data <- data[person, , drop = FALSE]
+  }
+  data$states <- factor(state, levels = seq_len(nclasses))
 
-  log_class_error <- log(class_error)
-  log_class_error <- apply(log_class_error, MARGIN = 1L,
-                           FUN = \(x) x - x[1L])
-
-  # Probabilities and log-probability parameters coexist in the states matrix:
-  states_probs <- exp(log_class_error)
-  states_probs <- sweep(states_probs, MARGIN = 2L,
-                        STATS = colSums(states_probs), FUN = "/")
-  states_model <- rbind(states_probs, log_class_error)
+  # The states block has assigned classes in rows and latent classes in columns.
+  log_class_error <- log(class_error) - log(class_error[, 1L])
+  states_model <- rbind(t(class_error), t(log_class_error))
   rownames(states_model) <- c(
     paste0("prob(", seq_len(nclasses), ")"),
     paste0("logprob(", seq_len(nclasses), ")")
   )
   colnames(states_model) <- paste("Class", seq_len(nclasses), sep = "")
+  structural_model$states <- states_model
 
   #### Step 3: Fitting the structural part using the states ####
 
@@ -2045,7 +2097,7 @@ lca_ml <- function(data,
               multinomial = "states",
               covariates = covariates,
               outcomes = outcomes,
-              model = list(model, states = states_model),
+              model = structural_model,
               weights = weights,
               penalties = penalties,
               start = start,
@@ -2058,22 +2110,17 @@ lca_ml <- function(data,
 
   result <- as_multistage_llca(fit = fit2,
                                previous_models = list(fit1))
+  # Missing structural covariates can remove rows from the second fit.
+  retained <- match(rownames(fit2@dataList$data), rownames(data))
+  result@modelInfo$ml_assignment <- list(classification = classification,
+                                         person = person[retained],
+                                         state = state[retained],
+                                         weights = case_weights)
+  if(se && do.fit) result <- .fit_with_uncertainty(result)
 
   #### Result ####
 
   return(result)
-
-  # NO VALID STANDARD ERRORS BECAUSE VAR(log_class_error_modal) IS NOT CALCULATED IN fit1
-  # Solution for classification = "modal":
-  # (1) Calculate log_class_error_modal as transformed parameters in fit1
-  # (2) Provide the full fit1 with the states matrix in model
-  # (3) Automatically propagate SE estimation for transformed parameters
-
-  # NO VALID STANDARD ERRORS BECAUSE VAR(log_class_error_prop) IS NOT CALCULATED IN fit1
-  # Solution for classification = "proportional":
-  # (1) Calculate log_class_error_prop as transformed parameters in fit1
-  # (2) Provide the full fit1 with the states matrix in model
-  # (3) Automatically propagate SE estimation for transformed parameters
 
 }
 
@@ -2118,7 +2165,7 @@ as_multistage_llca <- function(fit, previous_models = list()) {
 
 #### Objects for items with a given conditional likelihood ####
 
-objects_multinomial_lca <- function(data, patterns, multinomial, nclasses) {
+objects_multinomial_lca <- function(data, patterns, multinomial, nclasses, model = NULL) {
 
   nmultinomial <- length(multinomial) # Number of multinomial items
   any_multinomial <- ifelse(nmultinomial > 0L, TRUE, FALSE)
@@ -2137,6 +2184,25 @@ objects_multinomial_lca <- function(data, patterns, multinomial, nclasses) {
     measurement <- lapply(data[, multinomial_names, drop = FALSE],
                           FUN = function(x) droplevels(factor(x)))
 
+    # A fully fixed probability table can specify categories even when no
+    # person assigned to one of them has complete structural covariates.
+    fixed <- list()
+    if(is.list(model)) {
+      for(name in intersect(multinomial_names, names(model))) {
+        block <- model[[name]]
+        categories <- levels(data[[name]])
+        K <- length(categories)
+        if(K && is.matrix(block) && is.numeric(block) && all(is.finite(block)) &&
+           identical(dim(block), c(K*2L, as.integer(nclasses))) &&
+           identical(rownames(block), c(paste0("prob(", categories, ")"),
+                                        paste0("logprob(", categories, ")"))) &&
+           (K == 1L || nlevels(measurement[[name]]) < K)) {
+          measurement[[name]] <- data[[name]]
+          fixed[[name]] <- block
+        }
+      }
+    }
+
     # Save levels of factor variables:
     multinomial_factor_levels <- lapply(measurement, levels)
     multinomial_factor_lengths <- unlist(lapply(multinomial_factor_levels,
@@ -2152,7 +2218,7 @@ objects_multinomial_lca <- function(data, patterns, multinomial, nclasses) {
                                    FUN = \(x) c(paste0("prob(", x, ")"),
                                                 paste0("logprob(", x, ")")))
 
-    problem <- multinomial_factor_lengths < 2L
+    problem <- multinomial_factor_lengths < 2L & !multinomial_names %in% names(fixed)
     if(any(problem)) {
       stop("Multinomial variable(s) ",
            paste0("'", multinomial_names[problem], "'", collapse = ", "),
@@ -2182,6 +2248,12 @@ objects_multinomial_lca <- function(data, patterns, multinomial, nclasses) {
     j <- 1L
     for(name in multinomial_names) {
 
+      if(name %in% names(fixed)) {
+        pi_hat_list[[j]] <- fixed[[name]][multinomial_prob_rows[[j]], , drop = FALSE]
+        eta_hat_list[[j]] <- fixed[[name]][multinomial_log_rows[[j]], , drop = FALSE]
+        j <- j+1L
+        next
+      }
       int_vector <- measurement[, name]
       int_vector <- int_vector[!is.na(int_vector)] # Remove missing values
       nsize <- length(int_vector)
@@ -2610,7 +2682,7 @@ apply_model_lca <- function(model, llca_models, param, trans, control) {
       old_values <- unlist(obj@parameters[old_blocks],
                            use.names = FALSE)
 
-      keep <- grepl("[A-Za-z]", old_labels)
+      keep <- !is.na(old_labels) & is.na(suppressWarnings(as.numeric(old_labels)))
 
       if(isTRUE(control$free_beta)) {
         keep <- keep & !grepl("^beta\\[", old_labels)
@@ -2623,6 +2695,12 @@ apply_model_lca <- function(model, llca_models, param, trans, control) {
 
       # If repeated labels occur across llca objects, the last value is used:
       fixed_values[names(old_values)] <- old_values
+      if(!is.null(obj@modelInfo$ml_assignment)) {
+        K <- obj@dataList$nclasses
+        rows <- K + seq_len(K)[-1L]
+        labels <- obj@modelInfo$trans$states[rows, , drop = FALSE]
+        fixed_values[labels] <- obj@parameters$states[rows, , drop = FALSE]
+      }
 
     }
 
@@ -2654,7 +2732,7 @@ apply_model_lca <- function(model, llca_models, param, trans, control) {
 
     x <- param[[nm]]
 
-    keep <- !is.na(x) & grepl("[A-Za-z]", x)
+    keep <- !is.na(x) & is.na(suppressWarnings(as.numeric(x)))
 
     if(any(keep)) {
       trans[[nm]][keep] <- x[keep]

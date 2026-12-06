@@ -34,7 +34,7 @@ for(estimator in c("uls", "dwls")) {
   residuals <- latInspect(fit, "residuals")[[1L]]
   expected <- if(estimator == "uls") rep(1, length(W)) else 1/diag(first$NACOV)
   stopifnot(latInspect(fit, "convergence")$convergence,
-            all(is.finite(fit@Optim$SE$se)), all(fit@Optim$SE$se > 0),
+            all(is.finite(fit@uncertainty$se)), all(fit@uncertainty$se > 0),
             identical(names(W), names(first$observed)),
             max(abs(W - expected)) < 1e-10,
             max(abs(first$slopes["y1", ] - probit[c("x", "z")])) < 1e-5,

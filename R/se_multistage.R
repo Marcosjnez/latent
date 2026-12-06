@@ -23,7 +23,8 @@
 #' @details
 #' Previous fitted models are obtained from the \code{extra} slot. The sequence
 #' of models is ordered from the ultimate ancestor to the top-level model and
-#' processed iteratively.
+#' processed in order. A saved joint covariance for the same inference
+#' method supplies all earlier variances and cross-stage covariances.
 #'
 #' Let \eqn{A} be the joint variance-covariance matrix of the parameters fixed
 #' from previous stages, \eqn{P_2} the inverse-Hessian operator of the parameters
@@ -50,14 +51,17 @@
 #' objective Hessian and, when requested, its KKT-constrained inverse operator
 #' are still used for propagation of uncertainty between estimation stages.
 #'
-#' The top-level unrestricted model must contain all parameter labels carried
-#' forward from previous stages. This is required to obtain the complete
-#' cross-Hessian between the previously estimated parameters and the parameters
-#' estimated in the new stage.
+#' For ML-adjusted latent class models the measurement model, estimated
+#' classification probabilities and structural model share the same people.
+#' Both inference types use their joint empirical score covariance. Proportional
+#' assignments also contribute through the derivatives of the fractional
+#' weights. For modal assignments the derivatives hold the winning classes
+#' fixed. Here \eqn{B} is the covariance of the effective structural scores
+#' after propagation from the earlier steps.
 #'
 #' @return A list containing the formatted estimates and standard errors,
 #'   variance-covariance matrix, Hessian of the top-level estimated parameters,
-#'   final propagation matrix \code{B}, transformation Jacobian, and the final
+#'   final propagation matrix \code{B}, cross-Hessian \code{C}, and the final
 #'   joint variance-covariance matrix before propagation to transformed
 #'   parameters.
 #'
@@ -74,7 +78,7 @@ se.multistage <- function(x, type = "information", parameters = NULL,
     stop("fit must inherit from class 'multistage'.")
   }
 
-  if(length(fit@Optim$parameters) == 0L) {
+  if(length(fit@Optim$transparameters) == 0L) {
     stop("The multistage object has not been fitted.")
   }
 
@@ -102,386 +106,180 @@ se.multistage <- function(x, type = "information", parameters = NULL,
 
   }
 
-  #### Order the estimation stages ####
-
-  stages <- multistage_models(fit)
-
-  if(length(stages) < 2L) {
-    stop("No previous estimation stage was found in fit@extra.")
-  }
-
-  #### Ultimate ancestor ####
-
-  ancestor <- stages[[1L]]
-
-  v <- conditional_vcov_multistage(ancestor, type = type)
-  joint_labels <- ancestor@modelInfo$parameters_labels
-
-  rownames(v) <- colnames(v) <- joint_labels
-
-  H2 <- NULL
-  B <- NULL
-  C <- NULL
-  A <- NULL
-  fit_full <- NULL
-
-  #### Increase the joint covariance matrix stage by stage ####
-
-  for(i in 2:length(stages)) {
-
-    stage <- stages[[i]]
-    current_labels <- stage@modelInfo$parameters_labels
-
-    #### Unrestricted model for this stage ####
-
-    fit_full <- unrestricted_model_multistage(stage)
-    full_labels <- fit_full@modelInfo$parameters_labels
-
-    # Every parameter carried from the preceding iteration must still be
-    # represented in the new unrestricted model. A parameter may be estimated
-    # again in the current stage, in which case its old estimate is replaced by
-    # the current-stage estimate below.
-    missing_ancestors <- setdiff(joint_labels, full_labels)
-
-    if(length(missing_ancestors) > 0L) {
-      stop("The unrestricted model does not contain previous-stage parameter(s): ",
-           paste(missing_ancestors, collapse = ", "))
-    }
-
-    missing_current <- setdiff(current_labels, full_labels)
-
-    if(length(missing_current) > 0L) {
-      stop("The unrestricted model does not contain current-stage parameter(s): ",
-           paste(missing_current, collapse = ", "))
-    }
-
-    # Parameters in H_full that are not estimated in the current stage are the
-    # parameters fixed from previous stages.
-    previous_labels <- full_labels[
-      !(full_labels %in% current_labels)
-    ]
-
-    missing_previous <- setdiff(previous_labels, joint_labels)
-
-    if(length(missing_previous) > 0L) {
-      stop("The covariance matrix from previous stages does not contain parameter(s): ",
-           paste(missing_previous, collapse = ", "))
-    }
-
-    if(length(previous_labels) == 0L) {
-      stop("No parameters estimated in previous stages were identified in the unrestricted model.")
-    }
-
-    #### Previous-stage joint covariance ####
-
-    A <- v[previous_labels, previous_labels, drop = FALSE]
-    A <- (A+t(A))/2
-
-    #### Conditional covariance of the current stage ####
-
-    v2 <- conditional_vcov_multistage(stage, type = type)
-    v2 <- v2[current_labels, current_labels, drop = FALSE]
-    v2 <- (v2+t(v2))/2
-
-    #### Current-stage Hessian ####
-
-    H2 <- hessian(stage)
-    H2 <- H2[current_labels, current_labels, drop = FALSE]
-    H2 <- validate_covariance_matrix(
-      H2,
-      labels = current_labels,
-      object_name = paste0("Hessian of multistage step ", i)
-    )
-    H2_inv <- invert_hessian_latent(
-      fit = stage,
-      H = H2,
-      labels = current_labels,
-      object_name = paste0("Hessian of multistage step ", i)
-    )
-
-    #### Full Hessian and cross derivatives ####
-
-    H_full <- hessian(fit_full)
-    H_full <- H_full[full_labels, full_labels, drop = FALSE]
-    H_full <- validate_covariance_matrix(
-      H_full,
-      labels = full_labels,
-      object_name = paste0("unrestricted Hessian of multistage step ", i)
-    )
-
-    C <- H_full[previous_labels, current_labels, drop = FALSE]
-
-    #### Additional variance from previous stages ####
-
-    B <- t(C) %*% A %*% C
-    B <- (B+t(B))/2
-
-    propagated <- H2_inv %*% B %*% H2_inv
-    propagated <- (propagated+t(propagated))/2
-
-    v22 <- v2 + propagated
-    v22 <- (v22+t(v22))/2
-
-    #### Covariance between previous and current parameters ####
-
-    v12 <- -A %*% C %*% H2_inv
-
-    #### Increase the joint covariance matrix ####
-
-    new_labels <- c(previous_labels, current_labels)
-
-    v_new <- matrix(0,
-                    nrow = length(new_labels),
-                    ncol = length(new_labels),
-                    dimnames = list(new_labels, new_labels))
-
-    v_new[previous_labels, previous_labels] <- A
-    v_new[previous_labels, current_labels] <- v12
-    v_new[current_labels, previous_labels] <- t(v12)
-    v_new[current_labels, current_labels] <- v22
-
-    v <- (v_new+t(v_new))/2
-    joint_labels <- new_labels
-
-  }
-
-  #### Top-level variance-covariance matrix ####
-
-  # The final unrestricted model contains the complete parameter vector used by
-  # the iterative covariance calculation.
-  final_labels <- fit_full@modelInfo$parameters_labels
-
-  if(!setequal(final_labels, joint_labels)) {
-    stop("The final joint covariance matrix does not match the parameters of the unrestricted top-level model.")
-  }
-
-  v <- v[final_labels, final_labels, drop = FALSE]
-
-  VCOV <- vcov(fit_full,
-               v = v,
-               parameters = parameters)
-
-  #### Parameter table ####
-
-  est <- fill_in(parameters,
-                 fit_full@Optim$transparameters,
-                 miss = NA)
-
-  table_se <- fill_in(parameters,
-                      VCOV$se,
-                      miss = NA)
-
-  table <- combine_est_se(est, table_se, digits = digits)
-
-  #### Result ####
-
-  result <- list(table = table,
-                 table_se = table_se,
-                 se = c(VCOV$se),
-                 vcov = VCOV$vcov,
-                 VCOV = VCOV$vcov,
-                 H = H2,
-                 B = B,
-                 A = A,
-                 C = C,
-                 jacob = VCOV$jacob,
-                 joint_vcov = v,
-                 type = type)
-
-  return(result)
-
+  .staged_se(fit, type, parameters, digits, isTRUE(list(...)$.compact))
 }
 
-#### Conditional covariance matrix of one estimation stage ####
+#### Joint sampling covariance in the original estimation coordinates ####
 
-conditional_vcov_multistage <- function(fit, type = "information") {
+.staged_full_model <- function(fit) {
+  if(!is.null(fit@modelInfo$ml_assignment)) return(.ml_full_model(fit))
+  if(inherits(fit, "multistep")) unrestricted_model_multistep(fit) else unrestricted_model_multistage(fit)
+}
 
-  if(type == "information") {
-    stage_vcov <- information(fit)$VCOV
+.staged_parent <- function(fit) {
+  parents <- Filter(function(parent) inherits(parent, "latent"), fit@extra)
+  if(inherits(fit, "multistep")) {
+    # Ordinary source fits are assembled by label in initial_vcov_multistep().
+    parents <- Filter(function(parent) inherits(parent, c("multistep", "multistage")), parents)
+  }
+  parents <- unique_latent_models_multistep(parents)
+  if(!length(parents)) return(NULL)
+  if(length(parents) == 1L) return(parents[[1L]])
+  immediate_previous_model_multistep(parents)
+}
+
+.staged_uncertainty <- function(fit, type = "information", history = FALSE) {
+  if(!is.null(fit@modelInfo$uncertainty_unavailable)) {
+    stop(fit@modelInfo$uncertainty_unavailable, call. = FALSE)
+  }
+  deterministic <- inherits(fit, "multistep")
+  meta <- .fit_inference(fit)
+  ml <- !is.null(fit@modelInfo$ml_assignment)
+  cached <- !is.null(meta$joint_vcov) &&
+    (ml || deterministic || identical(type, meta$requested_type) || identical(type, meta$type))
+  state <- list()
+  if(cached) {
+    stored <- .fit_uncertainty(fit)
+    state <- stored[c("H", "B", "C")]
+    state$reported <- stored$vcov
+    state$joint_vcov <- meta$joint_vcov
+    if(!history) return(state)
+  }
+
+  # Follow the sequence once, stopping at the first saved joint covariance.
+  parent <- .staged_parent(fit)
+  if(ml && !cached) state <- .ml_adjustment_uncertainty(fit, parent)
+  previous <- NULL
+  if((!ml || history) && inherits(parent, c("multistep", "multistage"))) {
+    parent_type <- type
+    if(deterministic && inherits(parent, "multistage")) {
+      # A deterministic step propagates the covariance selected by its source.
+      source_type <- .fit_inference(parent)
+      if(identical(source_type$requested_type, "robust") || identical(source_type$type, "robust")) {
+        parent_type <- "robust"
+      }
+    }
+    previous <- .staged_uncertainty(parent, parent_type, history)
+  }
+  if(!cached && !ml) {
+    if(is.null(parent) && !deterministic) {
+      stop("A multistage object must have a previous fit in its extra slot.")
+    }
+    full <- .staged_full_model(fit)
+    labels <- fit@modelInfo$parameters_labels
+    full_labels <- full@modelInfo$parameters_labels
+    fixed <- setdiff(full_labels, labels)
+    if(!all(labels %in% full_labels)) stop("The unrestricted model is missing current parameter labels.")
+    A <- previous$joint_vcov
+    if(deterministic) {
+      A <- initial_vcov_multistep(fit, fixed, A, parent)
+    } else if(is.null(A)) {
+      A <- if(type == "robust") robust(parent)$VCOV else information(parent)$VCOV
+    }
+    if(!all(fixed %in% rownames(A)) || (!deterministic && !length(fixed))) {
+      stop("The previous covariance and unrestricted model have incompatible parameter labels.")
+    }
+    # An earlier coordinate can be needed again beyond this stage.
+    carry <- setdiff(rownames(A), full@modelInfo$transparameters_labels)
+    prior_labels <- c(fixed, carry)
+    A <- A[prior_labels, prior_labels, drop = FALSE]
+
+    # Reuse the conditional Hessian and its inverse when they use the
+    # same objective as the estimating equations for this stage.
+    conditional <- NULL
+    if(!deterministic) {
+      conditional <- if(type == "robust") {
+        robust(fit, .conditional = TRUE)
+      } else {
+        information(fit, .conditional = TRUE)
+      }
+    }
+    H <- conditional$objective_H
+    P <- conditional$objective_inverse
+    if(is.null(H)) H <- hessian(fit)[labels, labels, drop = FALSE]
+    if(is.null(P)) P <- invert_hessian_latent(fit, H, labels, object_name = "current-stage Hessian")
+
+    if(length(fixed)) {
+      C <- hessian(full)[fixed, labels, drop = FALSE]
+    } else {
+      C <- matrix(0, 0L, length(labels), dimnames = list(fixed, labels))
+    }
+    # C is the cross-Hessian. Both covariance blocks use the product A C.
+    AC <- A[, fixed, drop = FALSE] %*% C
+    B <- crossprod(C, AC[fixed, , drop = FALSE])
+    cross <- -AC %*% P
+    current <- P %*% B %*% t(P)
+    if(!deterministic) current <- current + conditional$VCOV[labels, labels, drop = FALSE]
+    v <- rbind(cbind(A, cross), cbind(t(cross), current))
+    coordinates <- c(full_labels, carry)
+    v <- v[coordinates, coordinates, drop = FALSE]
+    state <- list(H = H, B = (B+t(B))/2, C = C, joint_vcov = (v+t(v))/2, full = full)
+  }
+
+  if(history) {
+    record <- list(class = class(fit)[1L], previous_parameters = rownames(state$C),
+                   current_parameters = fit@modelInfo$parameters_labels,
+                   H = state$H, C = state$C, B = state$B, joint_vcov = state$joint_vcov)
+    state$steps <- c(previous$steps, list(record))
+  }
+  state
+}
+
+.staged_se <- function(fit, type, parameters, digits, compact) {
+  deterministic <- inherits(fit, "multistep")
+  if(is.null(type) || deterministic) type <- "information"
+  state <- .staged_uncertainty(fit, type, history = !compact && deterministic)
+  joint <- state$joint_vcov
+  full <- state$full
+  selected <- unique(unlist(parameters, use.names = FALSE))
+  table_parameters <- parameters
+  if(!compact && deterministic) {
+    table_parameters <- .multistep_table_parameters(fit, parameters)
+  }
+  table_labels <- unique(unlist(table_parameters, use.names = FALSE))
+  needed <- union(selected, table_labels)
+  if(!is.null(state$reported) && all(needed %in% rownames(state$reported))) {
+    V <- state$reported[needed, needed, drop = FALSE]
+  } else if(all(needed %in% rownames(joint))) {
+    V <- joint[needed, needed, drop = FALSE]
   } else {
-    stage_vcov <- robust(fit)$VCOV
+    if(is.null(full)) full <- .staged_full_model(fit)
+    inputs <- full@modelInfo$parameters_labels
+    # Only the requested rows need covariance. The full graph can contain
+    # thousands of response-pattern probabilities and log likelihoods.
+    J <- jacobian(full, parameters = union(needed, inputs))
+    J <- as.matrix(J[needed, inputs, drop = FALSE])
+    V <- tcrossprod(J %*% joint[inputs, inputs, drop = FALSE], J)
   }
+  reported <- if(identical(selected, needed)) V else V[selected, selected, drop = FALSE]
+  se <- standard_errors_from_vcov(reported)
+  out <- list(vcov = reported, se = se, H = state$H, B = state$B, C = state$C,
+              joint_vcov = joint, type = if(deterministic) "multistep" else type,
+              requested_type = type, sample_se = fit@dataList$se_type)
+  if(compact) return(out)
 
+  est <- fill_in(table_parameters, fit@Optim$transparameters, miss = NA)
+  out$table_se <- fill_in(table_parameters, standard_errors_from_vcov(V), miss = NA)
+  out$table <- combine_est_se(est, out$table_se, digits = digits)
+  out$VCOV <- reported
+  previous <- rownames(state$C)
+  out$A <- joint[previous, previous, drop = FALSE]
+  if(deterministic) {
+    labels <- fit@modelInfo$parameters_labels
+    out$free_VCOV <- joint[labels, labels, drop = FALSE]
+    out$steps <- state$steps
+  }
+  out
+}
+
+.staged_information <- function(fit, type = "information") {
+  state <- .staged_uncertainty(fit, type)
   labels <- fit@modelInfo$parameters_labels
-
-  stage_vcov <- validate_covariance_matrix(
-    stage_vcov,
-    labels = labels,
-    object_name = "conditional multistage variance-covariance matrix"
-  )
-
-  #### Result ####
-
-  return(stage_vcov)
-
-}
-
-#### Order models from the ultimate ancestor to the top-level model ####
-
-multistage_models <- function(fit) {
-
-  stages <- list(fit)
-  current <- fit
-
-  while(inherits(current, "multistage")) {
-
-    previous <- current@extra
-    previous <- previous[
-      vapply(previous,
-             FUN = \(x) inherits(x, "latent"),
-             FUN.VALUE = logical(1L))
-    ]
-
-    previous <- unique_latent_models_multistage(previous)
-
-    if(length(previous) == 0L) {
-      stop("A multistage object does not contain a previous latent model in its extra slot.")
-    }
-
-    previous <- immediate_previous_model_multistage(previous)
-
-    duplicated <- any(vapply(stages,
-                             FUN = \(x) identical(x, previous),
-                             FUN.VALUE = logical(1L)))
-
-    if(duplicated) {
-      stop("A cycle was detected among the models stored in the extra slots.")
-    }
-
-    stages <- c(list(previous), stages)
-    current <- previous
-
-  }
-
-  #### Result ####
-
-  return(stages)
-
-}
-
-#### Identify the immediately preceding model ####
-
-immediate_previous_model_multistage <- function(models) {
-
-  if(length(models) == 1L) {
-
-    #### Result ####
-
-    return(models[[1L]])
-
-  }
-
-  candidate <- logical(length(models))
-
-  for(i in seq_along(models)) {
-
-    candidate[i] <- TRUE
-
-    for(j in seq_along(models)) {
-
-      if(i == j) {
-        next
-      }
-
-      if(!is_ancestor_multistage(models[[i]], models[[j]])) {
-        candidate[i] <- FALSE
-        break
-      }
-
-    }
-
-  }
-
-  if(sum(candidate) != 1L) {
-    stop("The extra slot contains more than one independent previous model. ",
-         "A unique sequential estimation path is required.")
-  }
-
-  result <- models[[which(candidate)]]
-
-  #### Result ####
-
-  return(result)
-
-}
-
-#### Check whether one model is an ancestor of another ####
-
-is_ancestor_multistage <- function(fit, ancestor) {
-
-  queue <- list(fit)
-  visited <- list()
-  result <- FALSE
-
-  while(length(queue) > 0L) {
-
-    current <- queue[[1L]]
-    queue <- queue[-1L]
-
-    already_visited <- length(visited) > 0L &&
-      any(vapply(visited,
-                 FUN = \(x) identical(x, current),
-                 FUN.VALUE = logical(1L)))
-
-    if(already_visited) {
-      next
-    }
-
-    visited[[length(visited)+1L]] <- current
-
-    if(!inherits(current, "multistage")) {
-      next
-    }
-
-    previous <- current@extra
-    previous <- previous[
-      vapply(previous,
-             FUN = \(x) inherits(x, "latent"),
-             FUN.VALUE = logical(1L))
-    ]
-
-    previous <- unique_latent_models_multistage(previous)
-
-    if(any(vapply(previous,
-                  FUN = \(x) identical(x, ancestor),
-                  FUN.VALUE = logical(1L)))) {
-      result <- TRUE
-      break
-    }
-
-    queue <- c(queue, previous)
-
-  }
-
-  #### Result ####
-
-  return(result)
-
-}
-
-#### Remove duplicated latent models ####
-
-unique_latent_models_multistage <- function(models) {
-
-  result <- list()
-
-  for(model in models) {
-
-    duplicated <- length(result) > 0L &&
-      any(vapply(result,
-                 FUN = \(x) identical(x, model),
-                 FUN.VALUE = logical(1L)))
-
-    if(!duplicated) {
-      result[[length(result)+1L]] <- model
-    }
-
-  }
-
-  #### Result ####
-
-  return(result)
-
+  V <- state$joint_vcov[labels, labels, drop = FALSE]
+  list(H = state$H, B = state$B, C = state$C, VCOV = V,
+       se = standard_errors_from_vcov(V), joint_vcov = state$joint_vcov,
+       type = if(inherits(fit, "multistep")) "multistep" else type,
+       sample_se = fit@dataList$se_type)
 }
 
 #### Reconstruct an unrestricted version of one estimation stage ####

@@ -68,7 +68,7 @@ stopifnot(abs(latent_loss - lavaan_loss) < 1e-7)
 
 lavaan::lavInspect(fit2, "est")
 latInspect(fit, "est", sort = FALSE)
-fit@Optim$SE$se
+fit@uncertainty$se
 lavaan::lavInspect(fit2, "se")
 fitMeasures(fit2, c("baseline.chisq", "rmr"))
 getfit(fit)

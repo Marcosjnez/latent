@@ -83,6 +83,7 @@ public:
 #include "mvnormal.h"
 #include "normal.h"
 #include "multinomial.h"
+#include "classification_error.h"
 #include "sum_vectors.h"
 #include "sqrt_vector.h"
 #include "square_vector.h"
@@ -101,6 +102,7 @@ static const std::unordered_map<std::string, TransformFactory> transform_factori
   { "cov2cor",         choose_cov2cor         },
   { "LLt",             choose_LLt             },
   { "multinomial",     choose_multinomial     },
+  { "classification_error", choose_classification_error },
   { "column_space",    choose_column_space    },
   { "sem_cov_model",   choose_sem_cov_model   },
   { "sem_means_model", choose_sem_means_model },
@@ -248,7 +250,6 @@ public:
     const arma::uword ntrans = x.transparameters.n_elem;
 
     x.vcov.zeros(ntrans, ntrans);
-    x.jacob.zeros(ntrans, ntrans);
 
     arma::uvec available(ntrans, arma::fill::zeros);
 
@@ -281,12 +282,6 @@ public:
             std::to_string(t+1L)+
             " do not match its input and output parameter indices."
         );
-      }
-
-      for(arma::uword j = 0L; j < indices_in.n_elem; ++j) {
-        for(arma::uword i = 0L; i < indices_out.n_elem; ++i) {
-          x.jacob(indices_out[i], indices_in[j]) = J(i, j);
-        }
       }
 
       arma::uvec available_previous = available;

@@ -22,7 +22,7 @@ latInspect.lefa <- function(x, what = "est", sort = TRUE, ..., fit = x) {
     stop("fit must inherit from class 'lefa'.")
   }
 
-  result <- latInspect.latent(fit, what = what, sort = sort)
+  result <- latInspect.latent(fit, what = what, sort = sort, ...)
 
   #### Result ####
 

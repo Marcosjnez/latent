@@ -45,29 +45,25 @@ robust.latent <- function(x, ..., fit = x) {
     stop("The latent object has not been fitted.")
   }
 
-  #### Deterministic multistep covariance ####
-
-  if(inherits(fit, "multistep")) {
-
-    result <- information.latent(fit)
-
-    #### Result ####
-
-    return(result)
-
+  conditional <- isTRUE(list(...)$.conditional)
+  if(!conditional) {
+    if(inherits(fit, c("multistep", "multistage"))) return(.staged_information(fit, "robust"))
+    cached <- .cached_information(fit, "robust")
+    if(!is.null(cached)) return(cached)
   }
 
   #### Direct CFA likelihood ####
 
   if(inherits(fit, "lcfa")) {
-    if(length(fit@dataList$dwls_x)) return(information.latent(fit))
+    if(length(fit@dataList$dwls_x)) return(information.latent(fit, .conditional = conditional))
     stop("Robust standard errors are not yet implemented for ordinary lcfa ",
          "likelihood models. Use information standard errors, or a multistep ",
          "analysis whose parent statistic supplies a robust VCOV matrix.")
   }
 
   labels <- fit@modelInfo$parameters_labels
-  function_name <- tail(as.character(fit@call[[1L]]), 1L)
+  function_name <- fit@modelInfo$moment_estimator
+  if(is.null(function_name)) function_name <- tail(as.character(fit@call[[1L]]), 1L)
 
   #### Pearson robust covariance ####
 
@@ -106,52 +102,11 @@ robust.latent <- function(x, ..., fit = x) {
 
   }
 
-  #### Stored robust covariance ####
-
-  stored_SE <- tryCatch(fit@Optim$SE,
-                        error = function(e) NULL)
-  stored_type <- tryCatch(tolower(stored_SE$type),
-                          error = function(e) character(0L))
-  stored_VCOV <- tryCatch(stored_SE$VCOV,
-                          error = function(e) NULL)
-
-  if(length(stored_type) == 1L &&
-     identical(stored_type, "robust") &&
-     !is.null(stored_VCOV)) {
-
-    VCOV <- validate_covariance_matrix(
-      stored_VCOV,
-      labels = labels,
-      object_name = "stored robust variance-covariance matrix"
-    )
-
-    se <- standard_errors_from_vcov(
-      VCOV,
-      object_name = "stored robust variance-covariance matrix"
-    )
-
-    H <- tryCatch(stored_SE$H,
-                  error = function(e) NULL)
-    B <- tryCatch(stored_SE$B,
-                  error = function(e) NULL)
-
-    #### Result ####
-
-    result <- list(H = H,
-                   B = B,
-                   VCOV = VCOV,
-                   se = se,
-                   type = "robust")
-
-    return(result)
-
-  }
-
   warning("No robust covariance has been defined for ",
           paste(class(fit), collapse = "/"),
           "; the information covariance matrix was returned.")
 
-  result <- information.latent(fit)
+  result <- information.latent(fit, .conditional = conditional)
   result$type <- "information_fallback"
 
   #### Result ####

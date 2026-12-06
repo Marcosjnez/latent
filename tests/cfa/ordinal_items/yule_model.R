@@ -43,4 +43,4 @@ fit@timing
 latInspect(fit, what = "lambda")
 # This Yule example uses an approximate inverse for the first-stage Hessian
 # when propagating the sampling uncertainty into the factor parameters.
-fit@Optim$SE$se
+fit@uncertainty$se

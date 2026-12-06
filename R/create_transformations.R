@@ -72,6 +72,7 @@ create_transforms <- function(transforms, structures) {
       column_space = "X",
       deltaparam = c("p", "q"),
       multinomial = c("y", "K", "S", "J", "I"),
+      classification_error = c("weights", "modal"),
       normal = c("y", "S", "J", "I"),
       mvnormal = c("y", "S", "J", "I"),
       sum_vectors = character(0L),

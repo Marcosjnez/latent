@@ -57,6 +57,9 @@ values and aliases include:
   \item{\code{"pattern"}, \code{"patterns"}}{Unique model-variable patterns
     and their observed weights.}
   \item{\code{"table"}, \code{"summary"}}{Response-pattern summary table.}
+  \item{\code{"parameter_table"}, \code{"table_se"}, \code{"jacobian"}}{
+    Parameter estimates with standard errors, the standard errors in model
+    blocks, or the native dependency Jacobian. Computed on request.}
   \item{\code{"loglik_case"}}{Case-specific log-likelihood contributions.}
   \item{\code{"loglik_pattern"}}{Pattern-specific weighted
     log-likelihood contributions.}
@@ -65,6 +68,13 @@ values and aliases include:
   \item{\code{"classification"}}{Modal and proportional
     classification-error matrices. Rows represent latent classes and
     columns represent assigned classes.}
+  \item{\code{"classification_error"}, \code{"classification_error_se"},
+    \code{"classification_error_vcov"}}{For an ML-adjusted fit, the
+    measurement-stage correction used in the structural model, its
+    standard errors, or its covariance matrix. Rows of the correction
+    represent latent classes and columns represent assigned classes.
+    Sorting uses the measurement-stage class order on both axes. The
+    covariance follows the column order of the vectorized correction.}
   \item{\code{"convergence"}}{Optimizer convergence information.}
   \item{\code{"gradient"}}{Gradient diagnostics.}
   \item{\code{"timing"}, \code{"elapsed"}}{Elapsed optimization time.}

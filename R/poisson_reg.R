@@ -2,7 +2,8 @@
 # email: m.j.jimenezhenriquez@vu.nl
 # Modification date: 05/03/2026
 
-pois_reg <- function(Y, X = NULL, penalties = FALSE, do.fit = TRUE, control = NULL) {
+pois_reg <- function(Y, X = NULL, penalties = FALSE, do.fit = TRUE, control = NULL,
+                     se = FALSE) {
 
   mc <- match.call()
   Y <- as.matrix(Y)
@@ -14,6 +15,7 @@ pois_reg <- function(Y, X = NULL, penalties = FALSE, do.fit = TRUE, control = NU
     stop("X must be a matrix or data.frame with one row per observation.")
   }
   if(!isFALSE(penalties)) stop("Poisson regression currently supports penalties = FALSE.")
+  if(!is.logical(se) || length(se) != 1L || is.na(se)) stop("se must be TRUE or FALSE.")
   if(!is.null(control) && !is.list(control)) stop("control must be a list.")
   control$positive <- FALSE
   control$penalties <- FALSE
@@ -85,6 +87,7 @@ pois_reg <- function(Y, X = NULL, penalties = FALSE, do.fit = TRUE, control = NU
     result@timing <- Optim$elapsed
     result@transformed_pars <- fill_in(trans, Optim$transparameters)
     result@parameters <- result@transformed_pars["beta"]
+    if(se) result <- .fit_with_uncertainty(result, parameters = initial$parameters_labels)
   }
   result
 }

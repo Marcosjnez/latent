@@ -529,24 +529,10 @@ lcfa <- function(data = NULL, model = NULL, estimator = "ml",
       print_lcfa_message("Computing standard errors")
     }
 
-    if(inherits(result, "multistep")) {
-
-      result@Optim$SE <- se.multistep(
-        fit = result,
-        parameters = modelInfo$parameters_labels
-      )
-
-    } else {
-
-      result@Optim$SE <- se.latent(
-        fit = result,
-        type = if(sample_se == "robust") "robust" else "information",
-        parameters = modelInfo$parameters_labels
-      )
-
-    }
-
-    result@Optim$SE$sample_se <- sample_se
+    result <- .fit_with_uncertainty(result,
+                                    type = if(sample_se == "robust") "robust" else "information",
+                                    parameters = modelInfo$parameters_labels)
+    result@modelInfo$inference$sample_se <- sample_se
 
   }
 
@@ -1030,7 +1016,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
                              control = control_moments)
 
       moment_param <- fit_moments@modelInfo$data_param
-      moment_VCOV <- fit_moments@Optim$SE$VCOV
+      moment_VCOV <- .fit_uncertainty(fit_moments)$vcov
 
       for(i in seq_len(ngroups)) {
 
@@ -2367,12 +2353,14 @@ estimate_lcfa_sample_statistics <- function(data, model, cor,
 
     fit_cov <- lpoly(data = data,
                      method = "two-step",
+                     se = compute_se,
                      control = control,
                      do.fit = TRUE)
 
   } else if(cor == "yule") {
 
     fit_cov <- lyule(data = data,
+                     se = compute_se,
                      control = control,
                      do.fit = TRUE)
 
@@ -2387,18 +2375,6 @@ estimate_lcfa_sample_statistics <- function(data, model, cor,
   fit_means@modelInfo$propagate_uncertainty <- isTRUE(compute_se)
   fit_cov@modelInfo$propagate_uncertainty <- isTRUE(compute_se)
 
-  if(length(fit_means@Optim$SE) > 0L) {
-    fit_means@Optim$SE$type <- "standard"
-  }
-
-  if(length(fit_cov@Optim$SE) > 0L) {
-    if(cor == "pearson") {
-      fit_cov@Optim$SE$type <- se
-    } else {
-      fit_cov@Optim$SE$type <- "standard"
-    }
-  }
-
   #### Result ####
 
   result <- list(fit_means = fit_means,
@@ -2411,8 +2387,7 @@ estimate_lcfa_sample_statistics <- function(data, model, cor,
 stored_sample_vcov_lcfa <- function(fit) {
 
   labels <- fit@modelInfo$parameters_labels
-  VCOV <- tryCatch(fit@Optim$SE$VCOV,
-                   error = function(e) NULL)
+  VCOV <- .fit_uncertainty(fit)$vcov
 
   if(is.null(VCOV)) {
     VCOV <- matrix(0,
@@ -2991,7 +2966,7 @@ create_lcfa_data_param <- function(dataList, control) {
 
     fit_moments <- dataList$fit_moments
     moment_param <- fit_moments@modelInfo$data_param
-    moment_VCOV <- fit_moments@Optim$SE$VCOV
+    moment_VCOV <- .fit_uncertainty(fit_moments)$vcov
 
     for(i in seq_len(ngroups)) {
 

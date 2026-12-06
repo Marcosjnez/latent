@@ -235,21 +235,6 @@ lpoly <- function(data,
 
   parameters <- transformed_pars[names(modelInfo$param)]
 
-  #### Standard errors ####
-
-  if(se) {
-
-    Optim$SE <- compute_se_lpoly(dataList = dataList,
-                                 modelInfo = modelInfo,
-                                 Optim = Optim,
-                                 parameters = parameters)
-
-  } else {
-
-    Optim$SE <- list()
-
-  }
-
   #### latent object ####
 
   result <- new("latent",
@@ -262,6 +247,17 @@ lpoly <- function(data,
                 parameters       = parameters,
                 transformed_pars = transformed_pars,
                 extra            = list())
+
+  #### Standard errors ####
+
+  if(se) {
+    inference <- compute_se_lpoly(dataList = dataList,
+                                  modelInfo = modelInfo,
+                                  Optim = Optim,
+                                  parameters = parameters)
+    inference$type <- "standard"
+    result <- .store_uncertainty(result, inference)
+  }
 
   #### Result ####
 
@@ -428,6 +424,7 @@ create_lpoly_modelInfo <- function(dataList, full_model, control) {
   #### Result ####
 
   modelInfo <- list(param = param,
+                    moment_estimator = "lpoly",
                     trans = trans,
                     nparam = nparam,
                     ntrans = ntrans,
@@ -1060,10 +1057,10 @@ compute_se_lpoly_one_step <- function(dataList, modelInfo, Optim, parameters) {
     fit@modelInfo$control_optimizer$se_method <- "KKT"
   }
   Hinv <- invert_hessian_latent(fit, H, labels)
-  influence <- scores %*% Hinv
-  VCOV <- crossprod(influence)/dataList$nobs^2
+  B <- crossprod(scores)/dataList$nobs^2
+  VCOV <- tcrossprod(Hinv %*% B, Hinv)
 
-  return(list(H = H, VCOV = VCOV, se = sqrt(diag(VCOV))))
+  return(list(H = H, B = B, VCOV = VCOV, se = sqrt(diag(VCOV))))
 
 }
 

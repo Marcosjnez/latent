@@ -384,10 +384,7 @@ lrotate <- function(fit = NULL, lambda = NULL, psi = NULL,
                data_param$alpha_group))
     ]
 
-    result@Optim$SE <- se.multistep(
-      fit = result,
-      parameters = rotated_parameters
-    )
+    result <- .fit_with_uncertainty(result, parameters = rotated_parameters)
 
   }
 

@@ -49,11 +49,11 @@ fit@modelInfo$param
 fit@modelInfo$parameters_labels
 
 fit@parameters
-fit@Optim$SE$se
+fit@uncertainty$se
 taus <- fit@modelInfo$trans[paste0("taus", names(mooc))]
 # The one-step sandwich covariance includes the thresholds.
-VCOV <- vcov(fit, v = fit@Optim$SE$VCOV, parameters = taus)
+VCOV <- vcov(fit, v = fit@uncertainty$vcov, parameters = taus)
 VCOV$se
-stopifnot(all.equal(VCOV$se, fit@Optim$SE$se[unlist(taus, use.names = FALSE)]))
+stopifnot(all.equal(VCOV$se, fit@uncertainty$se[unlist(taus, use.names = FALSE)]))
 
 # Tur <- Turbofuns::PolychoricRM(as.matrix(mooc), estimate.acm = TRUE)

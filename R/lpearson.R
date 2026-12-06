@@ -48,8 +48,8 @@
 #'
 #' @return An S4 object of class \code{"latent"}. The object contains the
 #'   processed data in \code{dataList}, the parameter and optimization structures
-#'   in \code{modelInfo}, the direct estimation output and variance-covariance
-#'   information in \code{Optim}, and the estimated parameter structures in
+#'   in \code{modelInfo}, the direct estimates in \code{Optim}, their sampling
+#'   covariance in \code{uncertainty}, and the estimated parameter structures in
 #'   \code{parameters} and \code{transformed_pars}.
 #'
 #' @examples
@@ -204,21 +204,6 @@ lpearson <- function(data,
 
   parameters <- transformed_pars[names(modelInfo$param)]
 
-  #### Standard errors ####
-
-  if(se) {
-
-    Optim$SE <- compute_se_lpearson(dataList = dataList,
-                                    modelInfo = modelInfo,
-                                    Optim = Optim,
-                                    control = control)
-
-  } else {
-
-    Optim$SE <- list()
-
-  }
-
   #### latent object ####
 
   result <- new("latent",
@@ -231,6 +216,17 @@ lpearson <- function(data,
                 parameters       = parameters,
                 transformed_pars = transformed_pars,
                 extra            = list())
+
+  #### Standard errors ####
+
+  if(se) {
+    inference <- compute_se_lpearson(dataList = dataList,
+                                     modelInfo = modelInfo,
+                                     Optim = Optim,
+                                     control = control)
+    inference$type <- dataList$VCOV_type
+    result <- .store_uncertainty(result, inference)
+  }
 
   #### Result ####
 
@@ -370,6 +366,7 @@ create_lpearson_modelInfo <- function(dataList, full_model, control) {
   #### Result ####
 
   modelInfo <- list(param = param,
+                    moment_estimator = "lpearson",
                     trans = trans,
                     nparam = nparam,
                     ntrans = ntrans,

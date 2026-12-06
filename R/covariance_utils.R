@@ -17,7 +17,9 @@ validate_covariance_matrix <- function(V, labels = NULL,
     stop(object_name, " must be a finite square numeric matrix.")
   }
 
-  if(!isSymmetric(V, tol = sqrt(.Machine$double.eps))) {
+  # Nearly zero cross-derivatives can differ by roundoff on the matrix scale.
+  if(!isSymmetric(V, tol = sqrt(.Machine$double.eps),
+                  scale = max(.Machine$double.xmin, abs(V)))) {
     stop(object_name, " must be symmetric.")
   }
 

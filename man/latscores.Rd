@@ -24,7 +24,7 @@ latscores(
 
 \method{vcov}{latscores}(object, person = NULL, group = NULL, ...)
 
-\method{latInspect}{latscores}(x, what = "est", sort = TRUE, ..., fit = x)
+\method{latInspect}{latscores}(x, what = "est", sort = TRUE, ..., fit = x, digits = 4L)
 }
 \arguments{
 \item{fit}{A fitted lcfa or lefa object.}
@@ -84,20 +84,21 @@ list of covariance blocks; case-to-pattern indices are in Optim$case_pattern.}
 
 \item{group}{Fitted group label or index; required for person in multigroup fits.}
 
-\item{what}{One of "est", "scores", "se", "vcov", "weights",
+\item{what}{One of "est", "scores", "se", "table_se", "table", "parameter_table", "vcov", "weights",
 "case.pattern", "structures", "param", "trans", or "model".}
 
 \item{sort}{Apply the input model's display ordering and signs.}
 }
 \value{
 An S4 latscores object inheriting from latent, with dataList,
-  modelInfo, Optim, parameters, transformed_pars, and extra slots.
+  modelInfo, Optim, parameters, transformed_pars, uncertainty, and extra slots.
   parameters$scores is the score matrix for a single group; multiple-group
   blocks are named scores.<group>. Optim$weights contains weight matrices
-  by group and observed-data pattern, in model units. Optim$SE$table_se has
-  score-shaped SE matrices, and Optim$SE$se is their labeled vector.
-  Optim$SE$VCOV is a nested list of small prediction-error covariance blocks;
-  Optim$SE$case_pattern identifies the block belonging to each person.
+  by group and observed-data pattern, in model units. uncertainty$se is
+  the labeled prediction-error SE vector. uncertainty$vcov holds small
+  prediction-error covariance matrices by group and observed-data pattern.
+  Optim$case_pattern identifies the block belonging to each person.
+  \code{latInspect(fs, "table_se")} returns score-shaped SE matrices.
   extra$model retains fit. With se = FALSE, se() can compute SEs later.
 }
 \description{
@@ -154,7 +155,7 @@ fit <- lcfa(HolzingerSwineford1939,
                      speed =~ x7 + x8 + x9')
 fs <- latscores(fit, method = "Green")
 fs@parameters$scores
-fs@Optim$SE$table_se$scores
+fs@uncertainty$se
 latInspect(fs, "scores")               # Display order and signs.
 se(fs)$table_se                        # Native order and signs.
 vcov(fs, person = 1)                   # Small error covariance for person 1.

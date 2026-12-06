@@ -47,8 +47,8 @@ be supplied through \code{control$start}.}
 \value{
 An S4 object of class \code{"latent"}. The object contains the
   processed data in \code{dataList}, the parameter and optimization structures
-  in \code{modelInfo}, the direct estimation output and variance-covariance
-  information in \code{Optim}, and the estimated parameter structures in
+  in \code{modelInfo}, the direct estimates in \code{Optim}, their sampling
+  covariance in \code{uncertainty}, and the estimated parameter structures in
   \code{parameters} and \code{transformed_pars}.
 }
 \description{

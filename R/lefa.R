@@ -449,6 +449,7 @@ as_lefa <- function(fit, call) {
                 Optim            = fit@Optim,
                 parameters       = fit@parameters,
                 transformed_pars = fit@transformed_pars,
+                uncertainty      = .fit_uncertainty(fit),
                 extra            = fit@extra)
 
   #### Result ####

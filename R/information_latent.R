@@ -10,12 +10,12 @@
 #' @param fit A fitted object inheriting from class \code{"latent"}.
 #'
 #' @return A list containing the Hessian, variance-covariance matrix, standard
-#'   errors, and covariance-method metadata. Multistep objects additionally
+#'   errors, and covariance-method metadata. Multistep and multistage fits also
 #'   return the propagation matrices and joint covariance matrix.
 #'
 #' @details
-#' Three covariance calculations are handled directly. Deterministic multistep
-#' models use the covariance propagated from preceding estimation steps. Source
+#' Multistep and multistage models propagate the joint covariance from preceding
+#' fits. Stochastic stages also include their conditional sampling covariance. Source
 #' estimators such as \code{lmean()}, \code{lpearson()}, \code{lpoly()},
 #' \code{lyule()}, and \code{lmvnorm()} use their analytic information
 #' covariance. Remaining latent models use the inverse Hessian.
@@ -54,43 +54,14 @@ information.latent <- function(x, ..., fit = x) {
 
   labels <- fit@modelInfo$parameters_labels
 
+  conditional <- isTRUE(list(...)$.conditional)
+  if(!conditional) {
+    if(inherits(fit, c("multistep", "multistage"))) return(.staged_information(fit))
+    cached <- .cached_information(fit, "information")
+    if(!is.null(cached)) return(cached)
+  }
   if(length(fit@dataList$dwls_x) && length(labels)) {
     return(.lcfa_dwls_information(fit))
-  }
-
-  #### Deterministic multistep covariance ####
-
-  if(inherits(fit, "multistep")) {
-
-    SE <- se.multistep(fit = fit,
-                       parameters = labels,
-                       digits = NULL)
-
-    VCOV <- validate_covariance_matrix(
-      SE$free_VCOV,
-      labels = labels,
-      object_name = "multistep variance-covariance matrix"
-    )
-
-    se <- standard_errors_from_vcov(
-      VCOV,
-      object_name = "multistep variance-covariance matrix"
-    )
-
-    #### Result ####
-
-    result <- list(H = SE$H,
-                   B = SE$B,
-                   C = SE$C,
-                   VCOV = VCOV,
-                   se = se,
-                   joint_vcov = SE$joint_vcov,
-                   steps = SE$steps,
-                   type = "multistep",
-                   sample_se = SE$sample_se)
-
-    return(result)
-
   }
 
   if(length(labels) == 0L) {
@@ -111,7 +82,8 @@ information.latent <- function(x, ..., fit = x) {
 
   #### Analytic covariance of source estimators ####
 
-  function_name <- tail(as.character(fit@call[[1L]]), 1L)
+  function_name <- fit@modelInfo$moment_estimator
+  if(is.null(function_name)) function_name <- tail(as.character(fit@call[[1L]]), 1L)
   control <- fit@modelInfo$control_optimizer
 
   source_SE <- switch(
@@ -192,6 +164,7 @@ information.latent <- function(x, ..., fit = x) {
     #### Result ####
 
     result <- list(H = H,
+                   B = source_SE$B,
                    VCOV = VCOV,
                    se = se,
                    type = "information")
@@ -243,8 +216,30 @@ information.latent <- function(x, ..., fit = x) {
                  se = se,
                  type = "information")
 
+  if(conditional && identical(fit_information@modelInfo$control_estimator,
+                              fit@modelInfo$control_estimator)) {
+    result$objective_H <- H
+    result$objective_inverse <- VCOV
+  }
+
   return(result)
 
+}
+
+#### Reuse the native covariance only for the same inference method ####
+
+.cached_information <- function(fit, type) {
+  meta <- .fit_inference(fit)
+  compatible <- identical(meta$requested_type, type) || identical(meta$type, type) ||
+    (type == "information" && identical(meta$type, "standard")) ||
+    (length(fit@dataList$dwls_x) > 0L && identical(meta$type, "sandwich"))
+  if(!compatible) return(NULL)
+  V <- .fit_native_vcov(fit)
+  if(is.null(V)) return(NULL)
+  stored <- .fit_uncertainty(fit)
+  list(H = stored$H, B = stored$B, C = stored$C, VCOV = V,
+       se = standard_errors_from_vcov(V),
+       type = if(identical(meta$type, "standard")) "information" else meta$type)
 }
 
 #### Conditional least-squares sandwich covariance ####

@@ -29,7 +29,7 @@ rounded.}
 \value{
 A list containing the formatted estimates and standard errors,
   variance-covariance matrix, Hessian of the top-level estimated parameters,
-  final propagation matrix \code{B}, transformation Jacobian, and the final
+  final propagation matrix \code{B}, cross-Hessian \code{C}, and the final
   joint variance-covariance matrix before propagation to transformed
   parameters.
 }
@@ -40,7 +40,8 @@ joint variance-covariance matrix of parameters estimated in previous stages.
 \details{
 Previous fitted models are obtained from the \code{extra} slot. The sequence
 of models is ordered from the ultimate ancestor to the top-level model and
-processed iteratively.
+processed in order. A saved joint covariance for the same inference
+method supplies all earlier variances and cross-stage covariances.
 
 Let \eqn{A} be the joint variance-covariance matrix of the parameters fixed
 from previous stages, \eqn{P_2} the inverse-Hessian operator of the parameters
@@ -67,8 +68,11 @@ If \code{type = "robust"}, robust covariance matrices are used for
 objective Hessian and, when requested, its KKT-constrained inverse operator
 are still used for propagation of uncertainty between estimation stages.
 
-The top-level unrestricted model must contain all parameter labels carried
-forward from previous stages. This is required to obtain the complete
-cross-Hessian between the previously estimated parameters and the parameters
-estimated in the new stage.
+For ML-adjusted latent class models the measurement model, estimated
+classification probabilities and structural model share the same people.
+Both inference types use their joint empirical score covariance. Proportional
+assignments also contribute through the derivatives of the fractional
+weights. For modal assignments the derivatives hold the winning classes
+fixed. Here \eqn{B} is the covariance of the effective structural scores
+after propagation from the earlier steps.
 }

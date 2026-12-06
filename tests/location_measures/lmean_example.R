@@ -7,6 +7,6 @@ std.ov <- FALSE
 
 fit <- lmean(data = df, model = NULL, std.ov = std.ov)
 fit@parameters$means
-fit@Optim$SE$se
+fit@uncertainty$se
 stopifnot(all.equal(c(fit@parameters$means), unname(colMeans(df))),
-          all.equal(unname(fit@Optim$SE$se), sqrt(unname(diag(cov(df)))/nrow(df))))
+          all.equal(unname(fit@uncertainty$se), sqrt(unname(diag(cov(df)))/nrow(df))))

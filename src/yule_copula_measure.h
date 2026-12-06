@@ -186,7 +186,8 @@ static inline arma::mat build_A_Sp_from_H(const arma::mat& H) {
 Rcpp::List upsilon_full_H_rcpp(const arma::mat& H_in,
     int ipfp_maxit = 2000,
     double ipfp_tol = 1e-12,
-    double pinv_tol = 1e-12) {
+    double pinv_tol = 1e-12,
+    bool compute_se = true) {
     // H_in: contingency table (counts), numeric
     arma::mat H = H_in;
     unsigned int R = H.n_rows;
@@ -197,22 +198,10 @@ Rcpp::List upsilon_full_H_rcpp(const arma::mat& H_in,
         Rcpp::stop("Empty contingency table (total count <= 0).");
     }
 
-    // Empirical joint pmf
-    arma::mat P = H / N;
-
     // Copula pmf via Armadillo IPFP (uniform rectangular targets)
     arma::mat Cop = copula_pmf_armadillo(H, ipfp_maxit, ipfp_tol);
 
-    // Detect structural zeros
-    bool has_structural = false;
-    for (unsigned int i = 0; i < R && !has_structural; ++i)
-        for (unsigned int j = 0; j < S; ++j)
-            if (H(i, j) == 0.0) { has_structural = true; break; }
-
     // Compute upsilon (use indices 1..R and 1..S as in your R function)
-    arma::vec r1 = arma::regspace<arma::vec>(1.0, (double)R);
-    arma::vec r2 = arma::regspace<arma::vec>(1.0, (double)S);
-
     double Csum = 0.0;
     for (unsigned int i = 0; i < R; ++i)
         for (unsigned int j = 0; j < S; ++j)
@@ -221,8 +210,13 @@ Rcpp::List upsilon_full_H_rcpp(const arma::mat& H_in,
     double kappa = 12.0 / std::sqrt((double)(R - 1) * (double)(R + 1) * (double)(S - 1) * (double)(S + 1));
     double rest = -3.0 * std::sqrt(((double)(R + 1) * (double)(S + 1)) / ((double)(R - 1) * (double)(S - 1)));
     double upsilon = kappa * Csum + rest;
+    if (!compute_se) return Rcpp::List::create(Rcpp::Named("upsilon") = upsilon);
 
     // Build A_Sp (RS x RS)
+    bool has_structural = H.min() == 0.0;
+    arma::vec r1 = arma::regspace<arma::vec>(1.0, (double)R);
+    arma::vec r2 = arma::regspace<arma::vec>(1.0, (double)S);
+    arma::mat P = H / N;
     arma::mat A_Sp = build_A_Sp_from_H(H);
 
     // Vectorize Cop and P (column-major)
@@ -275,10 +269,12 @@ Rcpp::List upsilon_full_H_rcpp(const arma::mat& H_in,
 Rcpp::List yule_cor_full_rcpp(const Rcpp::DataFrame& X_df,
     int ipfp_maxit,
     double ipfp_tol,
-    double pinv_tol) {
+    double pinv_tol,
+    bool compute_se) {
     int P = X_df.size();
     arma::mat cor_mat = arma::eye<arma::mat>(P, P);
-    arma::mat se_mat(P, P, arma::fill::zeros);
+    arma::mat se_mat;
+    if (compute_se) se_mat.zeros(P, P);
 
     // Rank the observed categories once per variable, preserving factor order.
     std::vector<arma::ivec> codes(P);
@@ -307,17 +303,16 @@ Rcpp::List yule_cor_full_rcpp(const Rcpp::DataFrame& X_df,
             if (rows.n_elem < 2 || cols.n_elem < 2) {
                 Rcpp::stop("Each Yule pair needs two jointly observed categories per variable.");
             }
-            Rcpp::List out = upsilon_full_H_rcpp(H.submat(rows, cols), ipfp_maxit, ipfp_tol, pinv_tol);
+            Rcpp::List out = upsilon_full_H_rcpp(H.submat(rows, cols), ipfp_maxit, ipfp_tol, pinv_tol, compute_se);
             double u = as<double>(out["upsilon"]);
-            double se = as<double>(out["se"]);
             cor_mat(a, b) = u;
             cor_mat(b, a) = u;
-            se_mat(a, b) = se;
-            se_mat(b, a) = se;
+            if (compute_se) se_mat(a, b) = se_mat(b, a) = as<double>(out["se"]);
         }
     }
 
     // Convert to R objects
+    if (!compute_se) return Rcpp::List::create(Rcpp::Named("cor") = cor_mat);
     return Rcpp::List::create(
         Rcpp::Named("cor") = cor_mat,
         Rcpp::Named("se") = se_mat

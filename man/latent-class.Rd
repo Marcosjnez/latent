@@ -43,6 +43,14 @@ estimators, manifolds, and optimizer controls.}
 
 \item{\code{transformed_pars}}{List containing transformed parameter estimates.}
 
+\item{\code{uncertainty}}{List containing the labeled covariance matrix \code{vcov}
+and standard errors \code{se} in native parameter order. The entries
+\code{H}, \code{B}, and \code{C} hold the curvature, variance contribution
+and cross-derivative matrices used by the inference method, with
+\code{NULL} for inapplicable entries. The slot is empty when uncertainty
+has not been computed. Factor-score predictions store covariance blocks
+by group and response pattern.}
+
 \item{\code{extra}}{List containing fitted models from previous estimation steps or
 other model-specific information.}
 }}

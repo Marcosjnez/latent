@@ -399,6 +399,32 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// get_lca_derivatives
+Rcpp::List get_lca_derivatives(Rcpp::S4 fit, bool posterior_derivatives);
+RcppExport SEXP _latent_get_lca_derivatives(SEXP fitSEXP, SEXP posterior_derivativesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::S4 >::type fit(fitSEXP);
+    Rcpp::traits::input_parameter< bool >::type posterior_derivatives(posterior_derivativesSEXP);
+    rcpp_result_gen = Rcpp::wrap(get_lca_derivatives(fit, posterior_derivatives));
+    return rcpp_result_gen;
+END_RCPP
+}
+// get_classification_error
+Rcpp::List get_classification_error(const arma::mat& posterior, const arma::vec& weights, bool modal, Rcpp::Nullable<Rcpp::NumericVector> dposterior);
+RcppExport SEXP _latent_get_classification_error(SEXP posteriorSEXP, SEXP weightsSEXP, SEXP modalSEXP, SEXP dposteriorSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type posterior(posteriorSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< bool >::type modal(modalSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Nullable<Rcpp::NumericVector> >::type dposterior(dposteriorSEXP);
+    rcpp_result_gen = Rcpp::wrap(get_classification_error(posterior, weights, modal, dposterior));
+    return rcpp_result_gen;
+END_RCPP
+}
 // get_dconstr
 Rcpp::List get_dconstr(Rcpp::S4 fit);
 RcppExport SEXP _latent_get_dconstr(SEXP fitSEXP) {
@@ -411,8 +437,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // yule_cor_full_rcpp
-Rcpp::List yule_cor_full_rcpp(const Rcpp::DataFrame& X_df, int ipfp_maxit, double ipfp_tol, double pinv_tol);
-RcppExport SEXP _latent_yule_cor_full_rcpp(SEXP X_dfSEXP, SEXP ipfp_maxitSEXP, SEXP ipfp_tolSEXP, SEXP pinv_tolSEXP) {
+Rcpp::List yule_cor_full_rcpp(const Rcpp::DataFrame& X_df, int ipfp_maxit, double ipfp_tol, double pinv_tol, bool compute_se);
+RcppExport SEXP _latent_yule_cor_full_rcpp(SEXP X_dfSEXP, SEXP ipfp_maxitSEXP, SEXP ipfp_tolSEXP, SEXP pinv_tolSEXP, SEXP compute_seSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -420,7 +446,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< int >::type ipfp_maxit(ipfp_maxitSEXP);
     Rcpp::traits::input_parameter< double >::type ipfp_tol(ipfp_tolSEXP);
     Rcpp::traits::input_parameter< double >::type pinv_tol(pinv_tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(yule_cor_full_rcpp(X_df, ipfp_maxit, ipfp_tol, pinv_tol));
+    Rcpp::traits::input_parameter< bool >::type compute_se(compute_seSEXP);
+    rcpp_result_gen = Rcpp::wrap(yule_cor_full_rcpp(X_df, ipfp_maxit, ipfp_tol, pinv_tol, compute_se));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -542,8 +569,10 @@ static const R_CallMethodDef CallEntries[] = {
     {"_latent_get_rhess", (DL_FUNC) &_latent_get_rhess, 2},
     {"_latent_get_vcov", (DL_FUNC) &_latent_get_vcov, 3},
     {"_latent_get_jacob", (DL_FUNC) &_latent_get_jacob, 1},
+    {"_latent_get_lca_derivatives", (DL_FUNC) &_latent_get_lca_derivatives, 2},
+    {"_latent_get_classification_error", (DL_FUNC) &_latent_get_classification_error, 4},
     {"_latent_get_dconstr", (DL_FUNC) &_latent_get_dconstr, 1},
-    {"_latent_yule_cor_full_rcpp", (DL_FUNC) &_latent_yule_cor_full_rcpp, 4},
+    {"_latent_yule_cor_full_rcpp", (DL_FUNC) &_latent_yule_cor_full_rcpp, 5},
     {"_latent_real_sqrtmat", (DL_FUNC) &_latent_real_sqrtmat, 1},
     {"_latent_count", (DL_FUNC) &_latent_count, 3},
     {"_latent_joint_frequency_table", (DL_FUNC) &_latent_joint_frequency_table, 5},

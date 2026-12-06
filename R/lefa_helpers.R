@@ -136,9 +136,7 @@ lefa_parameter_table <- function(fit) {
   estimates <- transparameters[labels]
 
   standard_errors <- tryCatch(
-    se(fit,
-       parameters = parameters,
-       digits = NULL)$se,
+    .reported_uncertainty(fit, parameters)$se,
     error = function(e) {
       warning("Standard errors for the rotated parameters could not be computed: ",
               conditionMessage(e))

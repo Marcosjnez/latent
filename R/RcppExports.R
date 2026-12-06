@@ -125,12 +125,20 @@ get_jacob <- function(fit) {
     .Call(`_latent_get_jacob`, fit)
 }
 
+.get_lca_derivatives <- function(fit, posterior_derivatives = FALSE) {
+    .Call(`_latent_get_lca_derivatives`, fit, posterior_derivatives)
+}
+
+.get_classification_error <- function(posterior, weights, modal, dposterior = NULL) {
+    .Call(`_latent_get_classification_error`, posterior, weights, modal, dposterior)
+}
+
 get_dconstr <- function(fit) {
     .Call(`_latent_get_dconstr`, fit)
 }
 
-yule_cor_full_rcpp <- function(X_df, ipfp_maxit = 2000L, ipfp_tol = 1e-12, pinv_tol = 1e-12) {
-    .Call(`_latent_yule_cor_full_rcpp`, X_df, ipfp_maxit, ipfp_tol, pinv_tol)
+yule_cor_full_rcpp <- function(X_df, ipfp_maxit = 2000L, ipfp_tol = 1e-12, pinv_tol = 1e-12, compute_se = TRUE) {
+    .Call(`_latent_yule_cor_full_rcpp`, X_df, ipfp_maxit, ipfp_tol, pinv_tol, compute_se)
 }
 
 real_sqrtmat <- function(R) {

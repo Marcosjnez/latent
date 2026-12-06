@@ -76,24 +76,6 @@ se.latent <- function(x, type = "information", parameters = NULL,
              parameters = parameters,
              v = base_VCOV$VCOV)
 
-  est <- fill_in(parameters,
-                 fit@Optim$transparameters,
-                 miss = NA)
-  table_se <- fill_in(parameters,
-                      SE$se,
-                      miss = NA)
-  table <- combine_est_se(est, table_se, digits = digits)
-
-  B <- base_VCOV$B
-  if(is.null(B)) {
-    B <- matrix(numeric(0L), nrow = 0L, ncol = 0L)
-  }
-
-  C <- base_VCOV$C
-  if(is.null(C)) {
-    C <- matrix(numeric(0L), nrow = 0L, ncol = 0L)
-  }
-
   actual_type <- base_VCOV$type
   if(is.null(actual_type)) {
     actual_type <- requested_type
@@ -101,17 +83,19 @@ se.latent <- function(x, type = "information", parameters = NULL,
 
   #### Result ####
 
-  result <- list(table = table,
-                 table_se = table_se,
-                 se = c(SE$se),
+  result <- list(se = c(SE$se),
                  vcov = SE$vcov,
-                 VCOV = SE$vcov,
-                 H = base_VCOV$H,
-                 B = B,
-                 C = C,
-                 jacob = SE$jacob,
+                 H = base_VCOV$H, B = base_VCOV$B, C = base_VCOV$C,
                  requested_type = requested_type,
                  type = actual_type)
+  if(isTRUE(list(...)$.compact)) {
+    result$free_VCOV <- base_VCOV$VCOV
+    return(result)
+  }
+  result$VCOV <- result$vcov
+  result$table_se <- fill_in(parameters, SE$se)
+  result$table <- combine_est_se(fill_in(parameters, fit@Optim$transparameters),
+                                 result$table_se, digits = digits)
 
   return(result)
 

@@ -23,6 +23,10 @@
 #' A multistep estimator is deterministic conditional on the parameter estimates
 #' passed from preceding steps. Consequently, no inverse-Hessian variance is
 #' added for the new step.
+#' A saved joint covariance from an earlier fit is reused, including its
+#' cross-covariances. Additional source covariance blocks are matched by
+#' parameter label. Separate blocks are treated as uncorrelated unless a
+#' joint block supplies their cross-covariances.
 #'
 #' Let \eqn{A} be the joint variance-covariance matrix of parameters estimated
 #' in all preceding steps, \eqn{P_2} the inverse-Hessian operator for parameters
@@ -45,7 +49,7 @@
 #' The final joint covariance matrix is passed to \code{vcov.latent()}, which
 #' propagates it through all requested parameter transformations.
 #'
-#' For fitted rotation models, the stored \code{table} and \code{table_se}
+#' For fitted rotation models, the requested \code{table} and \code{table_se}
 #' retain the complete estimate structure: rotated loadings, factor
 #' covariances, and factor means followed by the source model's remaining
 #' parameter blocks, including \code{theta} and \code{nu}. The returned
@@ -99,160 +103,12 @@ se.multistep <- function(x, type = NULL, parameters = NULL,
     stop("digits must be NULL or a non-negative integer.")
   }
 
-  #### Order model-estimation steps ####
+  .staged_se(fit, type, parameters, digits, isTRUE(list(...)$.compact))
+}
 
-  stages <- multistep_models(fit)
+#### Add unrotated source blocks to a complete rotation table ####
 
-  v <- NULL
-  joint_labels <- character(0L)
-  step_results <- vector("list", length(stages))
-
-  H2 <- matrix(numeric(0L), nrow = 0L, ncol = 0L)
-  A <- matrix(numeric(0L), nrow = 0L, ncol = 0L)
-  B <- matrix(numeric(0L), nrow = 0L, ncol = 0L)
-  C <- matrix(numeric(0L), nrow = 0L, ncol = 0L)
-  fit_full <- NULL
-
-  #### Increase the joint covariance matrix step by step ####
-
-  for(i in seq_along(stages)) {
-
-    stage <- stages[[i]]
-    current_labels <- stage@modelInfo$parameters_labels
-
-    fit_full <- unrestricted_model_multistep(stage)
-    full_labels <- fit_full@modelInfo$parameters_labels
-
-    missing_current <- setdiff(current_labels, full_labels)
-
-    if(length(missing_current) > 0L) {
-      stop("The unrestricted model does not contain current-step parameter(s): ",
-           paste(missing_current, collapse = ", "))
-    }
-
-    previous_labels <- full_labels[
-      !(full_labels %in% current_labels)
-    ]
-
-    #### Joint covariance from preceding steps ####
-
-    if(i == 1L) {
-
-      A <- initial_vcov_multistep(stage = stage,
-                                  parameters = previous_labels)
-
-    } else {
-
-      missing_previous <- setdiff(previous_labels, joint_labels)
-
-      if(length(missing_previous) > 0L) {
-        stop("The accumulated covariance matrix does not contain preceding-step ",
-             "parameter(s): ",
-             paste(missing_previous, collapse = ", "))
-      }
-
-      A <- v[previous_labels, previous_labels, drop = FALSE]
-
-    }
-
-    A <- (A+t(A))/2
-
-    #### Hessian of the current step ####
-
-    H2 <- hessian(stage)
-    H2 <- H2[current_labels, current_labels, drop = FALSE]
-    H2 <- (H2+t(H2))/2
-
-    H2_inv <- invert_hessian_latent(
-      fit = stage,
-      H = H2,
-      labels = current_labels,
-      object_name = paste0("Hessian of multistep step ", i)
-    )
-
-    #### Full Hessian and cross derivatives ####
-
-    H_full <- hessian(fit_full)
-    H_full <- H_full[full_labels, full_labels, drop = FALSE]
-    H_full <- (H_full+t(H_full))/2
-
-    if(length(previous_labels) > 0L) {
-
-      C <- H_full[previous_labels, current_labels, drop = FALSE]
-
-      B <- t(C) %*% A %*% C
-      B <- (B+t(B))/2
-
-      v12 <- -A %*% C %*% H2_inv
-      v22 <- H2_inv %*% B %*% H2_inv
-      v22 <- (v22+t(v22))/2
-
-    } else {
-
-      C <- matrix(0,
-                  nrow = 0L,
-                  ncol = length(current_labels),
-                  dimnames = list(character(0L), current_labels))
-
-      B <- matrix(0,
-                  nrow = length(current_labels),
-                  ncol = length(current_labels),
-                  dimnames = list(current_labels, current_labels))
-
-      v12 <- matrix(0,
-                    nrow = 0L,
-                    ncol = length(current_labels),
-                    dimnames = list(character(0L), current_labels))
-
-      v22 <- B
-
-    }
-
-    #### Enlarged joint covariance ####
-
-    new_labels <- c(previous_labels, current_labels)
-
-    v_new <- matrix(0,
-                    nrow = length(new_labels),
-                    ncol = length(new_labels),
-                    dimnames = list(new_labels, new_labels))
-
-    if(length(previous_labels) > 0L) {
-      v_new[previous_labels, previous_labels] <- A
-      v_new[previous_labels, current_labels] <- v12
-      v_new[current_labels, previous_labels] <- t(v12)
-    }
-
-    v_new[current_labels, current_labels] <- v22
-
-    v <- (v_new+t(v_new))/2
-    joint_labels <- new_labels
-
-    step_results[[i]] <- list(
-      class = class(stage)[1L],
-      previous_parameters = previous_labels,
-      current_parameters = current_labels,
-      H = H2,
-      C = C,
-      B = B,
-      joint_vcov = v
-    )
-
-  }
-
-  #### Top-level variance-covariance matrix ####
-
-  final_labels <- fit_full@modelInfo$parameters_labels
-
-  if(!setequal(final_labels, joint_labels)) {
-    stop("The final joint covariance matrix does not match the unrestricted ",
-         "top-level model.")
-  }
-
-  v <- v[final_labels, final_labels, drop = FALSE]
-
-  #### Parameter structures for rotation tables ####
-
+.multistep_table_parameters <- function(fit, parameters) {
   table_parameters <- parameters
   rotation_source <- fit@extra$efa
 
@@ -264,9 +120,9 @@ se.multistep <- function(x, type = NULL, parameters = NULL,
                                data_param$psi_group,
                                data_param$alpha_group))
     rotated_blocks <- intersect(rotated_blocks,
-                                names(fit_full@modelInfo$trans))
+                                names(fit@modelInfo$trans))
 
-    rotated_parameters <- fit_full@modelInfo$trans[rotated_blocks]
+    rotated_parameters <- fit@modelInfo$trans[rotated_blocks]
     requested_labels <- unique(unlist(parameters))
     rotated_labels <- unique(unlist(rotated_parameters))
 
@@ -285,7 +141,7 @@ se.multistep <- function(x, type = NULL, parameters = NULL,
                                 source_data_param$kappa_group,
                                 source_data_param$delta_group))
       source_blocks <- intersect(source_blocks,
-                                 names(fit_full@modelInfo$trans))
+                                 names(fit@modelInfo$trans))
 
       unrotated_blocks <- unique(c(source_data_param$lambda_group,
                                    source_data_param$psi_group,
@@ -293,71 +149,13 @@ se.multistep <- function(x, type = NULL, parameters = NULL,
       source_blocks <- setdiff(source_blocks, unrotated_blocks)
 
       table_blocks <- unique(c(rotated_blocks, source_blocks))
-      table_parameters <- fit_full@modelInfo$trans[table_blocks]
+      table_parameters <- fit@modelInfo$trans[table_blocks]
 
     }
 
   }
 
-  #### Requested variance-covariance matrix ####
-
-  VCOV <- vcov(fit_full,
-               v = v,
-               parameters = parameters)
-
-  #### Parameter table ####
-
-  if(identical(table_parameters, parameters)) {
-
-    table_VCOV <- VCOV
-
-  } else {
-
-    table_VCOV <- vcov(fit_full,
-                       v = v,
-                       parameters = table_parameters)
-
-  }
-
-  est <- fill_in(table_parameters,
-                 fit_full@Optim$transparameters,
-                 miss = NA)
-
-  table_se <- fill_in(table_parameters,
-                      table_VCOV$se,
-                      miss = NA)
-
-  table <- combine_est_se(est, table_se, digits = digits)
-
-  free_labels <- fit@modelInfo$parameters_labels
-  free_VCOV <- v[free_labels, free_labels, drop = FALSE]
-
-  sample_se <- fit@dataList$se_type
-
-  if(is.null(sample_se)) {
-    sample_se <- NA_character_
-  }
-
-  #### Result ####
-
-  result <- list(table = table,
-                 table_se = table_se,
-                 se = c(VCOV$se),
-                 vcov = VCOV$vcov,
-                 VCOV = VCOV$vcov,
-                 free_VCOV = free_VCOV,
-                 jacob = VCOV$jacob,
-                 H = H2,
-                 B = B,
-                 A = A,
-                 C = C,
-                 joint_vcov = v,
-                 steps = step_results,
-                 type = "multistep",
-                 sample_se = sample_se)
-
-  return(result)
-
+  table_parameters
 }
 
 # Explicit concrete-class method to make S3 dispatch deterministic for S4
@@ -379,7 +177,7 @@ se.multistep_lcfa <- function(x, ..., fit = x) {
 
 #### Initial covariance of preceding fitted models ####
 
-initial_vcov_multistep <- function(stage, parameters) {
+initial_vcov_multistep <- function(stage, parameters, previous = NULL, parent = NULL) {
 
   result <- matrix(0,
                    nrow = length(parameters),
@@ -394,91 +192,43 @@ initial_vcov_multistep <- function(stage, parameters) {
 
   }
 
-  assigned <- setNames(rep(FALSE, length(parameters)), parameters)
+  supplied <- matrix(FALSE, length(parameters), length(parameters),
+                     dimnames = list(parameters, parameters))
 
-  #### Covariance blocks stored in previous latent objects ####
-
-  models <- collect_latent_models_multistep(stage@extra)
-
-  for(model in models) {
-
-    source_labels <- model@modelInfo$step_labels
-
-    if(is.null(source_labels)) {
-      source_labels <- model@modelInfo$parameters_labels
+  # A larger joint block can supply cross-covariances between smaller
+  # blocks. Only entries already supplied need to agree.
+  add_block <- function(block) {
+    if(is.null(block)) return(invisible(NULL))
+    labels <- intersect(parameters, rownames(block))
+    if(!length(labels)) return(invisible(NULL))
+    if(!all(labels %in% colnames(block))) stop("A preceding covariance has inconsistent labels.")
+    block <- as.matrix(block[labels, labels, drop = FALSE])
+    overlap <- supplied[labels, labels, drop = FALSE]
+    if(any(overlap) && !isTRUE(all.equal(result[labels, labels, drop = FALSE][overlap],
+                                         block[overlap], tolerance = sqrt(.Machine$double.eps)))) {
+      stop("Preceding models supply incompatible covariance information for: ",
+           paste(labels, collapse = ", "))
     }
-
-    model_labels <- intersect(parameters, source_labels)
-
-    if(length(model_labels) == 0L) {
-      next
-    }
-
-    model_VCOV <- stored_vcov_multistep(model)
-    model_VCOV <- model_VCOV[model_labels, model_labels, drop = FALSE]
-
-    overlap <- model_labels[assigned[model_labels]]
-
-    if(length(overlap) > 0L) {
-      existing <- result[overlap, overlap, drop = FALSE]
-      proposed <- model_VCOV[overlap, overlap, drop = FALSE]
-
-      if(!isTRUE(all.equal(existing, proposed,
-                           tolerance = sqrt(.Machine$double.eps)))) {
-        stop("More than one preceding model supplies incompatible covariance ",
-             "information for parameter(s): ",
-             paste(overlap, collapse = ", "))
-      }
-    }
-
-    result[model_labels, model_labels] <- model_VCOV
-    assigned[model_labels] <- TRUE
-
+    result[labels, labels] <<- block
+    supplied[labels, labels] <<- TRUE
+    invisible(NULL)
   }
 
-  #### Numeric covariance blocks stored in the current model ####
-
-  blocks <- sample_vcov_blocks_multistep(stage)
-
-  for(block in blocks) {
-
-    if(!is.matrix(block)) {
-      block <- as.matrix(block)
-    }
-
-    if(is.null(rownames(block)) || is.null(colnames(block))) {
-      next
-    }
-
-    block_labels <- intersect(parameters, rownames(block))
-    block_labels <- intersect(block_labels, colnames(block))
-
-    if(length(block_labels) == 0L) {
-      next
-    }
-
-    block <- block[block_labels, block_labels, drop = FALSE]
-    overlap <- block_labels[assigned[block_labels]]
-
-    if(length(overlap) > 0L) {
-      existing <- result[overlap, overlap, drop = FALSE]
-      proposed <- block[overlap, overlap, drop = FALSE]
-
-      if(!isTRUE(all.equal(existing, proposed,
-                           tolerance = sqrt(.Machine$double.eps)))) {
-        stop("Stored model objects and numeric sample-statistic covariance ",
-             "matrices disagree for parameter(s): ",
-             paste(overlap, collapse = ", "))
-      }
-    }
-
-    # Insert the complete block, including covariances between labels that
-    # were already represented and labels supplied for the first time.
-    result[block_labels, block_labels] <- block
-    assigned[block_labels] <- TRUE
-
+  add_block(previous)
+  sources <- stage@extra
+  if(!is.null(parent)) {
+    # The parent's joint covariance already accounts for all of its ancestors.
+    sources <- Filter(function(x) !inherits(x, "latent") ||
+      !(identical(x, parent) || is_ancestor_multistep(parent, x)), sources)
   }
+  for(model in collect_latent_models_multistep(sources)) {
+    labels <- model@modelInfo$step_labels
+    if(is.null(labels)) labels <- model@modelInfo$parameters_labels
+    if(length(intersect(parameters, labels))) add_block(stored_vcov_multistep(model))
+  }
+  for(block in sample_vcov_blocks_multistep(stage)) add_block(block)
 
+  assigned <- setNames(diag(supplied), parameters)
   missing <- names(assigned)[!assigned]
 
   if(length(missing) > 0L) {
@@ -508,8 +258,10 @@ stored_vcov_multistep <- function(fit) {
     labels <- fit@modelInfo$parameters_labels
   }
 
-  VCOV <- tryCatch(fit@Optim$SE$VCOV,
-                   error = function(e) NULL)
+  VCOV <- .fit_native_vcov(fit)
+  if(is.null(VCOV) || !all(labels %in% rownames(VCOV))) {
+    VCOV <- .fit_uncertainty(fit)$vcov
+  }
 
   if(is.null(VCOV)) {
     VCOV <- information(fit)$VCOV
@@ -519,8 +271,7 @@ stored_vcov_multistep <- function(fit) {
     VCOV <- as.matrix(VCOV)
   }
 
-  if(nrow(VCOV) != length(labels) ||
-     ncol(VCOV) != length(labels) ||
+  if(nrow(VCOV) != ncol(VCOV) ||
      !isSymmetric(VCOV) ||
      any(!is.finite(VCOV))) {
     stop("A preceding latent object contains an invalid VCOV matrix.")
@@ -648,48 +399,6 @@ collect_latent_models_multistep <- function(objects) {
 
 }
 
-#### Order multistep model stages ####
-
-multistep_models <- function(fit) {
-
-  stages <- list(fit)
-  current <- fit
-
-  repeat {
-
-    previous <- current@extra[
-      vapply(current@extra,
-             FUN = \(x) inherits(x, "multistep"),
-             FUN.VALUE = logical(1L))
-    ]
-
-    previous <- unique_latent_models_multistep(previous)
-
-    if(length(previous) == 0L) {
-      break
-    }
-
-    previous <- immediate_previous_model_multistep(previous)
-
-    duplicated <- any(vapply(stages,
-                             FUN = \(x) identical(x, previous),
-                             FUN.VALUE = logical(1L)))
-
-    if(duplicated) {
-      stop("A cycle was detected among the models stored in extra.")
-    }
-
-    stages <- c(list(previous), stages)
-    current <- previous
-
-  }
-
-  #### Result ####
-
-  return(stages)
-
-}
-
 immediate_previous_model_multistep <- function(models) {
 
   if(length(models) == 1L) {
@@ -722,7 +431,7 @@ immediate_previous_model_multistep <- function(models) {
   }
 
   if(sum(candidate) != 1L) {
-    stop("The extra slot contains more than one independent multistep model. ",
+    stop("The extra slot contains more than one independent previous model. ",
          "A unique sequential path is required.")
   }
 
@@ -758,7 +467,7 @@ is_ancestor_multistep <- function(fit, ancestor) {
 
     previous <- current@extra[
       vapply(current@extra,
-             FUN = \(x) inherits(x, "multistep"),
+             FUN = \(x) inherits(x, "latent"),
              FUN.VALUE = logical(1L))
     ]
 

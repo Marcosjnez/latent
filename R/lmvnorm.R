@@ -45,7 +45,7 @@
 #' @return An S4 object of class \code{"latent"}. Its public parameter blocks
 #'   are named \code{means} and \code{S} for a single group, with group suffixes
 #'   for multiple groups. The joint finite-sample covariance of all estimated
-#'   moments is stored in \code{Optim$SE$VCOV}.
+#'   moments is stored in \code{fit@uncertainty$vcov}.
 #'
 #' @examples
 #' \dontrun{
@@ -162,20 +162,6 @@ lmvnorm <- function(data, group = NULL, variables = NULL,
 
   Optim <- fit_lmvnorm(modelInfo = modelInfo)
 
-  #### Standard errors ####
-
-  if(se_control$compute) {
-
-    if(message) {
-      print_lmvnorm_message("Computing standard errors")
-    }
-
-    Optim$SE <- compute_se_lmvnorm(dataList = dataList,
-                                   modelInfo = modelInfo,
-                                   Optim = Optim)
-
-  }
-
   #### Process the outputs ####
 
   transformed_pars <- fill_in(modelInfo$trans,
@@ -195,6 +181,16 @@ lmvnorm <- function(data, group = NULL, variables = NULL,
                 parameters       = parameters,
                 transformed_pars = transformed_pars,
                 extra            = list())
+
+  #### Standard errors ####
+
+  if(se_control$compute) {
+    if(message) print_lmvnorm_message("Computing standard errors")
+    inference <- compute_se_lmvnorm(dataList = dataList,
+                                    modelInfo = modelInfo,
+                                    Optim = Optim)
+    result <- .store_uncertainty(result, inference)
+  }
 
   #### Result ####
 
@@ -727,6 +723,7 @@ create_lmvnorm_modelInfo <- function(dataList, full_model, control) {
   #### Result ####
 
   modelInfo <- list(param = param,
+                    moment_estimator = "lmvnorm",
                     trans = trans,
                     nparam = nparam,
                     ntrans = ntrans,

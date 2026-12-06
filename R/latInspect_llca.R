@@ -40,6 +40,9 @@
 #'     \item{\code{"pattern"}, \code{"patterns"}}{Unique model-variable patterns
 #'       and their observed weights.}
 #'     \item{\code{"table"}, \code{"summary"}}{Response-pattern summary table.}
+#'     \item{\code{"parameter_table"}, \code{"table_se"}, \code{"jacobian"}}{
+#'       Parameter estimates with standard errors, the standard errors in model
+#'       blocks, or the native dependency Jacobian. Computed on request.}
 #'     \item{\code{"loglik_case"}}{Case-specific log-likelihood contributions.}
 #'     \item{\code{"loglik_pattern"}}{Pattern-specific weighted
 #'       log-likelihood contributions.}
@@ -48,6 +51,13 @@
 #'     \item{\code{"classification"}}{Modal and proportional
 #'       classification-error matrices. Rows represent latent classes and
 #'       columns represent assigned classes.}
+#'     \item{\code{"classification_error"}, \code{"classification_error_se"},
+#'       \code{"classification_error_vcov"}}{For an ML-adjusted fit, the
+#'       measurement-stage correction used in the structural model, its
+#'       standard errors, or its covariance matrix. Rows of the correction
+#'       represent latent classes and columns represent assigned classes.
+#'       Sorting uses the measurement-stage class order on both axes. The
+#'       covariance follows the column order of the vectorized correction.}
 #'     \item{\code{"convergence"}}{Optimizer convergence information.}
 #'     \item{\code{"gradient"}}{Gradient diagnostics.}
 #'     \item{\code{"timing"}, \code{"elapsed"}}{Elapsed optimization time.}
@@ -158,8 +168,9 @@ latInspect.llca <- function(x,
   what <- tolower(what)
   if(what %in% c("est", "estimates", "parameters", "fixed", "structures", "param",
                  "trans", "labels", "transparameters", "transformed_pars", "se",
-                 "standard.errors", "standard_errors", "vcov", "covariance")) {
-    return(latInspect.latent(fit, what = what, sort = sort))
+                 "standard.errors", "standard_errors", "vcov", "covariance",
+                 "parameter_table", "table_se", "jacob", "jacobian")) {
+    return(latInspect.latent(fit, what = what, sort = sort, digits = digits, ...))
   }
 
   #### Optimization diagnostics ####
@@ -174,6 +185,23 @@ latInspect.llca <- function(x,
     info <- data.frame(name = fit@modelInfo$parameters_labels, gradient = fit@Optim$g,
                        rgradient = fit@Optim$rg, dir = fit@Optim$dir)
     return(list(grad.norm = fit@Optim$ng, gradient.info = info))
+  }
+  if(what %in% c("classification_error", "classification_error_se",
+                 "classification_error_vcov")) {
+    if(is.null(fit@modelInfo$ml_assignment)) {
+      stop("This request requires a fit with adjustment = 'ml'.")
+    }
+    measurement <- tail(fit@extra, 1L)[[1L]]
+    ids <- seq_len(fit@dataList$nclasses)
+    if(sort) ids <- .llca_order(.llca_posterior(measurement), .llca_weights(measurement))
+    result <- t(fit@transformed_pars$states[ids, ids, drop = FALSE])
+    dimnames(result) <- list(paste0("Class", ids), paste0("Assigned", ids))
+    if(what == "classification_error") return(result)
+    labels <- as.vector(t(fit@modelInfo$trans$states[ids, ids, drop = FALSE]))
+    uncertainty <- .reported_uncertainty(fit, list(states = labels))
+    if(what == "classification_error_vcov") return(uncertainty$vcov[labels, labels, drop = FALSE])
+    result[] <- uncertainty$se[labels]
+    return(result)
   }
   if(what %in% c("loss", "losses", "loglik", "ll", "fit.matrix", "fit_matrix")) {
     fit_matrix <- .llca_fit_matrix(fit)
@@ -276,7 +304,6 @@ latInspect.llca <- function(x,
     expanded <- if(temporal) rows else d$short2full
     # Modal ties retain the original state identity even when sorting the display.
     reported_states <- max.col(posterior, ties.method = "first")
-    state_patterns <- match(reported_states, class_ids)
     posterior_patterns <- posterior[, class_ids, drop = FALSE]
     colnames(posterior_patterns) <- if(temporal) class_names else paste0("P(", class_names, "|data)")
     if(what %in% c("state", "states")) {
@@ -328,21 +355,10 @@ latInspect.llca <- function(x,
 
   if(what == "classification") {
 
-    weighted_posterior <- posterior_patterns * weights
-
-    denominator <- colSums(weighted_posterior)
-
-    class_error_prop <- crossprod(posterior_patterns, weighted_posterior)
-    class_error_prop <- sweep(class_error_prop, MARGIN = 1L,
-                              STATS = denominator, FUN = "/")
-
-    assigned_modal <- diag(nclasses)[state_patterns, , drop = FALSE]
-    weighted_modal <- sweep(assigned_modal, MARGIN = 1L,
-                            STATS = weights, FUN = "*")
-
-    class_error_modal <- crossprod(posterior_patterns, weighted_modal)
-    class_error_modal <- sweep(class_error_modal, MARGIN = 1L,
-                               STATS = denominator, FUN = "/")
+    class_error_prop <- .get_classification_error(posterior, weights, FALSE)$D
+    class_error_modal <- .get_classification_error(posterior, weights, TRUE)$D
+    class_error_prop <- class_error_prop[class_ids, class_ids, drop = FALSE]
+    class_error_modal <- class_error_modal[class_ids, class_ids, drop = FALSE]
 
     class_error_prop[!is.finite(class_error_prop)] <- NA_real_
     class_error_modal[!is.finite(class_error_modal)] <- NA_real_
@@ -584,7 +600,7 @@ latInspect.llcalist <- function(x,
   }
 
   result <- lapply(model, FUN = latInspect, what = what, digits = digits, sort = sort,
-                   polish = polish)
+                   polish = polish, ...)
 
   class(result) <- "latInspect.llcalist"
 

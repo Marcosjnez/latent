@@ -25,6 +25,12 @@
 #' A shared label with opposite display signs can occur twice in an inspected
 #' covariance matrix, without inventing new labels. Previously saved objects
 #' using constructor-side sorting should be refitted.
+#' \code{"vcov"} and \code{"se"} return uncertainty for the reported parameters.
+#' \code{"parameter_table"} combines estimates and standard errors and
+#' \code{"table_se"} arranges standard errors in the parameter blocks.
+#' \code{"table"} is also accepted except for latent class models, where it
+#' denotes the response-pattern table. \code{"jacobian"} (or \code{"jacob"})
+#' computes the dependency Jacobian in native transformation coordinates.
 #'
 #' @return The requested model component, without altering \code{x}.
 #' @export
@@ -51,9 +57,14 @@ latInspect <- function(x, ..., sort = TRUE, polish = FALSE) {
 #' @param fit A fitted latent model. This method also handles lrotate results,
 #'   which inherit from \code{"latent"} or \code{"multistep"}.
 #' @param what Character string identifying the requested component.
+#' @param parameters Optional native parameter labels or list of label templates
+#'   for inspecting uncertainty, tables, or a Jacobian.
+#' @param digits Number of decimal places for the combined parameter table.
+#'   Use \code{NULL} for full precision.
 #' @method latInspect latent
 #' @export
-latInspect.latent <- function(x, what = "est", sort = TRUE, ..., fit = x) {
+latInspect.latent <- function(x, what = "est", sort = TRUE, ..., fit = x,
+                              parameters = NULL, digits = 4L) {
   if(!missing(fit) && !missing(x)) return(.match_legacy_model("fit"))
 
   if(!inherits(fit, "latent")) stop("fit must inherit from class 'latent'.")
@@ -64,6 +75,7 @@ latInspect.latent <- function(x, what = "est", sort = TRUE, ..., fit = x) {
     stop("sort must be TRUE or FALSE.")
   }
   what <- tolower(what)
+  if(what %in% c("jacob", "jacobian")) return(jacobian(fit, parameters = parameters))
   output <- if(sort) sort_latent(fit) else {
     list(parameters = fit@parameters, transformed_pars = fit@transformed_pars,
          param = fit@modelInfo$param, trans = fit@modelInfo$trans)
@@ -127,28 +139,31 @@ latInspect.latent <- function(x, what = "est", sort = TRUE, ..., fit = x) {
     result <- output$trans[intersect(blocks, names(output$trans))]
   } else if(what %in% c("est", "estimates", "parameters", "fixed")) {
     result <- output$transformed_pars[intersect(blocks, names(output$transformed_pars))]
+  } else if(what %in% c("table", "parameter_table", "table_se")) {
+    if(is.null(parameters)) {
+      if(rotation && inherits(fit, "multistep")) {
+        blocks <- names(.multistep_table_parameters(fit, lefa_rotated_parameters(fit)))
+      } else if(inherits(fit, "lcfa")) {
+        blocks <- unique(c(blocks, data_param$B_group, data_param$Gamma_group))
+      }
+      blocks <- intersect(blocks, names(output$trans))
+      templates <- output$trans[blocks]
+      estimates <- output$transformed_pars[blocks]
+    } else {
+      templates <- parameters
+      estimates <- fill_in(templates, fit@Optim$transparameters)
+    }
+    errors <- fill_in(templates, .reported_uncertainty(fit, templates)$se)
+    result <- if(what == "table_se") errors else combine_est_se(estimates, errors, digits = digits)
   } else if(what %in% c("se", "standard.errors", "standard_errors", "vcov", "covariance")) {
 
     # Obtain uncertainty from the original object before changing presentation.
-    SE <- fit@Optim$SE
-    if(is.null(SE) && rotation && inherits(fit, "multistep")) {
-      parameters <- fit@modelInfo$trans[
-        unique(c(data_param$lambda_group,
-                 data_param$psi_group,
-                 latent_cov_group,
-                 data_param$alpha_group,
-                 latent_means_group))
-      ]
-      SE <- se.multistep(fit, parameters = parameters, digits = NULL)
-    } else if(is.null(SE) && inherits(fit, "llca")) {
-      SE <- se(fit, digits = NULL)
-    }
+    SE <- .reported_uncertainty(fit, parameters)
     covariance <- what %in% c("vcov", "covariance")
-    result <- if(covariance) SE$VCOV else SE$se
-    if(is.null(result) && covariance) result <- SE$vcov
+    result <- if(covariance) SE$vcov else SE$se
     if(is.null(result)) stop("No requested standard errors/covariance matrix is available.")
 
-    if(sort && !is.null(attr(output, "order", exact = TRUE))) {
+    if(sort && is.null(parameters) && !is.null(attr(output, "order", exact = TRUE))) {
       labels <- if(covariance) rownames(result) else names(result)
       if(is.null(labels)) stop("Standard-error outputs must have parameter labels.")
       templates <- output$trans[unique(c(intersect(blocks, names(output$trans)),

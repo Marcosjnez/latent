@@ -522,16 +522,13 @@ lcfa_parameter_table <- function(fit) {
   estimates <- fit@Optim$parameters
   names(estimates) <- labels
 
-  standard_errors <- tryCatch(
-    fit@Optim$SE$se,
-    error = function(e) NULL
-  )
+  standard_errors <- .fit_uncertainty(fit)$se
 
   if(is.null(standard_errors) ||
      length(standard_errors) != length(labels)) {
 
     standard_errors <- tryCatch(
-      se(fit, parameters = labels, digits = NULL)$se,
+      .reported_uncertainty(fit, parameters = labels)$se,
       error = function(e) {
         warning("Standard errors could not be computed: ",
                 conditionMessage(e))

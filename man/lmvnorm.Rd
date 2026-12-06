@@ -36,7 +36,7 @@ may be supplied through \code{control$start}.}
 An S4 object of class \code{"latent"}. Its public parameter blocks
   are named \code{means} and \code{S} for a single group, with group suffixes
   for multiple groups. The joint finite-sample covariance of all estimated
-  moments is stored in \code{Optim$SE$VCOV}.
+  moments is stored in \code{fit@uncertainty$vcov}.
 }
 \description{
 Estimate an unrestricted vector of means and variance-covariance matrix by

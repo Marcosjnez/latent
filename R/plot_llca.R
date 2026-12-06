@@ -906,7 +906,7 @@ plot_lca_coefficients <- function(fit, se_type = "information",
 
   if(tolower(se_type) == "standard") se_type <- "information"
   SE <- se(fit, type = se_type, parameters = list(beta = fit@modelInfo$trans$beta),
-           digits = NULL)
+           digits = NULL, .compact = TRUE)
 
   beta_labels <- as.vector(fit@modelInfo$trans$beta)
 

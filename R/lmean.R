@@ -19,7 +19,7 @@
 #'   standardized and all mean parameters are fixed to zero. Their asymptotic
 #'   covariance matrix and standard errors are consequently also zero.
 #' @param se Logical. Compute and store the sampling covariance matrix. When
-#'   \code{FALSE}, \code{Optim$SE} remains empty and the object is marked as a
+#'   \code{FALSE}, \code{uncertainty} remains empty and the object is marked as a
 #'   fixed computational statistic rather than an uncertainty source.
 #' @param do.fit Logical. If \code{TRUE}, compute the sample means. If
 #'   \code{FALSE}, return the prepared but unfitted \code{"latent"} object.
@@ -48,8 +48,8 @@
 #'
 #' @return An S4 object of class \code{"latent"}. The object contains the
 #'   processed data in \code{dataList}, the parameter and model structures in
-#'   \code{modelInfo}, the estimated means and standard-error information in
-#'   \code{Optim}, and the parameter-shaped results in \code{parameters} and
+#'   \code{modelInfo}, the estimated means in \code{Optim}, sampling uncertainty
+#'   in \code{uncertainty}, and the parameter-shaped results in \code{parameters} and
 #'   \code{transformed_pars}.
 #'
 #' @examples
@@ -168,21 +168,6 @@ lmean <- function(data,
                      modelInfo = modelInfo,
                      control = control)
 
-  #### Standard errors ####
-
-  if(se) {
-
-    Optim$SE <- compute_se_lmean(dataList = dataList,
-                                 modelInfo = modelInfo,
-                                 Optim = Optim,
-                                 control = control)
-
-  } else {
-
-    Optim$SE <- list()
-
-  }
-
   #### Process the outputs ####
 
   transformed_pars <- fill_in(modelInfo$trans,
@@ -202,6 +187,17 @@ lmean <- function(data,
                 parameters       = parameters,
                 transformed_pars = transformed_pars,
                 extra            = list())
+
+  #### Standard errors ####
+
+  if(se) {
+    inference <- compute_se_lmean(dataList = dataList,
+                                  modelInfo = modelInfo,
+                                  Optim = Optim,
+                                  control = control)
+    inference$type <- "standard"
+    result <- .store_uncertainty(result, inference)
+  }
 
   #### Result ####
 
@@ -407,6 +403,7 @@ create_lmean_modelInfo <- function(dataList, full_model, control) {
   #### Result ####
 
   modelInfo <- list(param = param,
+                    moment_estimator = "lmean",
                     trans = trans,
                     nparam = nparam,
                     ntrans = ntrans,

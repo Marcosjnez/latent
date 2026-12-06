@@ -178,7 +178,7 @@ latInspect.lcfa <- function(x, what = "est", sort = TRUE, ..., fit = x) {
 
   } else {
 
-    result <- latInspect.latent(fit, what = what, sort = sort)
+    result <- latInspect.latent(fit, what = what, sort = sort, ...)
 
   }
 

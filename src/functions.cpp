@@ -50,6 +50,7 @@
 #include "get_rhess.h"
 #include "get_vcov.h"
 #include "get_jacob.h"
+#include "get_lca_derivatives.h"
 #include "get_dconstr.h"
 #include <R_ext/Utils.h>
 #include <Rinternals.h>
@@ -154,6 +155,13 @@ Rcpp::List get_vcov(Rcpp::S4 fit,
 // [[Rcpp::export]]
 Rcpp::List get_jacob(Rcpp::S4 fit);
 
+// [[Rcpp::export(name = ".get_lca_derivatives")]]
+Rcpp::List get_lca_derivatives(Rcpp::S4 fit, bool posterior_derivatives = false);
+
+// [[Rcpp::export(name = ".get_classification_error")]]
+Rcpp::List get_classification_error(const arma::mat& posterior, const arma::vec& weights,
+                                    bool modal, Rcpp::Nullable<Rcpp::NumericVector> dposterior = R_NilValue);
+
 // [[Rcpp::export]]
 Rcpp::List get_dconstr(Rcpp::S4 fit);
 
@@ -161,4 +169,5 @@ Rcpp::List get_dconstr(Rcpp::S4 fit);
 Rcpp::List yule_cor_full_rcpp(const Rcpp::DataFrame& X_df,
                               int ipfp_maxit = 2000,
                               double ipfp_tol = 1e-12,
-                              double pinv_tol = 1e-12);
+                              double pinv_tol = 1e-12,
+                              bool compute_se = true);

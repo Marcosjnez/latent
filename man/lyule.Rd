@@ -4,7 +4,7 @@
 \alias{lyule}
 \title{Yule Correlation Matrix}
 \usage{
-lyule(data, model = NULL, do.fit = TRUE, control = NULL, ...)
+lyule(data, model = NULL, do.fit = TRUE, control = NULL, ..., se = TRUE)
 }
 \arguments{
 \item{data}{A data frame or matrix containing categorical observed variables.
@@ -20,12 +20,14 @@ underlying Yule association routine.}
 be supplied through \code{control$start}.}
 
 \item{...}{Additional arguments reserved for future extensions.}
+
+\item{se}{Logical. Compute the sampling covariance and standard errors.}
 }
 \value{
 An S4 object of class \code{"latent"}. The object contains the
   processed data in \code{dataList}, the parameter and optimization structures
-  in \code{modelInfo}, the direct estimation output and asymptotic covariance
-  information in \code{Optim}, and the estimated parameter structures in
+  in \code{modelInfo}, the direct estimates in \code{Optim}, their sampling
+  covariance in \code{uncertainty}, and the estimated parameter structures in
   \code{parameters} and \code{transformed_pars}.
 }
 \description{
@@ -40,7 +42,7 @@ associations are treated as free parameters.
 
 Standard errors are obtained from the pairwise asymptotic standard errors
 returned by the Yule association routine. The corresponding sampling
-variance-covariance matrix is stored in \code{Optim$SE$VCOV}.
+variance-covariance matrix is stored in \code{fit@uncertainty$vcov}.
 }
 \examples{
 \dontrun{

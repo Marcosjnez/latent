@@ -17,6 +17,12 @@
 #' @export
 robust.llca <- function(x, ..., fit = x) {
 
+  conditional <- isTRUE(list(...)$.conditional)
+  if(!conditional) {
+    if(inherits(fit, "multistage")) return(.staged_information(fit, "robust"))
+    cached <- .cached_information(fit, "robust")
+    if(!is.null(cached)) return(cached)
+  }
   if(!is.null(fit@dataList$lengths)) {
     stop("Robust standard errors based on trajectory scores are not implemented.")
   }
@@ -109,6 +115,11 @@ robust.llca <- function(x, ..., fit = x) {
                  VCOV = VCOV,
                  se = se,
                  type = "robust")
+
+  if(conditional) {
+    result$objective_H <- H
+    result$objective_inverse <- Hinv
+  }
 
   return(result)
 

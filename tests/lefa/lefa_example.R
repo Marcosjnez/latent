@@ -32,7 +32,7 @@ fit <- lefa(data = df,
             control.rotation = list(rstarts = 10L, se_method = "KKT",
                                     opt = "newton", step = "trust"),
             se = TRUE)
-# fit@Optim$SE$table_se
+# latInspect(fit, "table_se", sort = FALSE)
 # fit@modelInfo$param$lambda
 latInspect(fit, what = "est")
 latInspect(fit, what = "convergence")

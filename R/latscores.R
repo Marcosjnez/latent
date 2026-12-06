@@ -89,13 +89,14 @@ if (!methods::isClass("latscores")) {
 #' scoring the model's underlying continuous responses.
 #'
 #' @return An S4 latscores object inheriting from latent, with dataList,
-#'   modelInfo, Optim, parameters, transformed_pars, and extra slots.
+#'   modelInfo, Optim, parameters, transformed_pars, uncertainty, and extra slots.
 #'   parameters$scores is the score matrix for a single group; multiple-group
 #'   blocks are named scores.<group>. Optim$weights contains weight matrices
-#'   by group and observed-data pattern, in model units. Optim$SE$table_se has
-#'   score-shaped SE matrices, and Optim$SE$se is their labeled vector.
-#'   Optim$SE$VCOV is a nested list of small prediction-error covariance blocks;
-#'   Optim$SE$case_pattern identifies the block belonging to each person.
+#'   by group and observed-data pattern, in model units. uncertainty$se is
+#'   the labeled prediction-error SE vector. uncertainty$vcov holds small
+#'   prediction-error covariance matrices by group and observed-data pattern.
+#'   Optim$case_pattern identifies the block belonging to each person.
+#'   \code{latInspect(fs, "table_se")} returns score-shaped SE matrices.
 #'   extra$model retains fit. With se = FALSE, se() can compute SEs later.
 #'
 #' @references
@@ -118,7 +119,7 @@ if (!methods::isClass("latscores")) {
 #'                      speed =~ x7 + x8 + x9')
 #' fs <- latscores(fit, method = "Green")
 #' fs@parameters$scores
-#' fs@Optim$SE$table_se$scores
+#' fs@uncertainty$se
 #' latInspect(fs, "scores")               # Display order and signs.
 #' se(fs)$table_se                        # Native order and signs.
 #' vcov(fs, person = 1)                   # Small error covariance for person 1.
@@ -185,7 +186,8 @@ latscores <- function(fit, data = NULL, method = "regression", se = TRUE,
   result@modelInfo$control_optimizer$init_param <- list(output$scores)
   result@modelInfo$control_optimizer$transparam2param <- seq_along(output$Optim$parameters) - 1L
   result@dataList$npatterns <- lapply(output$Optim$patterns, length)
-  if (se) result@Optim$SE <- compute_se_latscores(result)
+  if (se) result <- utils::getFromNamespace(".store_uncertainty", "latent")(
+    result, compute_se_latscores(result))
   result@timing <- result@Optim$elapsed <- proc.time()[["elapsed"]] - start
   result
 }
@@ -520,16 +522,18 @@ fit_latscores <- function(dataList, modelInfo) {
   names(weights) <- names(patterns) <- names(memberships) <- dataList$group_label
   values <- stats::setNames(unname(unlist(scores)), modelInfo$parameters_labels)
   list(scores = scores, Optim = list(f = 0, convergence = TRUE, iterations = 0L,
-       elapsed = 0, parameters = values, transparameters = values, SE = list(),
+       elapsed = 0, parameters = values, transparameters = values,
        weights = weights, patterns = patterns, case_pattern = memberships))
 }
 
 compute_se_latscores <- function(fit) {
   if (!length(fit@parameters)) stop("The score object has not been fitted.")
-  tables <- fit@parameters
+  labels <- fit@modelInfo$parameters_labels
+  values <- stats::setNames(rep(NA_real_, length(labels)), labels)
   covariances <- fit@Optim$weights
-  for (g in seq_along(tables)) {
-    tables[[g]][] <- NA_real_
+  offset <- 0L
+  for (g in seq_along(covariances)) {
+    n <- nrow(fit@parameters[[g]])
     m <- fit@dataList$models[[g]]
     q <- ncol(m$lambda)
     for (k in seq_along(covariances[[g]])) {
@@ -542,14 +546,23 @@ compute_se_latscores <- function(fit) {
       dimnames(E) <- list(colnames(m$lambda), colnames(m$lambda))
       E <- .latscores_covariance(E, fit@modelInfo$control_optimizer$tol, "prediction-error covariance")
       covariances[[g]][[k]] <- E
-      tables[[g]][pattern$rows, ] <- matrix(sqrt(pmax(diag(E), 0)),
-                                            length(pattern$rows), q, byrow = TRUE)
+      errors <- sqrt(pmax(diag(E), 0))
+      for (j in seq_len(q)) values[offset + (j-1L)*n + pattern$rows] <- errors[j]
     }
+    offset <- offset + n*q
   }
-  values <- stats::setNames(unname(unlist(tables)), fit@modelInfo$parameters_labels)
-  list(table_se = tables, se = values, VCOV = covariances, vcov = covariances,
-       case_pattern = fit@Optim$case_pattern, type = "prediction",
-       parameter_uncertainty = FALSE)
+  list(se = values, vcov = covariances, type = "prediction")
+}
+
+.latscores_uncertainty <- function(fit) {
+  stored <- utils::getFromNamespace(".fit_uncertainty", "latent")(fit)
+  if (length(stored)) stored else compute_se_latscores(fit)
+}
+
+.latscores_se_tables <- function(fit, values) {
+  lapply(fit@modelInfo$param, function(block) {
+    matrix(values[block], nrow(block), ncol(block), dimnames = dimnames(block))
+  })
 }
 
 #' @rdname latscores
@@ -564,7 +577,12 @@ se.latscores <- function(x, type = "prediction", digits = NULL, ..., fit = x) {
   if(!missing(fit) && !missing(x)) return(.match_legacy_model("fit"))
   if (length(list(...))) stop("Unsupported arguments to se.latscores().")
   if (!identical(type, "prediction")) stop("Use type = 'prediction'; model-parameter uncertainty is not included.")
-  out <- if (length(fit@Optim$SE)) fit@Optim$SE else compute_se_latscores(fit)
+  out <- .latscores_uncertainty(fit)
+  out$table_se <- .latscores_se_tables(fit, out$se)
+  out$VCOV <- out$vcov
+  out$case_pattern <- fit@Optim$case_pattern
+  out$type <- "prediction"
+  out$parameter_uncertainty <- FALSE
   if (!is.null(digits)) {
     if (!is.numeric(digits) || length(digits) != 1L || !is.finite(digits) ||
         digits < 0 || digits != as.integer(digits)) stop("digits must be NULL or a non-negative integer.")
@@ -583,8 +601,8 @@ se.latscores <- function(x, type = "prediction", digits = NULL, ..., fit = x) {
 #' @export
 vcov.latscores <- function(object, person = NULL, group = NULL, ...) {
   if (length(list(...))) stop("Unsupported arguments to vcov.latscores().")
-  out <- se.latscores(object)
-  if (is.null(person) && is.null(group)) return(out$VCOV)
+  covariance <- .latscores_uncertainty(object)$vcov
+  if (is.null(person) && is.null(group)) return(covariance)
   if (is.null(group)) {
     if (object@dataList$ngroups > 1L) stop("Specify group for a multigroup score object.")
     group <- 1L
@@ -592,27 +610,28 @@ vcov.latscores <- function(object, person = NULL, group = NULL, ...) {
   if (is.character(group)) group <- match(group, object@dataList$group_label)
   if (length(group) != 1L || !is.numeric(group) || !is.finite(group) ||
       group != as.integer(group) || group < 1L || group > object@dataList$ngroups) stop("Unknown group.")
-  if (is.null(person)) return(out$VCOV[[group]])
+  if (is.null(person)) return(covariance[[group]])
   if (!is.numeric(person) || length(person) != 1L || !is.finite(person) ||
       person != as.integer(person) || person < 1L || person > object@dataList$nobs[[group]]) stop("Invalid person row number.")
-  block <- out$case_pattern[[group]][person]
+  block <- object@Optim$case_pattern[[group]][person]
   if (is.na(block)) stop("Prediction errors are unavailable when exogenous predictors are missing.")
-  E <- out$VCOV[[group]][[block]]
+  E <- covariance[[group]][[block]]
   if (is.null(E)) stop("This person has no scores under missing = 'complete'.")
   E
 }
 
 #' @rdname latscores
-#' @param what One of "est", "scores", "se", "vcov", "weights",
+#' @param what One of "est", "scores", "se", "table_se", "table", "parameter_table", "vcov", "weights",
 #'   "case.pattern", "structures", "param", "trans", or "model".
 #' @param sort Apply the input model's display ordering and signs.
 #' @method latInspect latscores
 #' @export
-latInspect.latscores <- function(x, what = "est", sort = TRUE, ..., fit = x) {
+latInspect.latscores <- function(x, what = "est", sort = TRUE, ..., fit = x, digits = 4L) {
   if(!missing(fit) && !missing(x)) return(.match_legacy_model("fit"))
   if (!is.logical(sort) || length(sort) != 1L || is.na(sort)) stop("sort must be TRUE or FALSE.")
   if (!is.character(what) || length(what) != 1L || is.na(what)) stop("what must be one character string.")
   what <- tolower(what)
+  if (what == "parameter_table") what <- "table"
   order_columns <- function(x, signed = TRUE) {
     if (sort) {
       for (g in seq_along(x)) {
@@ -624,6 +643,7 @@ latInspect.latscores <- function(x, what = "est", sort = TRUE, ..., fit = x) {
     x
   }
   if (what == "model") return(fit@extra$model)
+  if (what %in% c("jacob", "jacobian")) return(.latscores_no_derivatives(fit))
   if (what %in% c("case.pattern", "case_pattern")) return(fit@Optim$case_pattern)
   if (what == "structures") return(list(parameters = order_columns(fit@parameters),
     transformed_pars = order_columns(fit@transformed_pars),
@@ -632,9 +652,10 @@ latInspect.latscores <- function(x, what = "est", sort = TRUE, ..., fit = x) {
   if (what %in% c("param", "trans", "labels")) return(order_columns(fit@modelInfo$trans, FALSE))
   if (!length(fit@parameters)) stop("The score object has not been fitted.")
   kind <- switch(what, est =, estimates =, parameters =, scores =, fscores = "scores",
-                  se = "se", vcov =, covariance = "vcov", weights = "weights",
+                  se =, table_se =, table = "se", vcov =, covariance = "vcov", weights = "weights",
                   stop("Unknown score inspection request: ", what))
-  out <- switch(kind, scores = fit@parameters, se = se.latscores(fit)$table_se,
+  out <- switch(kind, scores = fit@parameters,
+                 se = .latscores_se_tables(fit, .latscores_uncertainty(fit)$se),
                  vcov = vcov.latscores(fit), weights = fit@Optim$weights)
   if (kind %in% c("scores", "se")) {
     out <- order_columns(out, signed = kind == "scores")
@@ -648,6 +669,9 @@ latInspect.latscores <- function(x, what = "est", sort = TRUE, ..., fit = x) {
         sweep(x[, index, drop = FALSE], 2L, sign, "*")
       })
     }
+  }
+  if (what == "table") {
+    return(utils::getFromNamespace("combine_est_se", "latent")(order_columns(fit@parameters), out, digits))
   }
   if (what %in% c("scores", "fscores", "se") && length(out) == 1L) return(out[[1L]])
   out
@@ -675,7 +699,7 @@ methods::setMethod("show", "latscores", function(object) {
   cat("  Method:", object@dataList$method, "\n")
   cat("  Observations:", sum(unlist(object@dataList$nobs)), "\n")
   cat("  Groups:", object@dataList$ngroups, "\n")
-  cat("  Prediction errors:", if (length(object@Optim$SE)) "computed" else "not stored", "\n")
+  cat("  Prediction errors:", if (length(utils::getFromNamespace(".fit_uncertainty", "latent")(object))) "computed" else "not stored", "\n")
   invisible(object)
 })
 

@@ -8,12 +8,13 @@
 #' asymptotic standard errors from categorical data.
 #'
 #' @usage
-#' lyule(data, model = NULL, do.fit = TRUE, control = NULL, ...)
+#' lyule(data, model = NULL, do.fit = TRUE, control = NULL, ..., se = TRUE)
 #'
 #' @param data A data frame or matrix containing categorical observed variables.
 #'   Factor, integer, logical, and numeric variables are supported by the
 #'   underlying Yule association routine.
 #' @param model Optional model specification reserved for internal model setup.
+#' @param se Logical. Compute the sampling covariance and standard errors.
 #' @param do.fit Logical. If \code{FALSE}, return the prepared but unfitted
 #'   \code{"latent"} object.
 #' @param control Optional list of internal controls. Custom starting values can
@@ -28,12 +29,12 @@
 #'
 #' Standard errors are obtained from the pairwise asymptotic standard errors
 #' returned by the Yule association routine. The corresponding sampling
-#' variance-covariance matrix is stored in \code{Optim$SE$VCOV}.
+#' variance-covariance matrix is stored in \code{fit@uncertainty$vcov}.
 #'
 #' @return An S4 object of class \code{"latent"}. The object contains the
 #'   processed data in \code{dataList}, the parameter and optimization structures
-#'   in \code{modelInfo}, the direct estimation output and asymptotic covariance
-#'   information in \code{Optim}, and the estimated parameter structures in
+#'   in \code{modelInfo}, the direct estimates in \code{Optim}, their sampling
+#'   covariance in \code{uncertainty}, and the estimated parameter structures in
 #'   \code{parameters} and \code{transformed_pars}.
 #'
 #' @examples
@@ -50,7 +51,7 @@ lyule <- function(data,
                   model = NULL,
                   do.fit = TRUE,
                   control = NULL,
-                  ...) {
+                  ..., se = TRUE) {
 
   #### Store original call ####
 
@@ -87,6 +88,9 @@ lyule <- function(data,
 
   if(!is.logical(do.fit) || length(do.fit) != 1L || is.na(do.fit)) {
     stop("do.fit must be TRUE or FALSE")
+  }
+  if(!is.logical(se) || length(se) != 1L || is.na(se)) {
+    stop("se must be TRUE or FALSE")
   }
 
   if(!is.null(control) && !is.list(control)) {
@@ -142,7 +146,8 @@ lyule <- function(data,
 
   fit_output <- fit_lyule(dataList = dataList,
                           modelInfo = modelInfo,
-                          control = control)
+                          control = control,
+                          se = se)
 
   Optim <- fit_output$Optim
 
@@ -152,12 +157,6 @@ lyule <- function(data,
                               Optim$transparameters)
 
   parameters <- transformed_pars[names(modelInfo$param)]
-
-  #### Standard errors ####
-
-  Optim$SE <- compute_se_lyule(dataList = dataList,
-                               modelInfo = modelInfo,
-                               yule_output = fit_output$yule_output)
 
   #### latent object ####
 
@@ -171,6 +170,16 @@ lyule <- function(data,
                 parameters       = parameters,
                 transformed_pars = transformed_pars,
                 extra            = list())
+
+  #### Standard errors ####
+
+  if(se) {
+    inference <- compute_se_lyule(dataList = dataList,
+                                  modelInfo = modelInfo,
+                                  yule_output = fit_output$yule_output)
+    inference$type <- "standard"
+    result <- .store_uncertainty(result, inference)
+  }
 
   #### Result ####
 
@@ -298,6 +307,7 @@ create_lyule_modelInfo <- function(dataList, full_model, control) {
   #### Result ####
 
   modelInfo <- list(param = param,
+                    moment_estimator = "lyule",
                     trans = trans,
                     nparam = nparam,
                     ntrans = ntrans,
@@ -527,14 +537,15 @@ estimators_lyule <- function(dataList, data_param, trans, control) {
 
 #### Auxiliary functions for fitting and post-estimation ####
 
-fit_lyule <- function(dataList, modelInfo, control) {
+fit_lyule <- function(dataList, modelInfo, control, se = TRUE) {
 
   #### Estimate the Yule association matrix ####
 
   yule_output <- yule_cor_full_rcpp(dataList$data,
                                     ipfp_maxit = control$ipfp_maxit,
                                     ipfp_tol = control$ipfp_tol,
-                                    pinv_tol = control$pinv_tol)
+                                    pinv_tol = control$pinv_tol,
+                                    compute_se = se)
 
   S <- yule_output$cor
   rownames(S) <- colnames(S) <- dataList$item_names

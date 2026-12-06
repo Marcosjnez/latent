@@ -60,7 +60,6 @@ Rcpp::List get_vcov(Rcpp::S4 fit,
 
   result["vcov"] = x.vcov;
   result["se"] = x.se;
-  result["jacob"] = x.jacob;
 
   return result;
 

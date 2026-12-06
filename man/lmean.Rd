@@ -19,7 +19,7 @@ standardized and all mean parameters are fixed to zero. Their asymptotic
 covariance matrix and standard errors are consequently also zero.}
 
 \item{se}{Logical. Compute and store the sampling covariance matrix. When
-\code{FALSE}, \code{Optim$SE} remains empty and the object is marked as a
+\code{FALSE}, \code{uncertainty} remains empty and the object is marked as a
 fixed computational statistic rather than an uncertainty source.}
 
 \item{do.fit}{Logical. If \code{TRUE}, compute the sample means. If
@@ -35,8 +35,8 @@ values can be supplied through \code{control$start}.}
 \value{
 An S4 object of class \code{"latent"}. The object contains the
   processed data in \code{dataList}, the parameter and model structures in
-  \code{modelInfo}, the estimated means and standard-error information in
-  \code{Optim}, and the parameter-shaped results in \code{parameters} and
+  \code{modelInfo}, the estimated means in \code{Optim}, sampling uncertainty
+  in \code{uncertainty}, and the parameter-shaped results in \code{parameters} and
   \code{transformed_pars}.
 }
 \description{

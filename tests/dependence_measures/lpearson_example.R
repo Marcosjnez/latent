@@ -11,5 +11,5 @@ fit <- lpearson(data = df, std.ov = std.ov,
                 missing = "pairwise.complete.obs",
                 do.fit = TRUE)
 fit@parameters
-fit@Optim$SE$se
+fit@uncertainty$se
 stopifnot(all.equal(unname(fit@parameters$S), unname(cov(df))*(nrow(df)-1L)/nrow(df)))

@@ -7,7 +7,15 @@
 \usage{
 latInspect(x, ..., sort = TRUE, polish = FALSE)
 
-\method{latInspect}{latent}(x, what = "est", sort = TRUE, ..., fit = x)
+\method{latInspect}{latent}(
+  x,
+  what = "est",
+  sort = TRUE,
+  ...,
+  fit = x,
+  parameters = NULL,
+  digits = 4L
+)
 }
 \arguments{
 \item{x}{A fitted latent model or collection of latent class models.}
@@ -25,6 +33,12 @@ trajectory and the two observation times. Defaults to FALSE.}
 
 \item{fit}{A fitted latent model. This method also handles lrotate results,
 which inherit from \code{"latent"} or \code{"multistep"}.}
+
+\item{parameters}{Optional native parameter labels or list of label templates
+for inspecting uncertainty, tables, or a Jacobian.}
+
+\item{digits}{Number of decimal places for the combined parameter table.
+Use \code{NULL} for full precision.}
 }
 \value{
 The requested model component, without altering \code{x}.
@@ -45,4 +59,10 @@ never negated; inspected covariance matrices receive both axis signs.
 A shared label with opposite display signs can occur twice in an inspected
 covariance matrix, without inventing new labels. Previously saved objects
 using constructor-side sorting should be refitted.
+\code{"vcov"} and \code{"se"} return uncertainty for the reported parameters.
+\code{"parameter_table"} combines estimates and standard errors and
+\code{"table_se"} arranges standard errors in the parameter blocks.
+\code{"table"} is also accepted except for latent class models, where it
+denotes the response-pattern table. \code{"jacobian"} (or \code{"jacob"})
+computes the dependency Jacobian in native transformation coordinates.
 }

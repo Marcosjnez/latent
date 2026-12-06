@@ -39,8 +39,8 @@ fit_rotation <- lrotate(fit = fit_cfa,
                         se = TRUE)
 fit_rotation@Optim$f
 fit_rotation@parameters
-fit_rotation@Optim$SE
-fit_rotation@Optim$SE$table_se
+fit_rotation@uncertainty
+latInspect(fit_rotation, "table_se", sort = FALSE)
 # fit_rotation@modelInfo$param
 
 # Factor rotation

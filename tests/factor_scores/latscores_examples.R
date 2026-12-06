@@ -5,7 +5,7 @@ fit <- lcfa(HolzingerSwineford1939[, paste("x", 1:9, sep = "")],
                      speed =~ x7 + x8 + x9')
 fs <- latscores(fit, method = "Green")
 fs@parameters$scores
-fs@Optim$SE$table_se$scores
+latInspect(fs, "table_se", sort = FALSE)$scores
 latInspect(fs, "scores")               # Display order and signs.
 se(fs)$table_se                        # Native order and signs.
 vcov(fs, person = 1)                   # Small error covariance for person 1.
