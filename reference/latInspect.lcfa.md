@@ -25,14 +25,17 @@ latInspect(x, what = "est", sort = TRUE, ..., fit = x)
   coefficients on the factors and `"slopes"` returns their implied
   coefficients on the indicators, on the probit scale for ordinal ULS
   and DWLS. The implied covariance is conditional on the predictors.
-  Implied intercepts refer to zero predictor values. With profiled
-  intercepts (`meanstructure = FALSE`), ML reports means at the group
-  predictor means and continuous ULS and DWLS report the first-stage
-  regression intercepts. For conditional ULS and DWLS, `"W"` returns the
-  diagonal weights named by sample statistic and `"weights"` returns the
-  group weights. `"loglik"` and `"loss"` return fit components by group
-  and overall. Log-likelihoods are available for likelihood estimators.
-  Use `"convergence"`, `"gradient"` or `"elapsed"` for optimizer
+  With `ordered = "yule"`, its off-diagonal entries are the fitted
+  conditional Yule associations, and `"residuals"` reports observed
+  minus fitted associations, probit slopes and thresholds. Implied
+  intercepts refer to zero predictor values. With profiled intercepts
+  (`meanstructure = FALSE`), ML reports means at the group predictor
+  means and continuous ULS and DWLS report the first-stage regression
+  intercepts. For conditional ULS and DWLS, `"W"` returns the diagonal
+  weights named by sample statistic and `"weights"` returns the group
+  weights. `"loglik"` and `"loss"` return fit components by group and
+  overall. Log-likelihoods are available for likelihood estimators. Use
+  `"convergence"`, `"gradient"` or `"elapsed"` for optimizer
   diagnostics. Elapsed time is in seconds.
 
 - sort:

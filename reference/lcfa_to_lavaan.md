@@ -32,4 +32,7 @@ descriptive error is returned when the installed lavaan version is
 incompatible. For a conditional fit with `meanstructure = FALSE`, the
 converter recovers the response intercepts at zero predictor values.
 This requires joint sample means when the fit was obtained from a
-covariance matrix.
+covariance matrix. Conditional fits with `ordered = "yule"` can be
+inspected with
+[`latInspect()`](https://marcosjnez.github.io/latent/reference/latInspect.md).
+The lavaan ordinal model uses polychoric associations.

@@ -33,7 +33,8 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
   using lavaan syntax. With continuous ML, ULS, or DWLS, a regression
   such as `ability ~ age + education` estimates the effects of observed
   exogenous predictors on a latent factor. Both least-squares estimators
-  support ordinal indicators with `ordered = TRUE`.
+  support ordinal indicators with `ordered = TRUE` or
+  `ordered = "yule"`.
 
 - estimator:
 
@@ -43,8 +44,8 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 
 - ordered:
 
-  Logical value indicating whether indicators are ordinal. The character
-  value `"yule"` requests Yule correlations.
+  Set to `FALSE` for continuous indicators, `TRUE` for polychoric
+  correlations, or `"yule"` for Yule associations.
 
 - group:
 
@@ -131,8 +132,9 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
   the default DWLS weights use normal-theory sampling variances. With
   raw data, `se = "robust"` uses empirical sampling variances for the
   weights as well as the empirical sampling covariance for the standard
-  errors. For ULS the sampling covariance is used only for the standard
-  errors.
+  errors. Conditional Yule models use an empirical sampling covariance
+  for both `"standard"` and `"robust"`. For ULS the sampling covariance
+  is used only for the standard errors.
 
 - control:
 
@@ -204,7 +206,7 @@ multiple groups, append the group label to the block name, for example
 Positive polychoric and Yule models fit correlations, as does DWLS with
 standardized Pearson correlations. The loadings and residual covariances
 are on the response scale. Fitted correlations standardize the implied
-covariance on that scale. For Yule and standardized Pearson
+covariance on that scale. For marginal Yule and standardized Pearson
 correlations, a residual variance without an explicit fixed value is set
 to one to identify the response scale. Standardized Pearson DWLS retains
 the diagonal of the supplied or estimated sample statistic, including
@@ -248,13 +250,23 @@ are excluded.
 Conditional ULS and DWLS compare first-stage response regressions with
 the slopes and residual covariances implied by the factor model. With
 ordinal indicators the fitted statistics are the probit thresholds and
-slopes and the residual polychoric correlations. ULS gives unit weight
-to each distinct statistic, counting each residual covariance or
+slopes and the predictor-adjusted associations between items. With
+`ordered = TRUE` these are residual polychoric correlations. With
+`ordered = "yule"`, the marginal category probabilities follow ordinal
+probit regressions. For each item pair the joint probabilities have
+those margins and common odds ratios across predictor values. Balancing
+the fitted table to uniform margins gives the Yule coefficient used in
+the factor model. For binary items this is Yule's Y. Factor-implied
+correlations therefore describe association on the Yule scale. Each pair
+must have enough jointly observed responses to identify finite odds
+ratios. Perfect association can preclude a finite estimate. DWLS uses
+the inverse sampling variance of each statistic. The joint sampling
+covariance includes uncertainty from fitting the margins. ULS gives unit
+weight to each distinct statistic, counting each residual covariance or
 correlation once. Under the theta parameterization, each indicator slope
 is divided by the conditional standard deviation of its underlying
 response. `latInspect(fit, "slopes")` reports the slopes on this probit
-scale. `ordered = "yule"` estimates marginal associations and does not
-supply conditional regression slopes.
+scale.
 
 Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one

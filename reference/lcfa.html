@@ -107,8 +107,8 @@ If NULL, sample.cov and sample.nobs must be supplied.</p></dd>
 <dd><p>Confirmatory factor or latent structural equation model specified
 using lavaan syntax. With continuous ML, ULS, or DWLS, a regression such as
 <code>ability ~ age + education</code> estimates the effects of observed
-exogenous predictors on a latent factor. Both least-squares estimators support ordinal
-indicators with <code>ordered = TRUE</code>.</p></dd>
+exogenous predictors on a latent factor. Both least-squares estimators
+support ordinal indicators with <code>ordered = TRUE</code> or <code>ordered = "yule"</code>.</p></dd>
 
 
 <dt id="arg-estimator">estimator<a class="anchor" aria-label="anchor" href="#arg-estimator"></a></dt>
@@ -119,8 +119,8 @@ the treatment of incomplete responses.</p></dd>
 
 
 <dt id="arg-ordered">ordered<a class="anchor" aria-label="anchor" href="#arg-ordered"></a></dt>
-<dd><p>Logical value indicating whether indicators are ordinal. The
-character value <code>"yule"</code> requests Yule correlations.</p></dd>
+<dd><p>Set to <code>FALSE</code> for continuous indicators, <code>TRUE</code>
+for polychoric correlations, or <code>"yule"</code> for Yule associations.</p></dd>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
@@ -206,7 +206,9 @@ For continuous indicators the default DWLS weights use normal-theory
 sampling variances. With raw data, <code>se = "robust"</code> uses empirical
 sampling variances for the weights as well as the empirical sampling
 covariance for the standard errors.
-For ULS the sampling covariance is used only for the standard errors.</p></dd>
+Conditional Yule models use an empirical sampling covariance for both
+<code>"standard"</code> and <code>"robust"</code>. For ULS the sampling covariance
+is used only for the standard errors.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -271,7 +273,7 @@ block name, for example <code>xtheta.Pasteur</code>.</p>
 <p>Positive polychoric and Yule models fit correlations, as does DWLS with
 standardized Pearson correlations. The loadings and residual covariances
 are on the response scale. Fitted correlations standardize the implied
-covariance on that scale. For Yule and standardized Pearson correlations,
+covariance on that scale. For marginal Yule and standardized Pearson correlations,
 a residual variance without an explicit fixed value is set to one to
 identify the response scale. Standardized Pearson DWLS retains the
 diagonal of the supplied or estimated sample statistic, including the
@@ -315,13 +317,24 @@ missing predictor values are excluded.</p>
 <p>Conditional ULS and DWLS compare first-stage response regressions with the
 slopes and residual covariances implied by the factor model. With ordinal
 indicators the fitted statistics are the probit thresholds and slopes
-and the residual polychoric correlations. ULS gives unit weight to each
+and the predictor-adjusted associations between items. With
+<code>ordered = TRUE</code> these are residual polychoric correlations.
+With <code>ordered = "yule"</code>, the marginal category probabilities follow
+ordinal probit regressions. For each item pair the joint probabilities
+have those margins and common odds ratios across predictor values.
+Balancing the fitted table to uniform margins gives the Yule coefficient
+used in the factor model. For binary items this is Yule's Y.
+Factor-implied correlations therefore describe association on the Yule
+scale. Each pair must have enough jointly observed responses to identify
+finite odds ratios. Perfect association can preclude a finite estimate.
+DWLS uses the inverse sampling variance of each statistic.
+The joint sampling covariance includes uncertainty from fitting the margins.
+ULS gives unit weight to each
 distinct statistic, counting each residual covariance or correlation once.
 Under the theta parameterization, each indicator
 slope is divided by the conditional standard deviation of its underlying
 response. <code>latInspect(fit, "slopes")</code> reports the slopes on this
-probit scale. <code>ordered = "yule"</code> estimates marginal associations
-and does not supply conditional regression slopes.</p>
+probit scale.</p>
 <p>Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
 <code>lmvnorm</code> source object in <code>extra</code>; its uncertainty is propagated

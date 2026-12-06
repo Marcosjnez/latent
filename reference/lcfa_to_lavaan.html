@@ -104,7 +104,9 @@ so compatibility is checked at run time and a descriptive error is returned
 when the installed lavaan version is incompatible.
 For a conditional fit with <code>meanstructure = FALSE</code>, the converter
 recovers the response intercepts at zero predictor values. This requires
-joint sample means when the fit was obtained from a covariance matrix.</p>
+joint sample means when the fit was obtained from a covariance matrix.
+Conditional fits with <code>ordered = "yule"</code> can be inspected with
+<code><a href="latInspect.html">latInspect()</a></code>. The lavaan ordinal model uses polychoric associations.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
