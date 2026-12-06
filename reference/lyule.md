@@ -6,7 +6,7 @@ asymptotic standard errors from categorical data.
 ## Usage
 
 ``` r
-lyule(data, model = NULL, do.fit = TRUE, control = NULL, ...)
+lyule(data, model = NULL, do.fit = TRUE, control = NULL, ..., se = TRUE)
 ```
 
 ## Arguments
@@ -35,13 +35,17 @@ lyule(data, model = NULL, do.fit = TRUE, control = NULL, ...)
 
   Additional arguments reserved for future extensions.
 
+- se:
+
+  Logical. Compute the sampling covariance and standard errors.
+
 ## Value
 
 An S4 object of class `"latent"`. The object contains the processed data
 in `dataList`, the parameter and optimization structures in `modelInfo`,
-the direct estimation output and asymptotic covariance information in
-`Optim`, and the estimated parameter structures in `parameters` and
-`transformed_pars`.
+the direct estimates in `Optim`, their sampling covariance in
+`uncertainty`, and the estimated parameter structures in `parameters`
+and `transformed_pars`.
 
 ## Details
 
@@ -52,7 +56,7 @@ off-diagonal associations are treated as free parameters.
 
 Standard errors are obtained from the pairwise asymptotic standard
 errors returned by the Yule association routine. The corresponding
-sampling variance-covariance matrix is stored in `Optim$SE$VCOV`.
+sampling variance-covariance matrix is stored in `fit@uncertainty$vcov`.
 
 ## Examples
 

@@ -105,6 +105,12 @@ latInspect(
 
   :   Response-pattern summary table.
 
+  `"parameter_table"`, `"table_se"`, `"jacobian"`
+
+  :   Parameter estimates with standard errors, the standard errors in
+      model blocks, or the native dependency Jacobian. Computed on
+      request.
+
   `"loglik_case"`
 
   :   Case-specific log-likelihood contributions.
@@ -122,6 +128,15 @@ latInspect(
 
   :   Modal and proportional classification-error matrices. Rows
       represent latent classes and columns represent assigned classes.
+
+  `"classification_error"`, `"classification_error_se"`, `"classification_error_vcov"`
+
+  :   For an ML-adjusted fit, the measurement-stage correction used in
+      the structural model, its standard errors, or its covariance
+      matrix. Rows of the correction represent latent classes and
+      columns represent assigned classes. Sorting uses the
+      measurement-stage class order on both axes. The covariance follows
+      the column order of the vectorized correction.
 
   `"convergence"`
 

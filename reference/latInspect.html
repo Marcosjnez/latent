@@ -78,7 +78,15 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">latInspect</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span>, sort <span class="op">=</span> <span class="cn">TRUE</span>, polish <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'latent'</span></span>
-<span><span class="fu">latInspect</span><span class="op">(</span><span class="va">x</span>, what <span class="op">=</span> <span class="st">"est"</span>, sort <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span>, fit <span class="op">=</span> <span class="va">x</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">latInspect</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  what <span class="op">=</span> <span class="st">"est"</span>,</span>
+<span>  sort <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  fit <span class="op">=</span> <span class="va">x</span>,</span>
+<span>  parameters <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">4L</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -112,6 +120,16 @@ trajectory and the two observation times. Defaults to FALSE.</p></dd>
 <dd><p>A fitted latent model. This method also handles lrotate results,
 which inherit from <code>"latent"</code> or <code>"multistep"</code>.</p></dd>
 
+
+<dt id="arg-parameters">parameters<a class="anchor" aria-label="anchor" href="#arg-parameters"></a></dt>
+<dd><p>Optional native parameter labels or list of label templates
+for inspecting uncertainty, tables, or a Jacobian.</p></dd>
+
+
+<dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
+<dd><p>Number of decimal places for the combined parameter table.
+Use <code>NULL</code> for full precision.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -130,7 +148,13 @@ Unrotated requests keep native source coordinates. Standard errors are
 never negated; inspected covariance matrices receive both axis signs.
 A shared label with opposite display signs can occur twice in an inspected
 covariance matrix, without inventing new labels. Previously saved objects
-using constructor-side sorting should be refitted.</p>
+using constructor-side sorting should be refitted.
+<code>"vcov"</code> and <code>"se"</code> return uncertainty for the reported parameters.
+<code>"parameter_table"</code> combines estimates and standard errors and
+<code>"table_se"</code> arranges standard errors in the parameter blocks.
+<code>"table"</code> is also accepted except for latent class models, where it
+denotes the response-pattern table. <code>"jacobian"</code> (or <code>"jacob"</code>)
+computes the dependency Jacobian in native transformation coordinates.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

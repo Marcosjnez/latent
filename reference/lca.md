@@ -16,7 +16,7 @@ lca(data, nclasses = 1L, gaussian = NULL, multinomial = NULL,
     covariates = NULL, outcomes = NULL, model = NULL, weights = NULL,
     adjustment = "bk", classification = "modal", penalties = TRUE,
     start = NULL, control = NULL, do.fit = TRUE, verbose = TRUE,
-    time = NULL, id = NULL)
+    time = NULL, id = NULL, se = FALSE)
 ```
 
 ## Arguments
@@ -174,6 +174,13 @@ lca(data, nclasses = 1L, gaussian = NULL, multinomial = NULL,
   Optional name of the trajectory variable. When `time` is supplied and
   `id = NULL`, all observations form one trajectory.
 
+- se:
+
+  Logical. If `TRUE`, store the parameter covariance matrix and standard
+  errors in `@uncertainty`. Both adjustments propagate uncertainty from
+  the measurement model. The ML adjustment also accounts for estimating
+  the classification-error matrix on the same observations.
+
 ## Value
 
 If `length(nclasses) == 1` and `adjustment = "none"`, an S4 object of
@@ -219,6 +226,11 @@ Markov models:
   class probabilities, item probabilities, variances, standard
   deviations, joint probabilities, and log-likelihood components. Empty
   when `do.fit = FALSE`.
+
+- `uncertainty`:
+
+  Parameter covariance, standard errors and the matrices used for
+  inference, when requested.
 
 - `extra`:
 
@@ -269,7 +281,20 @@ without covariates. The structural model is then estimated with the
 measurement parameters fixed. When `adjustment = "ml"`, the measurement
 model is first estimated, cases are assigned to classes using either
 modal or proportional classification, and the structural model is
-estimated using a classification-error correction.
+estimated using a classification-error correction. With proportional
+assignment, the standard errors account for the fitted posteriors in
+both the correction and each person's structural likelihood weights.
+With modal assignment, derivatives hold the winning class of each
+observed response pattern fixed. This gives the local derivative for
+discrete indicators with unique winners and an approximation for
+continuous or mixed indicators, or ties. Both inference types use the
+same person-level sandwich for this adjustment. Penalized fits use the
+penalized curvature and hold the penalty calibration values fixed when
+computing standard errors. A fitted model supplied through `model`
+provides measurement parameters. Propagating their uncertainty requires
+matching participants and frequency weights across measurement fits.
+Fixed classification logits require positive probabilities in every cell
+of the correction matrix.
 
 For ordinary latent class models, the function compresses the data into
 unique response/covariate patterns and uses their frequencies as pattern

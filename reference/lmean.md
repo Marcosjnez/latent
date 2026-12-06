@@ -31,8 +31,8 @@ lmean(data, model = NULL, std.ov = FALSE, se = TRUE,
 - se:
 
   Logical. Compute and store the sampling covariance matrix. When
-  `FALSE`, `Optim$SE` remains empty and the object is marked as a fixed
-  computational statistic rather than an uncertainty source.
+  `FALSE`, `uncertainty` remains empty and the object is marked as a
+  fixed computational statistic rather than an uncertainty source.
 
 - do.fit:
 
@@ -56,8 +56,8 @@ lmean(data, model = NULL, std.ov = FALSE, se = TRUE,
 
 An S4 object of class `"latent"`. The object contains the processed data
 in `dataList`, the parameter and model structures in `modelInfo`, the
-estimated means and standard-error information in `Optim`, and the
-parameter-shaped results in `parameters` and `transformed_pars`.
+estimated means in `Optim`, sampling uncertainty in `uncertainty`, and
+the parameter-shaped results in `parameters` and `transformed_pars`.
 
 ## Details
 

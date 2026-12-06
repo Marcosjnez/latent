@@ -89,7 +89,8 @@
 
 <dt id="arg-v">v<a class="anchor" aria-label="anchor" href="#arg-v"></a></dt>
 <dd><p>Variance-covariance matrix of the freely estimated, untransformed
-parameters, in the original fitting coordinates.</p></dd>
+parameters, in the original fitting coordinates. Omit <code>v</code> to obtain
+the fitted covariance matrix directly.</p></dd>
 
 
 <dt id="arg-parameters">parameters<a class="anchor" aria-label="anchor" href="#arg-parameters"></a></dt>
@@ -108,14 +109,14 @@ order of the freely estimated parameters.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list containing the selected variance-covariance matrix and
-  standard errors.</p>
+    <p>The covariance matrix when <code>v</code> is omitted. With a supplied
+  <code>v</code>, a list containing the selected covariance matrix and standard errors.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Transformation covariances are propagated incrementally in C++. The internal
-Jacobian workspace used by that computation is not returned because it is not
-the cumulative Jacobian exposed by <code><a href="jacobian.latent.html">jacobian.latent()</a></code>.</p>
+    <p>Transformation covariances are propagated incrementally in C++ using each
+transformation's local derivatives. Use <code><a href="jacobian.latent.html">jacobian.latent()</a></code> to request
+the cumulative dependency Jacobian.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

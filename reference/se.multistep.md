@@ -55,7 +55,11 @@ and the Hessian and cross-derivative matrices used in the final step.
 
 A multistep estimator is deterministic conditional on the parameter
 estimates passed from preceding steps. Consequently, no inverse-Hessian
-variance is added for the new step.
+variance is added for the new step. A saved joint covariance from an
+earlier fit is reused, including its cross-covariances. Additional
+source covariance blocks are matched by parameter label. Separate blocks
+are treated as uncorrelated unless a joint block supplies their
+cross-covariances.
 
 Let \\A\\ be the joint variance-covariance matrix of parameters
 estimated in all preceding steps, \\P_2\\ the inverse-Hessian operator
@@ -73,8 +77,8 @@ The final joint covariance matrix is passed to
 [`vcov.latent()`](https://marcosjnez.github.io/latent/reference/vcov.latent.md),
 which propagates it through all requested parameter transformations.
 
-For fitted rotation models, the stored `table` and `table_se` retain the
-complete estimate structure: rotated loadings, factor covariances, and
-factor means followed by the source model's remaining parameter blocks,
-including `theta` and `nu`. The returned `se` and `VCOV` components
-still correspond to the parameters requested by the caller.
+For fitted rotation models, the requested `table` and `table_se` retain
+the complete estimate structure: rotated loadings, factor covariances,
+and factor means followed by the source model's remaining parameter
+blocks, including `theta` and `nu`. The returned `se` and `VCOV`
+components still correspond to the parameters requested by the caller.

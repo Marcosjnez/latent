@@ -75,9 +75,9 @@ lpearson(data, model = NULL, std.ov = FALSE,
 
 An S4 object of class `"latent"`. The object contains the processed data
 in `dataList`, the parameter and optimization structures in `modelInfo`,
-the direct estimation output and variance-covariance information in
-`Optim`, and the estimated parameter structures in `parameters` and
-`transformed_pars`.
+the direct estimates in `Optim`, their sampling covariance in
+`uncertainty`, and the estimated parameter structures in `parameters`
+and `transformed_pars`.
 
 ## Details
 

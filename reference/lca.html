@@ -100,7 +100,7 @@ values to <code>nclasses</code>.</p>
 <span>    covariates <span class="op">=</span> <span class="cn">NULL</span>, outcomes <span class="op">=</span> <span class="cn">NULL</span>, model <span class="op">=</span> <span class="cn">NULL</span>, weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>    adjustment <span class="op">=</span> <span class="st">"bk"</span>, classification <span class="op">=</span> <span class="st">"modal"</span>, penalties <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    start <span class="op">=</span> <span class="cn">NULL</span>, control <span class="op">=</span> <span class="cn">NULL</span>, do.fit <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    time <span class="op">=</span> <span class="cn">NULL</span>, id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+<span>    time <span class="op">=</span> <span class="cn">NULL</span>, id <span class="op">=</span> <span class="cn">NULL</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -259,6 +259,13 @@ latent class model is estimated.</p></dd>
 <dd><p>Optional name of the trajectory variable. When <code>time</code> is
 supplied and <code>id = NULL</code>, all observations form one trajectory.</p></dd>
 
+
+<dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, store the parameter covariance matrix
+and standard errors in <code>@uncertainty</code>. Both adjustments propagate
+uncertainty from the measurement model. The ML adjustment also accounts
+for estimating the classification-error matrix on the same observations.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -296,6 +303,10 @@ hidden Markov models:</p><dl><dt><code>version</code></dt>
   transformations, including class probabilities, item probabilities,
   variances, standard deviations, joint probabilities, and log-likelihood
   components. Empty when <code>do.fit = FALSE</code>.</p></dd>
+
+  <dt><code>uncertainty</code></dt>
+<dd><p>Parameter covariance, standard errors and
+  the matrices used for inference, when requested.</p></dd>
 
   <dt><code>extra</code></dt>
 <dd><p>Additional information reserved for downstream methods.</p></dd>
@@ -339,7 +350,19 @@ without covariates. The structural model is then estimated with the
 measurement parameters fixed. When <code>adjustment = "ml"</code>, the measurement
 model is first estimated, cases are assigned to classes using either modal or
 proportional classification, and the structural model is estimated using a
-classification-error correction.</p>
+classification-error correction. With proportional assignment, the
+standard errors account for the fitted posteriors in both the correction
+and each person's structural likelihood weights. With modal assignment,
+derivatives hold the winning class of each observed response pattern fixed.
+This gives the local derivative for discrete indicators with unique winners
+and an approximation for continuous or mixed indicators, or ties.
+Both inference types use the same person-level sandwich for this adjustment.
+Penalized fits use the penalized curvature and hold the penalty calibration
+values fixed when computing standard errors.
+A fitted model supplied through <code>model</code> provides measurement parameters.
+Propagating their uncertainty requires matching participants and frequency
+weights across measurement fits. Fixed classification logits require
+positive probabilities in every cell of the correction matrix.</p>
 <p>For ordinary latent class models, the function compresses the data into
 unique response/covariate patterns and
 uses their frequencies as pattern weights. If observation weights are supplied

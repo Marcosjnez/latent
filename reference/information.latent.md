@@ -27,14 +27,14 @@ information(x, ..., fit = x)
 ## Value
 
 A list containing the Hessian, variance-covariance matrix, standard
-errors, and covariance-method metadata. Multistep objects additionally
-return the propagation matrices and joint covariance matrix.
+errors, and covariance-method metadata. Multistep and multistage fits
+also return the propagation matrices and joint covariance matrix.
 
 ## Details
 
-Three covariance calculations are handled directly. Deterministic
-multistep models use the covariance propagated from preceding estimation
-steps. Source estimators such as
+Multistep and multistage models propagate the joint covariance from
+preceding fits. Stochastic stages also include their conditional
+sampling covariance. Source estimators such as
 [`lmean()`](https://marcosjnez.github.io/latent/reference/lmean.md),
 [`lpearson()`](https://marcosjnez.github.io/latent/reference/lpearson.md),
 [`lpoly()`](https://marcosjnez.github.io/latent/reference/lpoly.md),

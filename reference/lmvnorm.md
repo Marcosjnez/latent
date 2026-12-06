@@ -60,7 +60,7 @@ lmvnorm(data, group = NULL, variables = NULL,
 An S4 object of class `"latent"`. Its public parameter blocks are named
 `means` and `S` for a single group, with group suffixes for multiple
 groups. The joint finite-sample covariance of all estimated moments is
-stored in `Optim$SE$VCOV`.
+stored in `fit@uncertainty$vcov`.
 
 ## Details
 

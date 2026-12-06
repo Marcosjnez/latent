@@ -46,6 +46,16 @@ new estimation stage.
 
   List containing transformed parameter estimates.
 
+- `uncertainty`:
+
+  List containing the labeled covariance matrix `vcov` and standard
+  errors `se` in native parameter order. The entries `H`, `B`, and `C`
+  hold the curvature, variance contribution and cross-derivative
+  matrices used by the inference method, with `NULL` for inapplicable
+  entries. The slot is empty when uncertainty has not been computed.
+  Factor-score predictions store covariance blocks by group and response
+  pattern.
+
 - `extra`:
 
   List containing fitted models from previous estimation steps or other

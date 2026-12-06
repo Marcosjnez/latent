@@ -104,7 +104,7 @@ covariance matrix and standard errors are consequently also zero.</p></dd>
 
 <dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
 <dd><p>Logical. Compute and store the sampling covariance matrix. When
-<code>FALSE</code>, <code>Optim$SE</code> remains empty and the object is marked as a
+<code>FALSE</code>, <code>uncertainty</code> remains empty and the object is marked as a
 fixed computational statistic rather than an uncertainty source.</p></dd>
 
 
@@ -130,8 +130,8 @@ values can be supplied through <code>control$start</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An S4 object of class <code>"latent"</code>. The object contains the
   processed data in <code>dataList</code>, the parameter and model structures in
-  <code>modelInfo</code>, the estimated means and standard-error information in
-  <code>Optim</code>, and the parameter-shaped results in <code>parameters</code> and
+  <code>modelInfo</code>, the estimated means in <code>Optim</code>, sampling uncertainty
+  in <code>uncertainty</code>, and the parameter-shaped results in <code>parameters</code> and
   <code>transformed_pars</code>.</p>
     </div>
     <div class="section level2">

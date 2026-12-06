@@ -101,13 +101,13 @@ a fitted latent-variable model.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list containing the Hessian, variance-covariance matrix, standard
-  errors, and covariance-method metadata. Multistep objects additionally
+  errors, and covariance-method metadata. Multistep and multistage fits also
   return the propagation matrices and joint covariance matrix.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Three covariance calculations are handled directly. Deterministic multistep
-models use the covariance propagated from preceding estimation steps. Source
+    <p>Multistep and multistage models propagate the joint covariance from preceding
+fits. Stochastic stages also include their conditional sampling covariance. Source
 estimators such as <code><a href="lmean.html">lmean()</a></code>, <code><a href="lpearson.html">lpearson()</a></code>, <code><a href="lpoly.html">lpoly()</a></code>,
 <code><a href="lyule.html">lyule()</a></code>, and <code><a href="lmvnorm.html">lmvnorm()</a></code> use their analytic information
 covariance. Remaining latent models use the inverse Hessian.</p>

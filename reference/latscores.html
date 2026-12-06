@@ -98,7 +98,7 @@ closed-form weights. No numerical optimization or score Hessian is needed.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">object</span>, person <span class="op">=</span> <span class="cn">NULL</span>, group <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'latscores'</span></span>
-<span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">x</span>, what <span class="op">=</span> <span class="st">"est"</span>, sort <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span>, fit <span class="op">=</span> <span class="va">x</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">x</span>, what <span class="op">=</span> <span class="st">"est"</span>, sort <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span>, fit <span class="op">=</span> <span class="va">x</span>, digits <span class="op">=</span> <span class="fl">4L</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -195,7 +195,7 @@ list of covariance blocks; case-to-pattern indices are in Optim$case_pattern.</p
 
 
 <dt id="arg-what">what<a class="anchor" aria-label="anchor" href="#arg-what"></a></dt>
-<dd><p>One of "est", "scores", "se", "vcov", "weights",
+<dd><p>One of "est", "scores", "se", "table_se", "table", "parameter_table", "vcov", "weights",
 "case.pattern", "structures", "param", "trans", or "model".</p></dd>
 
 
@@ -206,13 +206,14 @@ list of covariance blocks; case-to-pattern indices are in Optim$case_pattern.</p
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An S4 latscores object inheriting from latent, with dataList,
-  modelInfo, Optim, parameters, transformed_pars, and extra slots.
+  modelInfo, Optim, parameters, transformed_pars, uncertainty, and extra slots.
   parameters$scores is the score matrix for a single group; multiple-group
   blocks are named scores.&lt;group&gt;. Optim$weights contains weight matrices
-  by group and observed-data pattern, in model units. Optim$SE$table_se has
-  score-shaped SE matrices, and Optim$SE$se is their labeled vector.
-  Optim$SE$VCOV is a nested list of small prediction-error covariance blocks;
-  Optim$SE$case_pattern identifies the block belonging to each person.
+  by group and observed-data pattern, in model units. uncertainty$se is
+  the labeled prediction-error SE vector. uncertainty$vcov holds small
+  prediction-error covariance matrices by group and observed-data pattern.
+  Optim$case_pattern identifies the block belonging to each person.
+  <code>latInspect(fs, "table_se")</code> returns score-shaped SE matrices.
   extra$model retains fit. With se = FALSE, se() can compute SEs later.</p>
     </div>
     <div class="section level2">
@@ -273,7 +274,7 @@ https://doi.org/10.1016/S0024-3795(97)10007-6</p>
 <span class="r-in"><span><span class="st">                     speed =~ x7 + x8 + x9'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu">latscores</span><span class="op">(</span><span class="va">fit</span>, method <span class="op">=</span> <span class="st">"Green"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fs</span><span class="op">@</span><span class="va">parameters</span><span class="op">$</span><span class="va">scores</span></span></span>
-<span class="r-in"><span><span class="va">fs</span><span class="op">@</span><span class="va">Optim</span><span class="op">$</span><span class="va">SE</span><span class="op">$</span><span class="va">table_se</span><span class="op">$</span><span class="va">scores</span></span></span>
+<span class="r-in"><span><span class="va">fs</span><span class="op">@</span><span class="va">uncertainty</span><span class="op">$</span><span class="va">se</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fs</span>, <span class="st">"scores"</span><span class="op">)</span>               <span class="co"># Display order and signs.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="se.latent.html">se</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span><span class="op">$</span><span class="va">table_se</span>                        <span class="co"># Native order and signs.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fs</span>, person <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>                   <span class="co"># Small error covariance for person 1.</span></span></span>

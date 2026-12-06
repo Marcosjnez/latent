@@ -124,6 +124,16 @@ estimators, manifolds, and optimizer controls.</p></dd>
 <dd><p>List containing transformed parameter estimates.</p></dd>
 
 
+<dt><code>uncertainty</code></dt>
+<dd><p>List containing the labeled covariance matrix <code>vcov</code>
+and standard errors <code>se</code> in native parameter order. The entries
+<code>H</code>, <code>B</code>, and <code>C</code> hold the curvature, variance contribution
+and cross-derivative matrices used by the inference method, with
+<code>NULL</code> for inapplicable entries. The slot is empty when uncertainty
+has not been computed. Factor-score predictions store covariance blocks
+by group and response pattern.</p></dd>
+
+
 <dt><code>extra</code></dt>
 <dd><p>List containing fitted models from previous estimation steps or
 other model-specific information.</p></dd>

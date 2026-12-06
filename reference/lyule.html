@@ -78,7 +78,7 @@ asymptotic standard errors from categorical data.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lyule</span><span class="op">(</span><span class="va">data</span>, model <span class="op">=</span> <span class="cn">NULL</span>, do.fit <span class="op">=</span> <span class="cn">TRUE</span>, control <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lyule</span><span class="op">(</span><span class="va">data</span>, model <span class="op">=</span> <span class="cn">NULL</span>, do.fit <span class="op">=</span> <span class="cn">TRUE</span>, control <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span>, se <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -108,13 +108,17 @@ be supplied through <code>control$start</code>.</p></dd>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments reserved for future extensions.</p></dd>
 
+
+<dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
+<dd><p>Logical. Compute the sampling covariance and standard errors.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An S4 object of class <code>"latent"</code>. The object contains the
   processed data in <code>dataList</code>, the parameter and optimization structures
-  in <code>modelInfo</code>, the direct estimation output and asymptotic covariance
-  information in <code>Optim</code>, and the estimated parameter structures in
+  in <code>modelInfo</code>, the direct estimates in <code>Optim</code>, their sampling
+  covariance in <code>uncertainty</code>, and the estimated parameter structures in
   <code>parameters</code> and <code>transformed_pars</code>.</p>
     </div>
     <div class="section level2">
@@ -125,7 +129,7 @@ diagonal of the resulting matrix is fixed to one and only the off-diagonal
 associations are treated as free parameters.</p>
 <p>Standard errors are obtained from the pairwise asymptotic standard errors
 returned by the Yule association routine. The corresponding sampling
-variance-covariance matrix is stored in <code>Optim$SE$VCOV</code>.</p>
+variance-covariance matrix is stored in <code>fit@uncertainty$vcov</code>.</p>
     </div>
 
     <div class="section level2">

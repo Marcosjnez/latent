@@ -18,7 +18,8 @@ vcov(object, v, parameters = NULL, ..., fit = object)
 - v:
 
   Variance-covariance matrix of the freely estimated, untransformed
-  parameters, in the original fitting coordinates.
+  parameters, in the original fitting coordinates. Omit `v` to obtain
+  the fitted covariance matrix directly.
 
 - parameters:
 
@@ -36,12 +37,12 @@ vcov(object, v, parameters = NULL, ..., fit = object)
 
 ## Value
 
-A list containing the selected variance-covariance matrix and standard
-errors.
+The covariance matrix when `v` is omitted. With a supplied `v`, a list
+containing the selected covariance matrix and standard errors.
 
 ## Details
 
-Transformation covariances are propagated incrementally in C++. The
-internal Jacobian workspace used by that computation is not returned
-because it is not the cumulative Jacobian exposed by
-[`jacobian.latent()`](https://marcosjnez.github.io/latent/reference/jacobian.latent.md).
+Transformation covariances are propagated incrementally in C++ using
+each transformation's local derivatives. Use
+[`jacobian.latent()`](https://marcosjnez.github.io/latent/reference/jacobian.latent.md)
+to request the cumulative dependency Jacobian.

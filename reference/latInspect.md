@@ -8,7 +8,15 @@ Inspect Latent Model Results
 latInspect(x, ..., sort = TRUE, polish = FALSE)
 
 # S3 method for class 'latent'
-latInspect(x, what = "est", sort = TRUE, ..., fit = x)
+latInspect(
+  x,
+  what = "est",
+  sort = TRUE,
+  ...,
+  fit = x,
+  parameters = NULL,
+  digits = 4L
+)
 ```
 
 ## Arguments
@@ -41,6 +49,16 @@ latInspect(x, what = "est", sort = TRUE, ..., fit = x)
   A fitted latent model. This method also handles lrotate results, which
   inherit from `"latent"` or `"multistep"`.
 
+- parameters:
+
+  Optional native parameter labels or list of label templates for
+  inspecting uncertainty, tables, or a Jacobian.
+
+- digits:
+
+  Number of decimal places for the combined parameter table. Use `NULL`
+  for full precision.
+
 ## Value
 
 The requested model component, without altering `x`.
@@ -59,4 +77,10 @@ source coordinates. Standard errors are never negated; inspected
 covariance matrices receive both axis signs. A shared label with
 opposite display signs can occur twice in an inspected covariance
 matrix, without inventing new labels. Previously saved objects using
-constructor-side sorting should be refitted.
+constructor-side sorting should be refitted. `"vcov"` and `"se"` return
+uncertainty for the reported parameters. `"parameter_table"` combines
+estimates and standard errors and `"table_se"` arranges standard errors
+in the parameter blocks. `"table"` is also accepted except for latent
+class models, where it denotes the response-pattern table. `"jacobian"`
+(or `"jacob"`) computes the dependency Jacobian in native transformation
+coordinates.

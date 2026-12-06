@@ -170,6 +170,10 @@ values and aliases include:</p><dl><dt><code>"profile"</code></dt>
   <dt><code>"table"</code>, <code>"summary"</code></dt>
 <dd><p>Response-pattern summary table.</p></dd>
 
+  <dt><code>"parameter_table"</code>, <code>"table_se"</code>, <code>"jacobian"</code></dt>
+<dd><p>Parameter estimates with standard errors, the standard errors in model
+    blocks, or the native dependency Jacobian. Computed on request.</p></dd>
+
   <dt><code>"loglik_case"</code></dt>
 <dd><p>Case-specific log-likelihood contributions.</p></dd>
 
@@ -185,6 +189,15 @@ values and aliases include:</p><dl><dt><code>"profile"</code></dt>
 <dd><p>Modal and proportional
     classification-error matrices. Rows represent latent classes and
     columns represent assigned classes.</p></dd>
+
+  <dt><code>"classification_error"</code>, <code>"classification_error_se"</code>,
+    <code>"classification_error_vcov"</code></dt>
+<dd><p>For an ML-adjusted fit, the
+    measurement-stage correction used in the structural model, its
+    standard errors, or its covariance matrix. Rows of the correction
+    represent latent classes and columns represent assigned classes.
+    Sorting uses the measurement-stage class order on both axes. The
+    covariance follows the column order of the vectorized correction.</p></dd>
 
   <dt><code>"convergence"</code></dt>
 <dd><p>Optimizer convergence information.</p></dd>
