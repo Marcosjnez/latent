@@ -255,6 +255,8 @@ information.latent <- function(x, ..., fit = x) {
   trans <- fit@modelInfo$transparameters_labels
   n <- unlist(fit@dataList$nobs)
   N <- sum(n)
+  yule <- identical(fit@dataList$cor, "yule")
+  sample_size <- if(yule) N else N-length(n)
   J <- get_jacob(fit)$jacob[, match(labels, trans), drop = FALSE]
   H <- B <- matrix(0, length(labels), length(labels), dimnames = list(labels, labels))
   estimates <- fit@modelInfo$control_estimator
@@ -275,8 +277,15 @@ information.latent <- function(x, ..., fit = x) {
     D <- as.matrix(J[control$indices[[1L]] + 1L, , drop = FALSE])
     WD <- stats$weights[index]*D
     fraction <- n[i]/N
-    H <- H + fraction*crossprod(D, WD)
-    B <- B + fraction*crossprod(WD, stats$NACOV[index, index, drop = FALSE] %*% WD)
+    group_weight <- score_weight <- fraction
+    if(yule) {
+      # Each group's first-stage covariance is NACOV / n[i]. Its score in
+      # the fitted objective is multiplied by control$w.
+      group_weight <- control$w
+      score_weight <- group_weight^2/fraction
+    }
+    H <- H + group_weight*crossprod(D, WD)
+    B <- B + score_weight*crossprod(WD, stats$NACOV[index, index, drop = FALSE] %*% WD)
 
     if(include_intercepts) {
       # Profiled intercepts equal the unrestricted first-stage intercepts.
@@ -292,18 +301,17 @@ information.latent <- function(x, ..., fit = x) {
   # any penalty in the derivative of the estimating equations.
   bread <- fit@dataList$LAV@Options$information.bread
   observed <- identical(bread, "observed") ||
-    (identical(bread, "default") && fit@dataList$cor == "poly")
+    (identical(bread, "default") && .lcfa_has_thresholds(fit@dataList))
   if(observed || length(controls) < length(estimates)) {
     H <- hessian(fit)
   }
   Hinv <- invert_hessian_latent(fit, H, labels, object_name = "conditional least-squares information")
-  df_n <- N-length(n)
-  V <- Hinv %*% B %*% Hinv / df_n
+  V <- Hinv %*% B %*% Hinv / sample_size
   if(include_intercepts) {
-    cross <- Hinv %*% cross / df_n
-    V <- rbind(cbind(V, cross), cbind(t(cross), Vmu/df_n))
+    cross <- Hinv %*% cross / sample_size
+    V <- rbind(cbind(V, cross), cbind(t(cross), Vmu/sample_size))
   }
   V <- (V+t(V))/2
-  list(H = H, B = B/df_n, VCOV = V, se = standard_errors_from_vcov(V),
+  list(H = H, B = B/sample_size, VCOV = V, se = standard_errors_from_vcov(V),
        type = "sandwich")
 }

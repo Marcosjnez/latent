@@ -10,7 +10,8 @@
  *
  * The discrepancy function compares sample and model-implied polychoric
  * correlations and standardized thresholds. With observed predictors, the
- * conditional moment vector also includes the standardized probit slopes.
+ * conditional moment vector also includes the standardized probit slopes
+ * and can use predictor-adjusted Yule associations.
  */
 
 class cfa_dwls_poly: public estimators {

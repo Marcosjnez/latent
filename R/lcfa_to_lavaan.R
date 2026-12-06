@@ -19,6 +19,8 @@
 #' For a conditional fit with \code{meanstructure = FALSE}, the converter
 #' recovers the response intercepts at zero predictor values. This requires
 #' joint sample means when the fit was obtained from a covariance matrix.
+#' Conditional fits with \code{ordered = "yule"} can be inspected with
+#' \code{latInspect()}. The lavaan ordinal model uses polychoric associations.
 #'
 #' @export
 lcfa_to_lavaan <- function(object, ...) {
@@ -35,6 +37,11 @@ lcfa_to_lavaan <- function(object, ...) {
 
   if(length(object@Optim$transparameters) == 0L) {
     stop("The lcfa object has not been fitted.")
+  }
+
+  if(isTRUE(object@dataList$conditional_x) && identical(object@dataList$cor, "yule")) {
+    stop("lavaan uses polychoric associations for ordinal responses with predictors. ",
+         "Use latInspect() to inspect the conditional Yule fit.")
   }
 
   if(!is.null(object@dataList$likelihood) &&

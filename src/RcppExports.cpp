@@ -93,6 +93,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// conditional_yule_pair
+Rcpp::List conditional_yule_pair(Rcpp::IntegerVector y1, Rcpp::IntegerVector y2, const arma::mat& p1, const arma::mat& p2);
+RcppExport SEXP _latent_conditional_yule_pair(SEXP y1SEXP, SEXP y2SEXP, SEXP p1SEXP, SEXP p2SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type y1(y1SEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type y2(y2SEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type p1(p1SEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type p2(p2SEXP);
+    rcpp_result_gen = Rcpp::wrap(conditional_yule_pair(y1, y2, p1, p2));
+    return rcpp_result_gen;
+END_RCPP
+}
 // optimizer
 Rcpp::List optimizer(Rcpp::List control_manifold, Rcpp::List control_transform, Rcpp::List control_estimator, Rcpp::List control_optimizer);
 RcppExport SEXP _latent_optimizer(SEXP control_manifoldSEXP, SEXP control_transformSEXP, SEXP control_estimatorSEXP, SEXP control_optimizerSEXP) {
@@ -504,6 +518,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_latent_mytest", (DL_FUNC) &_latent_mytest, 1},
     {"_latent_approx_Hinv", (DL_FUNC) &_latent_approx_Hinv, 1},
     {"_latent_approx_inv", (DL_FUNC) &_latent_approx_inv, 1},
+    {"_latent_conditional_yule_pair", (DL_FUNC) &_latent_conditional_yule_pair, 4},
     {"_latent_optimizer", (DL_FUNC) &_latent_optimizer, 4},
     {"_latent_polyfast", (DL_FUNC) &_latent_polyfast, 7},
     {"_latent_asymptotic_normal", (DL_FUNC) &_latent_asymptotic_normal, 3},

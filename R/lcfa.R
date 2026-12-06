@@ -26,14 +26,14 @@
 #' @param model Confirmatory factor or latent structural equation model specified
 #'   using lavaan syntax. With continuous ML, ULS, or DWLS, a regression such as
 #'   \code{ability ~ age + education} estimates the effects of observed
-#'   exogenous predictors on a latent factor. Both least-squares estimators support ordinal
-#'   indicators with \code{ordered = TRUE}.
+#'   exogenous predictors on a latent factor. Both least-squares estimators
+#'   support ordinal indicators with \code{ordered = TRUE} or \code{ordered = "yule"}.
 #' @param estimator Estimation method. Available options include \code{"ml"},
 #'   \code{"uls"}, and \code{"dwls"}. The value \code{"fiml"} requests
 #'   direct pattern-likelihood FIML by default. See \code{missing} for
 #'   the treatment of incomplete responses.
-#' @param ordered Logical value indicating whether indicators are ordinal. The
-#'   character value \code{"yule"} requests Yule correlations.
+#' @param ordered Set to \code{FALSE} for continuous indicators, \code{TRUE}
+#'   for polychoric correlations, or \code{"yule"} for Yule associations.
 #' @param group Optional character string identifying the grouping variable.
 #' @param sample.cov Optional sample covariance matrix or list of covariance
 #'   matrices. Used when data is NULL. Models with observed predictors need
@@ -80,7 +80,9 @@
 #'   sampling variances. With raw data, \code{se = "robust"} uses empirical
 #'   sampling variances for the weights as well as the empirical sampling
 #'   covariance for the standard errors.
-#'   For ULS the sampling covariance is used only for the standard errors.
+#'   Conditional Yule models use an empirical sampling covariance for both
+#'   \code{"standard"} and \code{"robust"}. For ULS the sampling covariance
+#'   is used only for the standard errors.
 #' @param start Optional named list of starting values, for example
 #'   \code{start = list(lambda = L)} for a loading matrix \code{L}. Supply
 #'   a complete block or use names or dimnames to set individual entries.
@@ -121,7 +123,7 @@
 #' Positive polychoric and Yule models fit correlations, as does DWLS with
 #' standardized Pearson correlations. The loadings and residual covariances
 #' are on the response scale. Fitted correlations standardize the implied
-#' covariance on that scale. For Yule and standardized Pearson correlations,
+#' covariance on that scale. For marginal Yule and standardized Pearson correlations,
 #' a residual variance without an explicit fixed value is set to one to
 #' identify the response scale. Standardized Pearson DWLS retains the
 #' diagonal of the supplied or estimated sample statistic, including the
@@ -169,13 +171,24 @@
 #' Conditional ULS and DWLS compare first-stage response regressions with the
 #' slopes and residual covariances implied by the factor model. With ordinal
 #' indicators the fitted statistics are the probit thresholds and slopes
-#' and the residual polychoric correlations. ULS gives unit weight to each
+#' and the predictor-adjusted associations between items. With
+#' \code{ordered = TRUE} these are residual polychoric correlations.
+#' With \code{ordered = "yule"}, the marginal category probabilities follow
+#' ordinal probit regressions. For each item pair the joint probabilities
+#' have those margins and common odds ratios across predictor values.
+#' Balancing the fitted table to uniform margins gives the Yule coefficient
+#' used in the factor model. For binary items this is Yule's Y.
+#' Factor-implied correlations therefore describe association on the Yule
+#' scale. Each pair must have enough jointly observed responses to identify
+#' finite odds ratios. Perfect association can preclude a finite estimate.
+#' DWLS uses the inverse sampling variance of each statistic.
+#' The joint sampling covariance includes uncertainty from fitting the margins.
+#' ULS gives unit weight to each
 #' distinct statistic, counting each residual covariance or correlation once.
 #' Under the theta parameterization, each indicator
 #' slope is divided by the conditional standard deviation of its underlying
 #' response. \code{latInspect(fit, "slopes")} reports the slopes on this
-#' probit scale. \code{ordered = "yule"} estimates marginal associations
-#' and does not supply conditional regression slopes.
+#' probit scale.
 #'
 #' Direct FIML creates one likelihood contribution for every missingness
 #' pattern and substantive group. Saturated-moment FIML instead stores one
@@ -577,6 +590,10 @@ lcfa_structural_regressions <- function(model, ngroups = 1L) {
 
 }
 
+.lcfa_has_thresholds <- function(dataList) {
+  dataList$cor == "poly" || (dataList$cor == "yule" && length(dataList$dwls_x) > 0L)
+}
+
 #### Function to create the dataList ####
 
 create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
@@ -600,6 +617,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   control.moments <- normalize_control_moments(control.moments)
 
   sample_stats_only <- is.null(data)
+  dots <- list(...)
 
   #### Groups ####
 
@@ -667,6 +685,14 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
       stop("Group labels must be non-empty")
     }
 
+    if(length(dots$group.label)) {
+      requested <- as.character(dots$group.label)
+      if(anyDuplicated(requested) || !all(requested %in% group_label)) {
+        stop("group.label must identify distinct groups present in the data.")
+      }
+      group_label <- requested
+      data <- data[data[[group]] %in% group_label, , drop = FALSE]
+    }
     ngroups <- length(group_label)
 
   }
@@ -676,7 +702,8 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   x_names <- regressions$x_names
   conditional_x <- any(lengths(x_names) > 0L)
   conditional_ls <- conditional_x && estimator %in% c("uls", "dwls")
-  dots <- list(...)
+  conditional_yule <- conditional_ls && cor == "yule"
+  has_thresholds <- cor == "poly" || conditional_yule
   if(conditional_x) {
     if(any(lengths(x_names) == 0L)) {
       stop("The conditional multigroup model requires a predictor in each group. ",
@@ -684,10 +711,6 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
            "in a group without an estimated predictor effect.")
     }
     if(conditional_ls) {
-      if(cor == "yule") {
-        stop("Least squares with observed predictors supports ordered = TRUE for ordinal probit ",
-             "regressions. Yule correlations do not provide conditional thresholds or slopes.")
-      }
       if(estimator == "uls" && !is.null(dots$WLS.V)) {
         supplied <- dots$WLS.V
         if(!is.list(supplied)) supplied <- list(supplied)
@@ -1291,7 +1314,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
       lavaan_args$sample.cov <- lavaan_args$sample.mean <- lavaan_args$sample.nobs <- NULL
       lavaan_args$data <- data
       if(direct_fiml) dots$missing <- "ml"
-      if(conditional_ls && cor == "poly" && missing == "pairwise.complete.obs") {
+      if(conditional_ls && has_thresholds && missing == "pairwise.complete.obs") {
         dots$missing <- "pairwise"
       }
     }
@@ -1303,11 +1326,24 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
       # Conditional least squares includes unrestricted response intercepts in the
       # first-stage moments, also when they are profiled out of the CFA.
       lavaan_args$meanstructure <- TRUE
+      if(conditional_yule) {
+        # Only the ordinal parameter table is needed from lavaan.
+        lavaan_args$ordered <- TRUE
+        if(ngroups > 1L) dots$group.label <- group_label
+        dots$samplestats <- dots$h1 <- dots$baseline <- FALSE
+        yule_NACOV <- normalize_lcfa_group_input(dots$NACOV, ngroups)
+        yule_WLS.V <- normalize_lcfa_group_input(dots$WLS.V, ngroups)
+        if(!is.list(yule_NACOV) || length(yule_NACOV) != ngroups ||
+           !is.list(yule_WLS.V) || length(yule_WLS.V) != ngroups) {
+          stop("Supply one NACOV or WLS.V matrix per group.")
+        }
+        dots$NACOV <- dots$WLS.V <- NULL
+      }
     }
   }
   if(response_cor) {
     dots$parameterization <- "theta"
-    if(cor != "poly") {
+    if(!has_thresholds) {
       dots$correlation <- TRUE
       # The correlation scaffold has fixed response scales under ULS.
       dots$estimator <- "ULS"
@@ -1319,7 +1355,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   }
   lavaan_args <- c(lavaan_args, dots)
   LAV <- withCallingHandlers(do.call(lavaan_model, lavaan_args), warning = function(w) {
-    if(response_cor && cor != "poly" &&
+    if(response_cor && !has_thresholds &&
        grepl("variances of observed variables are ignored in a correlation",
              conditionMessage(w), fixed = TRUE)) {
       invokeRestart("muffleWarning")
@@ -1327,7 +1363,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   })
 
   tab <- LAV@ParTable
-  if(response_cor && cor != "poly" &&
+  if(response_cor && !has_thresholds &&
      any(tab$user == 1L & tab$op == "~~" & tab$lhs == tab$rhs &
          tab$lhs %in% unlist(item_names, use.names = FALSE))) {
     # Lavaan fixes all raw residual variances to one in a correlation model.
@@ -1352,29 +1388,47 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
   item_label <- LAV@Data@ov.names
   nobs_list <- LAV@Data@nobs
   if(conditional_ls) {
-    observed <- lavaan::lavInspect(LAV, "wls.obs", drop.list.single.group = FALSE)
-    weights <- lavaan::lavInspect(LAV, "wls.v", drop.list.single.group = FALSE)
-    nacov <- lavaan::lavInspect(LAV, "gamma", drop.list.single.group = FALSE)
-    h1 <- lavaan::lavInspect(LAV, "h1", drop.list.single.group = FALSE)
+    if(!conditional_yule) {
+      observed <- lavaan::lavInspect(LAV, "wls.obs", drop.list.single.group = FALSE)
+      weights <- lavaan::lavInspect(LAV, "wls.v", drop.list.single.group = FALSE)
+      nacov <- lavaan::lavInspect(LAV, "gamma", drop.list.single.group = FALSE)
+      h1 <- lavaan::lavInspect(LAV, "h1", drop.list.single.group = FALSE)
+    }
     for(i in seq_len(ngroups)) {
-      moments <- h1[[i]]
-      stat_names <- names(observed[[i]])
-      w <- diag(weights[[i]])
-      if(any(!is.finite(w) | w <= 0) || any(!is.finite(nacov[[i]]))) {
+      if(conditional_yule) {
+        Z <- as.matrix(raw[[i]][, x_names[[i]], drop = FALSE])
+        Y <- X[[i]][, item_label[[i]], drop = FALSE]
+        z <- .lcfa_yule_x_moments(Y, Z)
+        stat_names <- names(z$observed)
+        if(!is.null(yule_NACOV[[i]])) {
+          z$NACOV <- .lcfa_yule_x_matrix(yule_NACOV[[i]], stat_names, "NACOV")
+        }
+        w <- if(estimator == "uls") rep(1, length(stat_names)) else 1/diag(z$NACOV)
+        if(!is.null(yule_WLS.V[[i]])) {
+          w <- diag(.lcfa_yule_x_matrix(yule_WLS.V[[i]], stat_names, "WLS.V"))
+        }
+        x_mean[[i]] <- colMeans(Z)
+      } else {
+        moments <- h1[[i]]
+        stat_names <- names(observed[[i]])
+        w <- diag(weights[[i]])
+        dimnames(nacov[[i]]) <- list(stat_names, stat_names)
+        z <- list(observed = observed[[i]], NACOV = nacov[[i]],
+                  cov = moments$res.cov, means = moments$res.int,
+                  slopes = moments$res.slopes, thresholds = moments$res.th)
+        x_mean[[i]] <- moments$mean.x
+      }
+      if(any(!is.finite(w) | w <= 0) || any(!is.finite(z$NACOV))) {
         stop("Invalid conditional least-squares weights or sampling covariances in group ", i, ".")
       }
-      names(w) <- stat_names
-      dimnames(nacov[[i]]) <- list(stat_names, stat_names)
-      dwls_x[[i]] <- list(observed = observed[[i]], weights = w, NACOV = nacov[[i]],
-                          cov = moments$res.cov, means = moments$res.int,
-                          slopes = moments$res.slopes, thresholds = moments$res.th)
-      sample.cov[[i]] <- moments$res.cov
-      sample.mean_list[[i]] <- moments$res.int
-      x_mean[[i]] <- moments$mean.x
-      if(!sample_stats_only) sample.cov_input[[i]] <- moments$res.cov
-      if(cor == "poly") {
+      z$weights <- setNames(w, stat_names)
+      dwls_x[[i]] <- z
+      sample.cov[[i]] <- z$cov
+      sample.mean_list[[i]] <- z$means
+      if(!sample_stats_only) sample.cov_input[[i]] <- z$cov
+      if(has_thresholds) {
         items <- item_label[[i]]
-        th <- moments$res.th
+        th <- z$thresholds
         thresholds[[i]] <- lapply(items, function(item) {
           values <- th[sub("\\|.*", "", names(th)) == item]
           matrix(values, ncol = 1L, dimnames = list(names(values), item))
@@ -1407,7 +1461,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
 
   #### Normalize mean and threshold structures ####
 
-  correlation_only <- response_cor && cor != "poly" && estimator == "dwls"
+  correlation_only <- response_cor && !has_thresholds && estimator == "dwls"
   if(correlation_only) {
     measured_labels <- unlist(lapply(model_out, function(x) {
       unlist(x[c("lambda", "beta", "psi", "theta")], use.names = FALSE)
@@ -1479,7 +1533,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
       model_out[[i]]$gamma <- gamma[, x_names[[i]], drop = FALSE]
     }
 
-    if(cor == "poly") {
+    if(has_thresholds) {
 
       if(is.null(model_out[[i]]$tau) || length(model_out[[i]]$tau) == 0L) {
         stop("The ordinal CFA model did not produce threshold parameters.")
@@ -1509,7 +1563,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
 
     }
 
-    if(response_cor && cor != "poly") {
+    if(response_cor && !has_thresholds) {
       # Identify the response scales when only correlations are modeled.
       variances <- diag(model_out[[i]]$theta)
       free <- is.na(suppressWarnings(as.numeric(variances)))
@@ -1532,7 +1586,7 @@ create_lcfa_dataList <- function(data = NULL, model = NULL, cor = "pearson",
 
   #### Number of modeled sample statistics ####
 
-  if(cor == "poly") {
+  if(has_thresholds) {
 
     npatterns <- lapply(seq_len(ngroups), FUN = \(i) {
       p <- nitems[[i]]
@@ -1922,6 +1976,33 @@ print_lcfa_message <- function(msg) {
 
   return(invisible(NULL))
 
+}
+
+.lcfa_yule_x_matrix <- function(x, labels, name) {
+  x <- as.matrix(x)
+  if(!is.numeric(x) || !all(dim(x) == length(labels)) || any(!is.finite(x))) {
+    stop(name, " must be a finite square matrix with one row per conditional statistic.")
+  }
+  if(!is.null(dimnames(x))) {
+    if(!setequal(rownames(x), labels) || !setequal(colnames(x), labels)) {
+      stop("The row and column names of ", name, " must match the conditional statistics.")
+    }
+    x <- x[labels, labels, drop = FALSE]
+  }
+  if(!isSymmetric(unname(x)) || any(diag(x) <= 0)) {
+    stop(name, " must be symmetric with positive diagonal entries.")
+  }
+  if(name == "NACOV") {
+    eigenvalues <- eigen(stats::cov2cor(x), symmetric = TRUE, only.values = TRUE)$values
+    if(min(eigenvalues) < -sqrt(.Machine$double.eps)*max(eigenvalues)) {
+      stop("NACOV must be positive semidefinite.")
+    }
+  }
+  if(name == "WLS.V" && any(x[lower.tri(x)] != 0)) {
+    stop("Conditional least squares requires a diagonal WLS.V.")
+  }
+  dimnames(x) <- list(labels, labels)
+  x
 }
 
 normalize_lcfa_group_input <- function(x, ngroups) {
@@ -2705,7 +2786,7 @@ create_lcfa_data_param <- function(dataList, control) {
   latent_slopes_group <- paste("latent_slopes", dataList$group_label, sep = sep)
   slopes_group <- paste("slopes", dataList$group_label, sep = sep)
   delta_scales <- rep(FALSE, ngroups)
-  if(!is.null(dataList$dwls_x) && control$deltaparam && dataList$cor == "poly") {
+  if(!is.null(dataList$dwls_x) && control$deltaparam && .lcfa_has_thresholds(dataList)) {
     delta_scales <- vapply(dataList$model, function(m) {
       s <- suppressWarnings(as.numeric(m$delta))
       any(is.na(s) | s != 1)
@@ -3173,7 +3254,7 @@ model_lcfa <- function(dataList, data_param, control) {
                              colnames = "mean")
     k <- k+1L
 
-    if(dataList$cor == "poly") {
+    if(.lcfa_has_thresholds(dataList)) {
 
       tau <- dataList$model[[i]]$tau
 
@@ -3252,7 +3333,7 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
       model_blocks <- c(model_blocks, list(dataList$model[[i]]$gamma))
     }
 
-    if(dataList$cor == "poly") {
+    if(.lcfa_has_thresholds(dataList)) {
       group_names <- c(group_names, kappa_group[i])
       model_blocks <- c(model_blocks, list(dataList$model[[i]]$tau))
     }
@@ -3404,7 +3485,7 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
       param[taus_group[[i]]] <- cov_params[[i]][taus_group[[i]]]
     }
 
-    if(dataList$cor == "poly") {
+    if(.lcfa_has_thresholds(dataList)) {
       param[S_group[[i]]] <- lapply(param[S_group[[i]]], FUN = \(x) {
         diag(x) <- 1
         return(x)
@@ -3457,7 +3538,7 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
 
     #### Unstandardized ordinal thresholds ####
 
-    if(dataList$cor == "poly") {
+    if(.lcfa_has_thresholds(dataList)) {
       param[[kappa_group[i]]] <- trans[[kappa_group[i]]]
       param[[kappa_group[i]]][fixed[[kappa_group[i]]]] <-
         fixed_values_list[[kappa_group[i]]]
@@ -3471,7 +3552,7 @@ constraints_lcfa <- function(dataList, data_param, trans, control) {
         nm <- delta_group[i]
         param[[nm]] <- trans[[nm]]
         param[[nm]][fixed[[nm]]] <- fixed_values_list[[nm]]
-      } else if(!is.null(dataList$dwls_x) && dataList$cor == "poly") {
+      } else if(!is.null(dataList$dwls_x) && .lcfa_has_thresholds(dataList)) {
         # Delta fixes the conditional response variances at one.
         param[[delta_group[i]]] <- matrix(1, nrow = p, ncol = 1L,
                                           dimnames = dimnames(trans[[delta_group[i]]]))
@@ -3745,7 +3826,7 @@ start_lcfa <- function(dataList, data_param, param, trans,
 
       #### Unstandardized ordinal thresholds ####
 
-      if(dataList$cor == "poly") {
+      if(.lcfa_has_thresholds(dataList)) {
 
         initial_kappas <- if(!is.null(dataList$dwls_x)) {
           dataList$dwls_x[[i]]$thresholds[rownames(dataList$model[[i]]$tau)]
@@ -4069,7 +4150,7 @@ transformations_lcfa <- function(dataList, data_param, trans, control) {
 
     #### Model-implied standardized ordinal thresholds ####
 
-    if(dataList$cor == "poly") {
+    if(.lcfa_has_thresholds(dataList)) {
 
       threshold_items <- lcfa_threshold_items(
         model_tau = dataList$model[[i]]$tau,
@@ -4122,7 +4203,7 @@ estimators_lcfa <- function(dataList, data_param, trans, control) {
       coordinates <- c(setNames(c(covariance), c(cov_names)),
                        setNames(c(trans[[slopes_group[i]]]), c(slope_names)),
                        setNames(c(trans[[meanshat_group[i]]]), paste0(items, "~1")))
-      if(dataList$cor == "poly") {
+      if(.lcfa_has_thresholds(dataList)) {
         tau <- trans[[tauhat_group[i]]]
         coordinates <- c(coordinates, setNames(c(tau), rownames(tau)))
       }
@@ -4134,7 +4215,7 @@ estimators_lcfa <- function(dataList, data_param, trans, control) {
                             moment_names[which(is.na(model))[1L]])
       off_diagonal <- cov_names[row(covariance) != col(covariance)]
       estimators[[k]] <- list(
-        estimator = if(dataList$cor == "poly") "cfa_dwls_poly" else "cfa_dwls_x",
+        estimator = if(.lcfa_has_thresholds(dataList)) "cfa_dwls_poly" else "cfa_dwls_x",
         parameters = list(model, trans[[observed_group[i]]][moment_index]),
         extra = list(weights = stats$weights[moment_index],
                      w = (dataList$nobs[[i]]-1L)/total_nobs,
@@ -4144,7 +4225,7 @@ estimators_lcfa <- function(dataList, data_param, trans, control) {
                      role = "cfa", covariance_name = observed_group[i],
                      double_names = observed_group[i], matrix_names = observed_group[i])
       )
-      if(dataList$cor == "poly") {
+      if(.lcfa_has_thresholds(dataList)) {
         estimators[[k]]$extra$threshold_index <- which(moment_names %in% rownames(tau))-1L
         estimators[[k]]$extra$slope_index <- which(moment_names %in% slope_names)-1L
       }
@@ -4152,7 +4233,7 @@ estimators_lcfa <- function(dataList, data_param, trans, control) {
       next
     }
 
-    if(dataList$cor == "poly") {
+    if(.lcfa_has_thresholds(dataList)) {
 
       cfa_estimator <- switch(tolower(dataList$estimator),
                               uls = "cfa_dwls_poly",
@@ -4209,7 +4290,7 @@ estimators_lcfa <- function(dataList, data_param, trans, control) {
       sample_covariance <- c(trans[[S_group_ij]])
       contribution_weight <- nobs_ij[[i]][[j]]/total_nobs
 
-      if(dataList$cor == "poly") {
+      if(.lcfa_has_thresholds(dataList)) {
 
         model_thresholds <- c(trans[[tauhat_group[i]]])
         sample_thresholds <- lcfa_order_thresholds(

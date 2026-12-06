@@ -472,7 +472,7 @@ lcfa_residuals <- function(fit) {
 
     }
 
-    if(fit@dataList$cor == "poly") {
+    if(.lcfa_has_thresholds(fit@dataList)) {
 
       tauhat_name <- data_param$tauhat_group[i]
       model_thresholds <- c(fit@transformed_pars[[tauhat_name]])

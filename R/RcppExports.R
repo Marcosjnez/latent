@@ -29,6 +29,10 @@ approx_inv <- function(KKT) {
     .Call(`_latent_approx_inv`, KKT)
 }
 
+.lcfa_yule_pair <- function(y1, y2, p1, p2) {
+    .Call(`_latent_conditional_yule_pair`, y1, y2, p1, p2)
+}
+
 optimizer <- function(control_manifold, control_transform, control_estimator, control_optimizer) {
     .Call(`_latent_optimizer`, control_manifold, control_transform, control_estimator, control_optimizer)
 }

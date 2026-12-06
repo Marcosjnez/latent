@@ -27,4 +27,6 @@ when the installed lavaan version is incompatible.
 For a conditional fit with \code{meanstructure = FALSE}, the converter
 recovers the response intercepts at zero predictor values. This requires
 joint sample means when the fit was obtained from a covariance matrix.
+Conditional fits with \code{ordered = "yule"} can be inspected with
+\code{latInspect()}. The lavaan ordinal model uses polychoric associations.
 }

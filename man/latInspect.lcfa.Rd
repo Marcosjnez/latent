@@ -17,7 +17,10 @@ block such as \code{"lambda"}, \code{"theta"}, \code{"psi"} or
 With observed predictors, \code{"Gamma"} returns their direct
 coefficients on the factors and \code{"slopes"} returns their implied
 coefficients on the indicators, on the probit scale for ordinal ULS and DWLS.
-The implied covariance is conditional on the predictors. Implied
+The implied covariance is conditional on the predictors. With
+\code{ordered = "yule"}, its off-diagonal entries are the fitted conditional
+Yule associations, and \code{"residuals"} reports observed minus fitted
+associations, probit slopes and thresholds. Implied
 intercepts refer to zero predictor values. With profiled intercepts
 (\code{meanstructure = FALSE}), ML reports means at the group predictor
 means and continuous ULS and DWLS report the first-stage regression intercepts.
