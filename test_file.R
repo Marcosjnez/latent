@@ -58,6 +58,13 @@ J <- get_jacob(fit)$jacob[, match(fit@modelInfo$parameters_labels,
                                    fit@modelInfo$transparameters_labels), drop = FALSE]
 stopifnot(max(abs(VCOV$vcov - J %*% v %*% Matrix::t(J))) < 1e-8)
 
+#### HMM transition regression ####
+fit_hmm <- lca(datasets::Indometh, nclasses = 2L, gaussian = "conc",
+               id = "Subject", time = "time", transition = ~ time,
+               control = list(opt = "em", rstarts = 1L))
+# Transition probabilities for a move starting at 2 hours.
+latInspect(fit_hmm, "transition", newdata = data.frame(time = 2))
+
 #### To-do ####
 # ML three-step SEs still need to propagate uncertainty in the estimated
 # classification-error matrix for both modal and proportional assignment.

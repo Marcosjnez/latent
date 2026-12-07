@@ -4,20 +4,21 @@
 #include <cmath>
 
 /*
- * Hidden Markov model with trajectory-specific initial probabilities and a
- * shared transition matrix.
+ * Hidden Markov model with trajectory-specific initial probabilities and
+ * shared or covariate-dependent transition matrices.
  * Follows the estimator interface in lca.h (latent commit e45add43c87b).
  *
  * indices: initial probabilities (Q x I), emission log-likelihoods (S x I),
- *          transition probabilities (I x I), in this order.
+ *          transition probabilities (I x I per design row), in this order.
  * Q is the number of trajectories; initial probabilities can depend on covariates.
  * transition(i, j) = P(next state = i | previous state = j).
+ * transition_index(s) selects the matrix for the move ending at observation s.
  * lengths: sizes of contiguous, independent, time-ordered trajectories.
  * weights: one positive weight per trajectory (not per observation).
  *
  * Softmax and emission transformations, including their derivatives, remain
  * outside this estimator. Internally, states are rows and times are columns
- * for contiguous access. No time-specific transformation objects are created.
+ * for contiguous access.
  * Finite emission logs and interior softmax probabilities are the intended
  * inputs. A failed forward scale gives infinite loss; derivatives then error.
  */
@@ -27,17 +28,27 @@ class lhmm: public estimators {
 public:
 
   int S, I, Q;
-  arma::uvec lengths;
+  arma::uvec lengths, transition_index;
   arma::uvec indices_classes, indices_classloglik, indices_transition;
   arma::vec weights, scale, loglik_case;
-  arma::mat classes, transition, emission, forward;
+  arma::mat classes, emission, forward;
+  arma::cube transition;
   double loss = 0.0;
+
+  arma::uword transition_at(int s) const {
+    return transition_index.is_empty() ? 0 : transition_index(s);
+  }
+
+  void read_transitions(arma::cube& out, const arma::vec& values) const {
+    for(arma::uword k = 0; k < indices_transition.n_elem; ++k) {
+      out[k] = values[indices_transition[k]];
+    }
+  }
 
   void param(arguments_optim& x) {
 
     classes = arma::reshape(x.transparameters.elem(indices_classes), Q, I);
-    transition = arma::reshape(
-      x.transparameters.elem(indices_transition), I, I);
+    read_transitions(transition, x.transparameters);
     emission = arma::reshape(
       x.transparameters.elem(indices_classloglik), S, I).t();
 
@@ -53,7 +64,7 @@ public:
       for(int s = start; s < end; ++s) {
 
         if(s == start) predicted = classes.row(q).t();
-        else predicted = transition * forward.col(s - 1);
+        else predicted = transition.slice(transition_at(s)) * forward.col(s - 1);
 
         // Shift emission logs and normalize at every step to prevent underflow
         // from multiplying probabilities over a long trajectory.
@@ -94,13 +105,13 @@ public:
   // Backward pass for the smoothed state probabilities and the scores
   // of the initial and transition probabilities.
   template<class StoreState>
-  void smooth(arma::mat& initial_scores, arma::mat& transition_scores,
+  void smooth(arma::mat& initial_scores, arma::cube& transition_scores,
               StoreState store_state) {
 
     if(!std::isfinite(loss)) Rcpp::stop("lhmm: non-finite likelihood.");
 
     initial_scores.set_size(Q, I);
-    transition_scores.zeros(I, I);
+    transition_scores.zeros(I, I, transition.n_slices);
     arma::vec backward(I), u(I);
     int start = 0;
 
@@ -121,8 +132,9 @@ public:
         if(s == start) {
           initial_scores.row(q) = w * u.t();
         } else {
-          transition_scores += w * u * forward.col(s - 1).t();
-          backward = transition.t() * u;
+          const arma::uword m = transition_at(s);
+          transition_scores.slice(m) += w * u * forward.col(s - 1).t();
+          backward = transition.slice(m).t() * u;
         }
 
       }
@@ -135,7 +147,8 @@ public:
 
   void G(arguments_optim& x) {
 
-    arma::mat initial_scores, transition_scores;
+    arma::mat initial_scores;
+    arma::cube transition_scores;
     smooth(initial_scores, transition_scores, [&](int k, double count) {
       x.grad(indices_classloglik(k)) -= count;
     });
@@ -149,15 +162,15 @@ public:
     if(!std::isfinite(loss)) Rcpp::stop("lhmm: non-finite likelihood.");
 
     arma::mat dclasses = arma::reshape(x.dtransparameters.elem(indices_classes), Q, I);
-    arma::mat dtransition = arma::reshape(
-      x.dtransparameters.elem(indices_transition), I, I);
+    arma::cube dtransition(I, I, transition.n_slices, arma::fill::none);
+    read_transitions(dtransition, x.dtransparameters);
     arma::mat dclassloglik = arma::reshape(
       x.dtransparameters.elem(indices_classloglik), S, I).t();
 
     arma::mat dforward(I, S);
     arma::vec dscale(S);
     arma::mat ddf_dclasses(Q, I, arma::fill::zeros);
-    arma::mat ddf_dtransition(I, I, arma::fill::zeros);
+    arma::cube ddf_dtransition(I, I, transition.n_slices, arma::fill::zeros);
     arma::vec predicted(I), dpredicted(I), dvalue(I);
     arma::vec backward(I), dbackward(I), u(I), du(I);
     int start = 0;
@@ -175,9 +188,10 @@ public:
           predicted = classes.row(q).t();
           dpredicted = dclasses.row(q).t();
         } else {
-          predicted = transition * forward.col(s - 1);
-          dpredicted = dtransition * forward.col(s - 1) +
-            transition * dforward.col(s - 1);
+          const arma::uword m = transition_at(s);
+          predicted = transition.slice(m) * forward.col(s - 1);
+          dpredicted = dtransition.slice(m) * forward.col(s - 1) +
+            transition.slice(m) * dforward.col(s - 1);
         }
 
         dvalue = emission.col(s) %
@@ -207,10 +221,11 @@ public:
         if(s == start) {
           ddf_dclasses.row(q) -= w * du.t();
         } else {
-          ddf_dtransition -= w *
+          const arma::uword m = transition_at(s);
+          ddf_dtransition.slice(m) -= w *
             (du * forward.col(s - 1).t() + u * dforward.col(s - 1).t());
-          dbackward = dtransition.t() * u + transition.t() * du;
-          backward = transition.t() * u;
+          dbackward = dtransition.slice(m).t() * u + transition.slice(m).t() * du;
+          backward = transition.slice(m).t() * u;
         }
 
       }
@@ -259,8 +274,21 @@ inline HMM* choose_lhmm(const Rcpp::List& estimator_setup) {
   if(S < 1 || I < 1 || indices.size() != 3 ||
      indices[0].n_elem != arma::uword(Q)*I ||
      indices[1].n_elem != arma::uword(S)*I ||
-     indices[2].n_elem != arma::uword(I)*I) {
-    Rcpp::stop("lhmm: expected indices of sizes Q*I, S*I, and I*I.");
+     indices[2].is_empty() || indices[2].n_elem % (arma::uword(I)*I) != 0) {
+    Rcpp::stop("lhmm: expected initial, emission and square transition probability blocks.");
+  }
+  const arma::uword n_transition = indices[2].n_elem / (arma::uword(I)*I);
+  arma::uvec transition_index;
+  if(estimator_setup.containsElementNamed("transition_index")) {
+    arma::vec index = estimator_setup["transition_index"];
+    if(index.n_elem != arma::uword(S) || !index.is_finite() ||
+       arma::any(index < 0) || arma::any(index >= n_transition) ||
+       arma::any(index != arma::floor(index))) {
+      Rcpp::stop("lhmm: invalid transition matrix index for an observation.");
+    }
+    if(n_transition > 1) transition_index = arma::conv_to<arma::uvec>::from(index);
+  } else if(n_transition != 1) {
+    Rcpp::stop("lhmm: multiple transition matrices require a transition index.");
   }
 
   arma::vec weights(lengths.n_elem, arma::fill::ones);
@@ -281,6 +309,8 @@ inline HMM* choose_lhmm(const Rcpp::List& estimator_setup) {
   myestimator->indices_classes = indices[0];
   myestimator->indices_classloglik = indices[1];
   myestimator->indices_transition = indices[2];
+  myestimator->transition_index = std::move(transition_index);
+  myestimator->transition.set_size(I, I, n_transition);
   myestimator->forward.set_size(I, S);
   myestimator->scale.set_size(S);
   myestimator->loglik_case.set_size(lengths.n_elem);

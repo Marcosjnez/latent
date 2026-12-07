@@ -40,12 +40,13 @@ public:
       weighted_states.set_size(indices_classloglik.n_elem);
     }
 
-    arma::mat initial_scores, transition_scores;
+    arma::mat initial_scores;
+    arma::cube transition_scores;
     smooth(initial_scores, transition_scores, [&](int k, double count) {
       weighted_states(k) = count;
     });
 
-    // Expected initial and transition counts, including trajectory weights.
+    // Freeze the weighted transition counts separately for each design row.
     weighted_counts = arma::join_cols(
       arma::vectorise(initial_scores % classes),
       arma::vectorise(transition_scores % transition));

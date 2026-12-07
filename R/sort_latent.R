@@ -223,8 +223,11 @@ sort_latent <- function(fit) {
       result[[part]][[nm]] <- x[, index, drop = FALSE]
     }
     if(!is.null(fit@dataList$lengths)) {
-      for(nm in intersect(c("transition", "logtransition"), names(result[[part]]))) {
-        result[[part]][[nm]] <- result[[part]][[nm]][index, index, drop = FALSE]
+      for(nm in intersect(c("transition", "logtransition", "transition_beta"), names(result[[part]]))) {
+        x <- result[[part]][[nm]]
+        result[[part]][[nm]] <- if(is.matrix(x)) x[index, index, drop = FALSE] else {
+          x[index, index, , drop = FALSE]
+        }
       }
     }
     # Covariance blocks have a class-specific name, not a class axis.

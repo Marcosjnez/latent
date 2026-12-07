@@ -6,7 +6,7 @@
 #'
 #' Estimate latent class models with continuous and categorical indicators, with
 #' optional covariates and distal outcomes. For repeated observations, estimate a
-#' hidden Markov model with a common transition matrix.
+#' hidden Markov model with constant or covariate-dependent transition probabilities.
 #'
 #' @description
 #' \code{lca()} estimates latent class models in which the measurement model may
@@ -23,7 +23,7 @@
 #'     covariates = NULL, outcomes = NULL, model = NULL, weights = NULL,
 #'     adjustment = "bk", classification = "modal", penalties = TRUE,
 #'     start = NULL, control = NULL, do.fit = TRUE, verbose = TRUE,
-#'     time = NULL, id = NULL, se = FALSE)
+#'     time = NULL, id = NULL, se = FALSE, transition = NULL)
 #'
 #' @param data A \code{data.frame} containing the observed variables. Variables
 #'   listed in \code{gaussian} and/or \code{multinomial} are used as indicators.
@@ -93,6 +93,8 @@
 #'   default initial values, allowing partial specification of starting values.
 #'   Use \code{start$transition} for a positive transition matrix whose columns
 #'   sum to one, or \code{start$logtransition} for its reference logits.
+#'   With a transition regression containing an intercept, these initialize the
+#'   intercepts. Use \code{start$transition_beta} to specify slopes as well.
 #' @param adjustment Character string selecting the estimation strategy when
 #'   \code{covariates} are supplied. Use \code{"none"} for one-step estimation,
 #'   \code{"bk"} for the Bakk--Kuha two-step method, or \code{"ml"} for the
@@ -127,6 +129,12 @@
 #'   latent class model is estimated.
 #' @param id Optional name of the trajectory variable. When \code{time} is
 #'   supplied and \code{id = NULL}, all observations form one trajectory.
+#' @param transition Optional one-sided formula for HMM transition probabilities,
+#'   for example \code{~ age11}. Each origin state has a multinomial logistic
+#'   regression for the destination state, with Class1 as the reference.
+#'   Predictors for the move from one visit to the next are taken from the
+#'   departing visit, as in \pkg{depmixS4}. \code{NULL} and \code{~ 1} use a
+#'   common transition matrix.
 #' @param se Logical. If \code{TRUE}, store the parameter covariance matrix
 #'   and standard errors in \code{@uncertainty}. Both adjustments propagate
 #'   uncertainty from the measurement model. The ML adjustment also accounts
@@ -184,7 +192,11 @@
 #' within a trajectory represents one transition, irrespective of the elapsed
 #' time. In \code{transition}, columns correspond to the previous state and rows
 #' to the next state. Use \code{model$logtransition} to constrain the transition
-#' logits. The first row is fixed to zero by default. Outcomes contribute at
+#' logits for a common matrix. With transition predictors,
+#' \code{model$transition_beta} and \code{start$transition_beta} specify
+#' coefficients indexed by destination state, origin state and design-matrix column.
+#' Standard R formula coding is used for factors and interactions. The first
+#' destination's coefficients are zero by default. Outcomes contribute at
 #' their observed times, conditional on the current state.
 #'
 #' Residual dependencies can be requested with covariance-style syntax in
@@ -295,6 +307,12 @@
 #' moves <- latInspect(fit_hmm, "posterior_transition", sort = FALSE)
 #' moves[["1"]][["0.5"]] # Subject 1, from 0.25 to 0.5 hours
 #' latInspect(fit_hmm, "posterior_transition", polish = TRUE)
+#'
+#' # Evaluate the transition matrix for a move starting at 2 hours
+#' fit_time <- lca(datasets::Indometh, nclasses = 2L, gaussian = "conc",
+#'                 time = "time", id = "Subject", transition = ~ time,
+#'                 control = list(opt = "em"))
+#' latInspect(fit_time, "transition", newdata = data.frame(time = 2), sort = FALSE)
 #' }
 #'
 #' @references
@@ -318,7 +336,8 @@ lca <- function(data,
                 verbose = TRUE,
                 time = NULL,
                 id = NULL,
-                se = FALSE) {
+                se = FALSE,
+                transition = NULL) {
 
   #### Check input arguments ####
 
@@ -343,6 +362,12 @@ lca <- function(data,
     trajectory <- match(ids, unique(ids))
     lengths <- tabulate(trajectory)
     temporal <- any(lengths > 1L)
+  }
+  if(!is.null(transition)) {
+    if(!inherits(transition, "formula") || length(transition) != 2L) {
+      stop("transition must be a one-sided formula, for example ~ age11.")
+    }
+    if(!temporal) stop("A transition formula requires repeated observations and a time variable.")
   }
   if(temporal) {
     if(missing(adjustment)) adjustment <- "none"
@@ -462,7 +487,7 @@ lca <- function(data,
                          adjustment = adjustment, classification = classification,
                          penalties = penalties, start = start,
                          control = control, do.fit = do.fit, verbose = verbose,
-                         time = time, id = id, se = se)
+                         time = time, id = id, se = se, transition = transition)
 
       names(result)[i] <- paste("nclasses=", nclasses[i], sep = "")
 
@@ -532,6 +557,7 @@ lca <- function(data,
   #### Store original call ####
 
   mc <- match.call(expand.dots = TRUE)
+  if(is.function(mc[[1L]])) mc[[1L]] <- quote(lca)
   if(!temporal) args <- mget(names(mc)[-1L], envir = environment(), inherits = FALSE)
 
   #### Create the dataList ####
@@ -575,6 +601,9 @@ lca <- function(data,
     dataList$inverse_ordering <- order(ordering)
     dataList$time <- time
     dataList$id <- id
+    if(!is.null(transition)) {
+      dataList <- .hmm_transition_setup(dataList, transition)
+    }
     dataList$npossible_patterns <- NA_real_
   } else {
     dataList$args <- args
@@ -582,8 +611,8 @@ lca <- function(data,
 
   #### Check control parameters ####
 
-  if(temporal && !is.null(start$transition)) {
-    A <- start$transition
+  if(temporal && !is.null(start[["transition"]])) {
+    A <- start[["transition"]]
     if(!is.null(start$logtransition)) {
       stop("Supply start$transition or start$logtransition, not both.")
     }
@@ -591,8 +620,26 @@ lca <- function(data,
        any(!is.finite(A) | A <= 0) || any(abs(colSums(A) - 1) > 1e-8)) {
       stop("start$transition must be a positive column-stochastic matrix.")
     }
+    states <- dataList$class_names
+    template <- matrix(NA_real_, nclasses, nclasses, dimnames = list(states, states))
+    A <- insert_partial_object(template, A, object_name = "transition")
     start$logtransition <- sweep(log(A), 2L, log(A[1L, ]), "-")
     start$transition <- NULL
+  }
+  if(!is.null(dataList$transition_design) && !is.null(start[["logtransition"]])) {
+    A <- start[["logtransition"]]
+    states <- dataList$class_names
+    if(!is.null(start$transition_beta) ||
+       !"(Intercept)" %in% colnames(dataList$transition_design)) {
+      stop("Specify start$transition_beta for this transition regression.")
+    }
+    if(!is.matrix(A) || !is.numeric(A) || !all(dim(A) == nclasses) || any(!is.finite(A))) {
+      stop("start$logtransition must be a finite matrix with one row and column per state.")
+    }
+    axes <- if(is.null(dimnames(A))) list(states, states) else dimnames(A)
+    start$transition_beta <- array(A, c(nclasses, nclasses, 1L),
+                                   dimnames = c(axes, list("(Intercept)")))
+    start$logtransition <- NULL
   }
 
   # Update and check control parameters:
@@ -986,6 +1033,10 @@ create_lca_model <- function(dataList, nclasses, model = NULL, control) {
   if(temporal && length(llca_models) > 0L) {
     stop("Multistage fitting is not yet implemented for temporal models.")
   }
+  if(!is.null(dataList$transition_design) &&
+     (!is.null(model[["logtransition"]]) || !is.null(model[["transition"]]))) {
+    stop("Use model$transition_beta to constrain transition regression coefficients.")
+  }
 
   pred_names <- colnames(design) # Names of intercept + predictors
 
@@ -1035,9 +1086,20 @@ create_lca_model <- function(dataList, nclasses, model = NULL, control) {
                    model_multinomial_lca(nclasses, dataList))
 
   if(temporal) {
-    for(nm in c("logtransition", "transition")) {
-      list_struct[[length(list_struct) + 1L]] <- list(name = nm, type = "matrix",
-        dim = c(nclasses, nclasses), rownames = class_names, colnames = class_names)
+    if(is.null(dataList$transition_design)) {
+      for(nm in c("logtransition", "transition")) {
+        list_struct[[length(list_struct) + 1L]] <- list(name = nm, type = "matrix",
+          dim = c(nclasses, nclasses), rownames = class_names, colnames = class_names)
+      }
+    } else {
+      X <- dataList$transition_design
+      states <- list(next_state = class_names, previous_state = class_names)
+      list_struct[[length(list_struct) + 1L]] <- list(name = "transition_beta", type = "array",
+        dim = c(nclasses, nclasses, ncol(X)), dimnames = c(states, list(term = colnames(X))))
+      for(nm in c("logtransition", "transition")) {
+        list_struct[[length(list_struct) + 1L]] <- list(name = nm, type = "array",
+          dim = c(nclasses, nclasses, nrow(X)), dimnames = c(states, list(pattern = rownames(X))))
+      }
     }
   }
 
@@ -1060,7 +1122,10 @@ create_lca_model <- function(dataList, nclasses, model = NULL, control) {
   # Model for multivariate gaussian items:
   param <- constraints_mvgaussian_lca(dataList, param, trans)
 
-  if(temporal) {
+  if(!is.null(trans$transition_beta)) {
+    param$transition_beta <- trans$transition_beta
+    param$transition_beta[1L, , ] <- "0"
+  } else if(temporal) {
     param$logtransition <- trans$logtransition
     param$logtransition[1L, ] <- "0"
   }
@@ -1149,7 +1214,23 @@ create_lca_modelInfo <- function(dataList, full_model, control) {
   }
 
   # Conditional likelihoods:
-  if(temporal) {
+  if(!is.null(trans$transition_beta)) {
+    # column_space multiplies X by a coefficient matrix with one column per
+    # destination/origin pair. Put the predictor and pattern axes first.
+    transforms[[k]] <- list(transform = "column_space",
+                            parameters_in = list(aperm(trans$transition_beta, c(3L, 1L, 2L))),
+                            parameters_out = list(aperm(trans$logtransition, c(3L, 1L, 2L))),
+                            extra = list(X = dataList$transition_design))
+    k <- k + 1L
+    for(s in seq_len(nrow(dataList$transition_design))) {
+      for(j in seq_len(nclasses)) {
+        transforms[[k]] <- list(transform = "softmax",
+                                parameters_in = list(trans$logtransition[, j, s]),
+                                parameters_out = list(trans$transition[, j, s]))
+        k <- k + 1L
+      }
+    }
+  } else if(temporal) {
     for(j in seq_len(nclasses)) {
       transforms[[k]] <- list(transform = "softmax",
                               parameters_in = list(trans$logtransition[, j]),
@@ -1179,6 +1260,9 @@ create_lca_modelInfo <- function(dataList, full_model, control) {
     likelihood_extra$lengths <- lengths
     likelihood_extra$weights <- trajectory_weights
     likelihood_extra$double_names <- "lhmm"
+    if(!is.null(dataList$transition_index)) {
+      likelihood_extra$transition_index <- dataList$transition_index - 1L
+    }
   }
 
   estimators[[G]] <- list(estimator = control$estimator,
@@ -2826,6 +2910,12 @@ expand_llca_models <- function(models) {
     # Start with a preference for remaining in the previous state.
     initial <- diag(2, dataList$nclasses)
     initial <- sweep(initial, 2L, initial[1L, ], "-")
+    if(!is.null(param$transition_beta)) {
+      initial_beta <- array(0, dim(param$transition_beta), dimnames(param$transition_beta))
+      if("(Intercept)" %in% colnames(dataList$transition_design)) {
+        initial_beta[, , "(Intercept)"] <- initial
+      }
+    }
   }
 
   for(i in 1:control$rstarts) {
@@ -2834,7 +2924,11 @@ expand_llca_models <- function(models) {
                          init_multinom[[i]],
                          init_gauss[[i]],
                          init_mvgauss[[i]])
-    if(!is.null(dataList$lengths)) init_param[[i]]$logtransition <- initial
+    if(!is.null(param$transition_beta)) {
+      init_param[[i]]$transition_beta <- initial_beta
+    } else if(!is.null(dataList$lengths)) {
+      init_param[[i]]$logtransition <- initial
+    }
 
     # Preserve the same order than in param:
     init_param[[i]] <- init_param[[i]][names(param)]

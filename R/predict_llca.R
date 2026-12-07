@@ -44,6 +44,9 @@
 #'
 #' For hidden Markov models, predictions are initial state probabilities.
 #' Each row of `new` supplies the covariates at the start of one trajectory.
+#' For a transition regression, use
+#' `latInspect(model, "transition", newdata = data.frame(age11 = 5))`
+#' to predict the transition matrix for the supplied predictor values.
 #'
 #' For an `"llcalist"` containing named measurement and structural fits, the
 #' measurement fit is skipped. For other collections containing both models with

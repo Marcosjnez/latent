@@ -647,6 +647,16 @@ combine_est_se <- function(est, se, digits = 2, merge = TRUE) {
                                           paste0(cls, se_suffix)))
 
     }
+    if(length(dim(E_object)) > 2L) {
+      dims <- dim(E_object)
+      axes <- dimnames(E_object)
+      if(!merge) {
+        dims <- c(dims, 2L)
+        if(is.null(axes)) axes <- vector("list", length(dim(E_object)))
+        axes <- c(axes, list(statistic = c("est", "se")))
+      }
+      result <- array(result, dims, axes)
+    }
 
     #### Result ####
 
@@ -806,6 +816,8 @@ combine_est_ci <- function(lower, est, upper, digits = 2, merge = TRUE) {
     if(est_is_vector) {
       result <- as.vector(result)
       names(result) <- names(E_object)
+    } else if(length(dim(E_object)) > 2L) {
+      result <- array(result, dim(E_object), dimnames(E_object))
     }
 
     #### Result ####
@@ -1071,11 +1083,31 @@ insert_partial_object <- function(X, Y, object_name = NULL) {
 
   }
 
-  #### Matrices ####
+  #### Arrays ####
 
-  if(length(dim(X)) != 2L) {
-    stop("Only vectors and matrices are currently supported.")
+  if(length(dim(X)) > 2L) {
+    if(length(dim(Y)) != length(dim(X))) {
+      stop("Object", object_label, " has the wrong number of dimensions.")
+    }
+    keep <- which(!is.na(Y))
+    indices <- arrayInd(keep, dim(Y))
+    for(k in seq_along(dim(X))) {
+      labels <- dimnames(Y)[[k]]
+      if(is.null(labels)) {
+        if(dim(Y)[k] != dim(X)[k]) stop("Partial array dimensions", object_label, " must have names.")
+      } else {
+        positions <- match(labels, dimnames(X)[[k]])
+        if(anyNA(positions) || anyDuplicated(labels)) {
+          stop("Unknown or duplicated dimension names in", object_label, ".")
+        }
+        indices[, k] <- positions[indices[, k]]
+      }
+    }
+    X[indices] <- Y[keep]
+    return(X)
   }
+
+  #### Matrices ####
 
   if(is.null(dim(Y)) || length(dim(Y)) != 2L) {
     stop("Object", object_label, " must be supplied as a matrix.")

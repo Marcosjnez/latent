@@ -12,7 +12,8 @@
   sort = TRUE,
   ...,
   fit = x,
-  polish = FALSE
+  polish = FALSE,
+  newdata = NULL
 )
 
 \method{latInspect}{llcalist}(
@@ -22,7 +23,8 @@
   sort = TRUE,
   ...,
   model = x,
-  polish = FALSE
+  polish = FALSE,
+  newdata = NULL
 )
 }
 \arguments{
@@ -78,9 +80,15 @@ values and aliases include:
   \item{\code{"convergence"}}{Optimizer convergence information.}
   \item{\code{"gradient"}}{Gradient diagnostics.}
   \item{\code{"timing"}, \code{"elapsed"}}{Elapsed optimization time.}
-  \item{\code{"initial"}, \code{"transition"}}{For a hidden Markov model,
-    the initial probabilities by trajectory or the common transition matrix.
-    In the transition matrix, columns are previous states and rows are next states.}
+  \item{\code{"initial"}}{Initial state probabilities by trajectory.}
+  \item{\code{"transition"}}{Fitted transition probabilities. Columns are
+    previous states and rows are next states. A homogeneous HMM returns
+    its common matrix. With transition predictors, the matrices are
+    grouped by trajectory ID and named by destination time. Supply
+    \code{newdata} to evaluate the matrix at specific predictor values.}
+  \item{\code{"transition_beta"}}{Transition logit coefficients in an
+    array indexed by destination state, origin state, and predictor.
+    The reference destination retains its original state identity.}
   \item{\code{"forward"}, \code{"filtered"}}{Filtered state probabilities
     conditional on the observations through the current time.}
   \item{\code{"backward"}}{Scaled likelihood of the future observations
@@ -112,10 +120,15 @@ reference class are retained, including in modal assignments.}
 
 \item{fit}{An object of class \code{"llca"} returned by \code{\link{lca}}.}
 
-\item{polish}{Logical. If TRUE, print \code{"transition"} with a heading
-for the shared matrix and \code{"posterior_transition"} with the ID and
-observation interval for each move. ID and time indexing, state order
-and numeric probabilities are preserved. Defaults to FALSE.}
+\item{polish}{Logical. If TRUE, print transition probabilities with a
+heading for the common matrix, the trajectory ID and observation
+interval, or the corresponding row of \code{newdata}. ID and time
+indexing, state order and numeric probabilities are preserved.}
+
+\item{newdata}{Optional data frame for \code{what = "transition"}.
+Supply one row per set of transition predictors, using the variable names
+in the fitted transition formula. One row returns a matrix. Multiple rows
+return a list of matrices named by the row names of \code{newdata}.}
 
 \item{model}{For the \code{"llcalist"} method, a collection containing
 \code{"llca"} and/or \code{"llca_sam"} model fits.}
@@ -146,9 +159,10 @@ lists named by trajectory ID, in order of first appearance. Without an ID
 column, the single trajectory is named \code{"1"}. Each initial probability
 matrix has one row. Within each trajectory, state probabilities are matrices
 with times as row names, and state assignments are vectors named by time,
-both in chronological order. \code{"transition"} gives the matrix shared
-by all trajectories, and
-\code{"classes"} averages them using trajectory weights. The class sizes in
+both in chronological order. Fitted transitions use the predictor values at
+the departure visit. The destination time labels each interval's matrix.
+\code{"classes"} averages initial state probabilities
+using trajectory weights. The class sizes in
 \code{"profile"} and the default state ordering use smoothed occupancy across
 all observations, with each trajectory weight applied to its observations.
 \code{"table"} returns the observations, marginal modal states, and smoothed

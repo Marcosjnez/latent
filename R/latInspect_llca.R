@@ -61,9 +61,15 @@
 #'     \item{\code{"convergence"}}{Optimizer convergence information.}
 #'     \item{\code{"gradient"}}{Gradient diagnostics.}
 #'     \item{\code{"timing"}, \code{"elapsed"}}{Elapsed optimization time.}
-#'     \item{\code{"initial"}, \code{"transition"}}{For a hidden Markov model,
-#'       the initial probabilities by trajectory or the common transition matrix.
-#'       In the transition matrix, columns are previous states and rows are next states.}
+#'     \item{\code{"initial"}}{Initial state probabilities by trajectory.}
+#'     \item{\code{"transition"}}{Fitted transition probabilities. Columns are
+#'       previous states and rows are next states. A homogeneous HMM returns
+#'       its common matrix. With transition predictors, the matrices are
+#'       grouped by trajectory ID and named by destination time. Supply
+#'       \code{newdata} to evaluate the matrix at specific predictor values.}
+#'     \item{\code{"transition_beta"}}{Transition logit coefficients in an
+#'       array indexed by destination state, origin state, and predictor.
+#'       The reference destination retains its original state identity.}
 #'     \item{\code{"forward"}, \code{"filtered"}}{Filtered state probabilities
 #'       conditional on the observations through the current time.}
 #'     \item{\code{"backward"}}{Scaled likelihood of the future observations
@@ -88,10 +94,14 @@
 #' @param digits Non-negative integer retained for compatibility with other
 #'   inspection methods. Numeric results are returned without rounding so they
 #'   can safely be used in subsequent computations.
-#' @param polish Logical. If TRUE, print \code{"transition"} with a heading
-#'   for the shared matrix and \code{"posterior_transition"} with the ID and
-#'   observation interval for each move. ID and time indexing, state order
-#'   and numeric probabilities are preserved. Defaults to FALSE.
+#' @param polish Logical. If TRUE, print transition probabilities with a
+#'   heading for the common matrix, the trajectory ID and observation
+#'   interval, or the corresponding row of \code{newdata}. ID and time
+#'   indexing, state order and numeric probabilities are preserved.
+#' @param newdata Optional data frame for \code{what = "transition"}.
+#'   Supply one row per set of transition predictors, using the variable names
+#'   in the fitted transition formula. One row returns a matrix. Multiple rows
+#'   return a list of matrices named by the row names of \code{newdata}.
 #'
 #' @details
 #' Posterior probabilities and log-likelihood contributions are stored
@@ -109,9 +119,10 @@
 #' column, the single trajectory is named \code{"1"}. Each initial probability
 #' matrix has one row. Within each trajectory, state probabilities are matrices
 #' with times as row names, and state assignments are vectors named by time,
-#' both in chronological order. \code{"transition"} gives the matrix shared
-#' by all trajectories, and
-#' \code{"classes"} averages them using trajectory weights. The class sizes in
+#' both in chronological order. Fitted transitions use the predictor values at
+#' the departure visit. The destination time labels each interval's matrix.
+#' \code{"classes"} averages initial state probabilities
+#' using trajectory weights. The class sizes in
 #' \code{"profile"} and the default state ordering use smoothed occupancy across
 #' all observations, with each trajectory weight applied to its observations.
 #' \code{"table"} returns the observations, marginal modal states, and smoothed
@@ -136,7 +147,8 @@
 #' @export
 latInspect.llca <- function(x,
                             what = "profile",
-                            digits = 4L, sort = TRUE, ..., fit = x, polish = FALSE) {
+                            digits = 4L, sort = TRUE, ..., fit = x, polish = FALSE,
+                            newdata = NULL) {
   if(!missing(fit) && !missing(x)) return(.match_legacy_model("fit"))
 
   #### Check inputs ####
@@ -166,6 +178,9 @@ latInspect.llca <- function(x,
     stop("sort must be TRUE or FALSE.")
   }
   what <- tolower(what)
+  if(!is.null(newdata) && what != "transition") {
+    stop("newdata is only available for what = 'transition'.")
+  }
   if(what %in% c("est", "estimates", "parameters", "fixed", "structures", "param",
                  "trans", "labels", "transparameters", "transformed_pars", "se",
                  "standard.errors", "standard_errors", "vcov", "covariance",
@@ -253,7 +268,7 @@ latInspect.llca <- function(x,
 
   what <- switch(what, filtered = "forward", smoothed = "posterior", what)
   if(!temporal && what %in% c("forward", "backward", "viterbi",
-                              "posterior_transition", "transition", "initial")) {
+                              "posterior_transition", "transition", "transition_beta", "initial")) {
     stop("This request requires a temporal model.")
   }
   if(what == "viterbi") {
@@ -296,9 +311,15 @@ latInspect.llca <- function(x,
     return(result)
   }
   if(what == "transition") {
-    result <- fit@transformed_pars$transition[class_ids, class_ids, drop = FALSE]
-    if(polish) class(result) <- c("latent_transitions", class(result))
-    return(result)
+    return(.hmm_transition_output(fit, class_ids, newdata, polish))
+  }
+  if(what == "transition_beta") {
+    B <- fit@transformed_pars$transition_beta
+    if(is.null(B)) {
+      logits <- fit@transformed_pars$logtransition
+      B <- array(logits, c(dim(logits), 1L), dimnames = c(dimnames(logits), list("(Intercept)")))
+    }
+    return(B[class_ids, class_ids, , drop = FALSE])
   }
   if(need_posterior) {
     expanded <- if(temporal) rows else d$short2full
@@ -505,13 +526,16 @@ latInspect.llca <- function(x,
   if(is.null(d$lengths)) {
     return(colSums(priors[, index, drop = FALSE] * d$pattern_weights) / sum(d$pattern_weights))
   }
+  matrices <- .hmm_transition_matrices(fit)
+  transition_index <- d$transition_index
+  if(is.null(transition_index)) transition_index <- rep.int(1L, nrow(d$data))
   total <- numeric(ncol(priors))
   for(q in seq_along(d$lengths)) {
     p <- priors[q, ]
     mass <- p
     if(d$lengths[q] > 1L) {
       for(t in seq_len(d$lengths[q] - 1L)) {
-        p <- as.numeric(fit@transformed_pars$transition %*% p)
+        p <- as.numeric(matrices[[transition_index[d$initial_rows[q] + t]]] %*% p)
         mass <- mass + p
       }
     }
@@ -588,7 +612,8 @@ latInspect.llca <- function(x,
 #' @export
 latInspect.llcalist <- function(x,
                                 what = "profile",
-                                digits = 4L, sort = TRUE, ..., model = x, polish = FALSE) {
+                                digits = 4L, sort = TRUE, ..., model = x, polish = FALSE,
+                                newdata = NULL) {
   if(!missing(model) && !missing(x)) return(.match_legacy_model("model"))
 
   if(!inherits(model, "llcalist")) {
@@ -600,7 +625,7 @@ latInspect.llcalist <- function(x,
   }
 
   result <- lapply(model, FUN = latInspect, what = what, digits = digits, sort = sort,
-                   polish = polish, ...)
+                   polish = polish, newdata = newdata, ...)
 
   class(result) <- "latInspect.llcalist"
 
