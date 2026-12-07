@@ -16,7 +16,8 @@ latInspect(
   sort = TRUE,
   ...,
   fit = x,
-  polish = FALSE
+  polish = FALSE,
+  newdata = NULL
 )
 
 # S3 method for class 'llcalist'
@@ -27,7 +28,8 @@ latInspect(
   sort = TRUE,
   ...,
   model = x,
-  polish = FALSE
+  polish = FALSE,
+  newdata = NULL
 )
 ```
 
@@ -150,11 +152,23 @@ latInspect(
 
   :   Elapsed optimization time.
 
-  `"initial"`, `"transition"`
+  `"initial"`
 
-  :   For a hidden Markov model, the initial probabilities by trajectory
-      or the common transition matrix. In the transition matrix, columns
-      are previous states and rows are next states.
+  :   Initial state probabilities by trajectory.
+
+  `"transition"`
+
+  :   Fitted transition probabilities. Columns are previous states and
+      rows are next states. A homogeneous HMM returns its common matrix.
+      With transition predictors, the matrices are grouped by trajectory
+      ID and named by destination time. Supply `newdata` to evaluate the
+      matrix at specific predictor values.
+
+  `"transition_beta"`
+
+  :   Transition logit coefficients in an array indexed by destination
+      state, origin state, and predictor. The reference destination
+      retains its original state identity.
 
   `"forward"`, `"filtered"`
 
@@ -215,10 +229,17 @@ latInspect(
 
 - polish:
 
-  Logical. If TRUE, print `"transition"` with a heading for the shared
-  matrix and `"posterior_transition"` with the ID and observation
-  interval for each move. ID and time indexing, state order and numeric
-  probabilities are preserved. Defaults to FALSE.
+  Logical. If TRUE, print transition probabilities with a heading for
+  the common matrix, the trajectory ID and observation interval, or the
+  corresponding row of `newdata`. ID and time indexing, state order and
+  numeric probabilities are preserved.
+
+- newdata:
+
+  Optional data frame for `what = "transition"`. Supply one row per set
+  of transition predictors, using the variable names in the fitted
+  transition formula. One row returns a matrix. Multiple rows return a
+  list of matrices named by the row names of `newdata`.
 
 - model:
 
@@ -247,14 +268,16 @@ trajectory ID, in order of first appearance. Without an ID column, the
 single trajectory is named `"1"`. Each initial probability matrix has
 one row. Within each trajectory, state probabilities are matrices with
 times as row names, and state assignments are vectors named by time,
-both in chronological order. `"transition"` gives the matrix shared by
-all trajectories, and `"classes"` averages them using trajectory
-weights. The class sizes in `"profile"` and the default state ordering
-use smoothed occupancy across all observations, with each trajectory
-weight applied to its observations. `"table"` returns the observations,
-marginal modal states, and smoothed probabilities in original input row
-order. The modal state at each time can differ from the Viterbi path.
-Use `sort = FALSE` to keep the state order from estimation.
+both in chronological order. Fitted transitions use the predictor values
+at the departure visit. The destination time labels each interval's
+matrix. `"classes"` averages initial state probabilities using
+trajectory weights. The class sizes in `"profile"` and the default state
+ordering use smoothed occupancy across all observations, with each
+trajectory weight applied to its observations. `"table"` returns the
+observations, marginal modal states, and smoothed probabilities in
+original input row order. The modal state at each time can differ from
+the Viterbi path. Use `sort = FALSE` to keep the state order from
+estimation.
 
 Gaussian item matrices are read by row name, using `"mean"` and
 `"stdv"`. Multinomial item matrices are assumed to contain probabilities

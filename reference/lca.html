@@ -100,7 +100,7 @@ values to <code>nclasses</code>.</p>
 <span>    covariates <span class="op">=</span> <span class="cn">NULL</span>, outcomes <span class="op">=</span> <span class="cn">NULL</span>, model <span class="op">=</span> <span class="cn">NULL</span>, weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>    adjustment <span class="op">=</span> <span class="st">"bk"</span>, classification <span class="op">=</span> <span class="st">"modal"</span>, penalties <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    start <span class="op">=</span> <span class="cn">NULL</span>, control <span class="op">=</span> <span class="cn">NULL</span>, do.fit <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    time <span class="op">=</span> <span class="cn">NULL</span>, id <span class="op">=</span> <span class="cn">NULL</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span>    time <span class="op">=</span> <span class="cn">NULL</span>, id <span class="op">=</span> <span class="cn">NULL</span>, se <span class="op">=</span> <span class="cn">FALSE</span>, transition <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -217,7 +217,9 @@ Sigma = list(alpha = 1))</code>. The <code>beta</code> block may also contain
 to parameter blocks in the model. Supplied values replace the corresponding
 default initial values, allowing partial specification of starting values.
 Use <code>start$transition</code> for a positive transition matrix whose columns
-sum to one, or <code>start$logtransition</code> for its reference logits.</p></dd>
+sum to one, or <code>start$logtransition</code> for its reference logits.
+With a transition regression containing an intercept, these initialize the
+intercepts. Use <code>start$transition_beta</code> to specify slopes as well.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -265,6 +267,15 @@ supplied and <code>id = NULL</code>, all observations form one trajectory.</p></
 and standard errors in <code>@uncertainty</code>. Both adjustments propagate
 uncertainty from the measurement model. The ML adjustment also accounts
 for estimating the classification-error matrix on the same observations.</p></dd>
+
+
+<dt id="arg-transition">transition<a class="anchor" aria-label="anchor" href="#arg-transition"></a></dt>
+<dd><p>Optional one-sided formula for HMM transition probabilities,
+for example <code>~ age11</code>. Each origin state has a multinomial logistic
+regression for the destination state, with Class1 as the reference.
+Predictors for the move from one visit to the next are taken from the
+departing visit, as in <span class="pkg">depmixS4</span>. <code>NULL</code> and <code>~ 1</code> use a
+common transition matrix.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -325,7 +336,7 @@ returned with class <code>"llcalist"</code>.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Estimate latent class models with continuous and categorical indicators, with
 optional covariates and distal outcomes. For repeated observations, estimate a
-hidden Markov model with a common transition matrix.</p>
+hidden Markov model with constant or covariate-dependent transition probabilities.</p>
 
 <p>The measurement model is defined by the variables supplied through
 <code>gaussian</code> and <code>multinomial</code>. Variables not listed there are ignored
@@ -371,7 +382,11 @@ through <code>weights</code>, they are incorporated into the pattern weights.</p
 within a trajectory represents one transition, irrespective of the elapsed
 time. In <code>transition</code>, columns correspond to the previous state and rows
 to the next state. Use <code>model$logtransition</code> to constrain the transition
-logits. The first row is fixed to zero by default. Outcomes contribute at
+logits for a common matrix. With transition predictors,
+<code>model$transition_beta</code> and <code>start$transition_beta</code> specify
+coefficients indexed by destination state, origin state and design-matrix column.
+Standard R formula coding is used for factors and interactions. The first
+destination's coefficients are zero by default. Outcomes contribute at
 their observed times, conditional on the current state.</p>
 <p>Residual dependencies can be requested with covariance-style syntax in
 <code>model</code>. For Gaussian indicators, terms such as <code>"y1 ~~ y2"</code>
@@ -449,6 +464,12 @@ likelihood.</p>
 <span class="r-in"><span><span class="va">moves</span> <span class="op">&lt;-</span> <span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit_hmm</span>, <span class="st">"posterior_transition"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">moves</span><span class="op">[[</span><span class="st">"1"</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"0.5"</span><span class="op">]</span><span class="op">]</span> <span class="co"># Subject 1, from 0.25 to 0.5 hours</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit_hmm</span>, <span class="st">"posterior_transition"</span>, polish <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Evaluate the transition matrix for a move starting at 2 hours</span></span></span>
+<span class="r-in"><span><span class="va">fit_time</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span><span class="fu">datasets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/datasets/Indometh.html" class="external-link">Indometh</a></span>, nclasses <span class="op">=</span> <span class="fl">2L</span>, gaussian <span class="op">=</span> <span class="st">"conc"</span>,</span></span>
+<span class="r-in"><span>                time <span class="op">=</span> <span class="st">"time"</span>, id <span class="op">=</span> <span class="st">"Subject"</span>, transition <span class="op">=</span> <span class="op">~</span> <span class="va">time</span>,</span></span>
+<span class="r-in"><span>                control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>opt <span class="op">=</span> <span class="st">"em"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit_time</span>, <span class="st">"transition"</span>, newdata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

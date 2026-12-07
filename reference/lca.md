@@ -16,7 +16,7 @@ lca(data, nclasses = 1L, gaussian = NULL, multinomial = NULL,
     covariates = NULL, outcomes = NULL, model = NULL, weights = NULL,
     adjustment = "bk", classification = "modal", penalties = TRUE,
     start = NULL, control = NULL, do.fit = TRUE, verbose = TRUE,
-    time = NULL, id = NULL, se = FALSE)
+    time = NULL, id = NULL, se = FALSE, transition = NULL)
 ```
 
 ## Arguments
@@ -134,7 +134,9 @@ lca(data, nclasses = 1L, gaussian = NULL, multinomial = NULL,
   corresponding default initial values, allowing partial specification
   of starting values. Use `start$transition` for a positive transition
   matrix whose columns sum to one, or `start$logtransition` for its
-  reference logits.
+  reference logits. With a transition regression containing an
+  intercept, these initialize the intercepts. Use
+  `start$transition_beta` to specify slopes as well.
 
 - control:
 
@@ -180,6 +182,15 @@ lca(data, nclasses = 1L, gaussian = NULL, multinomial = NULL,
   errors in `@uncertainty`. Both adjustments propagate uncertainty from
   the measurement model. The ML adjustment also accounts for estimating
   the classification-error matrix on the same observations.
+
+- transition:
+
+  Optional one-sided formula for HMM transition probabilities, for
+  example `~ age11`. Each origin state has a multinomial logistic
+  regression for the destination state, with Class1 as the reference.
+  Predictors for the move from one visit to the next are taken from the
+  departing visit, as in depmixS4. `NULL` and `~ 1` use a common
+  transition matrix.
 
 ## Value
 
@@ -251,7 +262,8 @@ returned with class `"llcalist"`.
 
 Estimate latent class models with continuous and categorical indicators,
 with optional covariates and distal outcomes. For repeated observations,
-estimate a hidden Markov model with a common transition matrix.
+estimate a hidden Markov model with constant or covariate-dependent
+transition probabilities.
 
 The measurement model is defined by the variables supplied through
 `gaussian` and `multinomial`. Variables not listed there are ignored by
@@ -305,9 +317,12 @@ Temporal models retain all observations. Each adjacent pair of
 observations within a trajectory represents one transition, irrespective
 of the elapsed time. In `transition`, columns correspond to the previous
 state and rows to the next state. Use `model$logtransition` to constrain
-the transition logits. The first row is fixed to zero by default.
-Outcomes contribute at their observed times, conditional on the current
-state.
+the transition logits for a common matrix. With transition predictors,
+`model$transition_beta` and `start$transition_beta` specify coefficients
+indexed by destination state, origin state and design-matrix column.
+Standard R formula coding is used for factors and interactions. The
+first destination's coefficients are zero by default. Outcomes
+contribute at their observed times, conditional on the current state.
 
 Residual dependencies can be requested with covariance-style syntax in
 `model`. For Gaussian indicators, terms such as `"y1 ~~ y2"` define
@@ -386,5 +401,11 @@ smoothed[["1"]] # Subject 1, with one row per observation time
 moves <- latInspect(fit_hmm, "posterior_transition", sort = FALSE)
 moves[["1"]][["0.5"]] # Subject 1, from 0.25 to 0.5 hours
 latInspect(fit_hmm, "posterior_transition", polish = TRUE)
+
+# Evaluate the transition matrix for a move starting at 2 hours
+fit_time <- lca(datasets::Indometh, nclasses = 2L, gaussian = "conc",
+                time = "time", id = "Subject", transition = ~ time,
+                control = list(opt = "em"))
+latInspect(fit_time, "transition", newdata = data.frame(time = 2), sort = FALSE)
 } # }
 ```
