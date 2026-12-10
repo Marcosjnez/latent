@@ -38,8 +38,8 @@ fit <- lefa(data = scores,
             # positive = TRUE,
             # penalties = list(logdet = list(w = 0.001)),
             # do.fit = FALSE,
-            control = list(rstarts = 10L, se_method = "KKT"),
-            rotation.control = list(rstarts = 10L, se_method = "KKT"),
+            control.efa = list(rstarts = 10L, se_method = "KKT"),
+            control.rotation = list(rstarts = 10L, se_method = "KKT"),
             se = TRUE)
 
 #### KKT vs Riemannian Hessian ####

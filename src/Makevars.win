@@ -13,7 +13,9 @@
 
 #CXX_STD=CXX11
 PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
-# The Windows debug build of functions.cpp exceeds the standard COFF section limit.
-PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS) -Wa,-mbig-obj
+PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS)
 PKG_CPPFLAGS = -DARMA_64BIT_WORD
+
+# Debug builds of functions.cpp can exceed the standard COFF section limit.
+functions-CPPFLAGS = $(if $(filter -O0 -Og -g%,$(CXXFLAGS)),-Xassembler -mbig-obj)
 

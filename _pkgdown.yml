@@ -15,72 +15,22 @@ template:
   assets:
     - pkgdown/extra.css
 
-# Sidebar structure
 navbar:
   structure:
-    left:
-      - home
-      - documentation
-      - articles
-      - tutorials
-      - estimators
-      - transformations
-      - manifolds
-      - optimizers
-
+    left: [home, reference, articles]
   components:
     articles:
       text: Articles
       menu:
-        - text: The Latent Class model
-          href: articles/lca_article.html
-        - text: The Confirmatory Factor model
-          href: articles/cfa_article.html
-        - text: The Exploratory Factor model
-          href: articles/efa_article.html
-
-    tutorials:
-      text: Tutorials
-      menu:
-        - text: Latent Class Analysis
-          href: articles/lca_tutorial.html
-        - text: Confirmatory Factor Analysis
-          href: articles/cfa_tutorial.html
-        - text: Exploratory Factor Analysis
-          href: articles/efa_tutorial.html
-
-    estimators:
-      text: Estimators
-      menu:
-        - text: Likelihoods
-          href: articles/lca_tutorial.html
-        - text: Loss functions
-          href: articles/efa_tutorial.html
-        - text: Regularization/Penalties
-          href: articles/efa_tutorial.html
-
-    transformations:
-      text: Transformations
-      menu:
-        - text: Vectors
-          href: articles/lca_tutorial.html
-        - text: Matrices
-          href: articles/cfa_tutorial.html
-
-    manifolds:
-      text: Manifolds
-      menu:
-        - text: Vectors
-          href: articles/lca_tutorial.html
-        - text: Matrices
-          href: articles/lca_tutorial.html
-
-    optimizers:
-      text: Optimizers
-      menu:
-        - text: First-order
-          href: articles/lca_tutorial.html
-        - text: Second-order
-          href: articles/lca_tutorial.html
-        - text: Step-size selection
-          href: articles/cfa_tutorial.html
+        - text: Fitting pipeline
+          href: articles/pipeline.html
+        - text: Manifolds
+          href: articles/manifolds/manifolds.html
+        - text: Transformations
+          href: articles/transformations/transformations.html
+        - text: Estimators
+          href: articles/estimators/estimators.html
+        - text: Optimization methods
+          href: articles/optimization/optimization.html
+        - text: Standard errors
+          href: articles/vcov.html

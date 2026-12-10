@@ -2,7 +2,6 @@ Package: latent
 Type: Package
 Title: An R Package for Latent Variable Modeling
 Version: 0.1.0
-Date: 2026-08-21
 Description: Fit measurement models with discrete or continuous latent variables.
 Authors@R: c(
     person("Marcos", "Jiménez", role = c("aut", "cre"),
