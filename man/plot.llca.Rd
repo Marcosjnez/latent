@@ -55,17 +55,10 @@ are displayed in forest-plot form. Use \code{what = "OR"} for odds ratios or
 \code{what = "log"} for log odds ratios.
 }
 \examples{
-\dontrun{
-fit <- lca(data = gss82, nclasses = 3,
-           multinomial = c("PURPOSE", "ACCURACY"))
-plot(fit)
-plot(fit, type = "multinomial", bw = TRUE)
-
-structural_fit <- lca(data = gss82, nclasses = 3,
-                      multinomial = c("PURPOSE", "ACCURACY"),
-                      covariates = c("RACE", "SEX"))[["structural"]]
-plot(structural_fit, type = "coefficients", what = "OR",
-     effects = "coding", predictors = "RACE")
-}
+set.seed(17)
+fit <- lca(gss82, nclasses = 2L,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+plot(fit, type = "multinomial", variables = c("PURPOSE", "ACCURACY"))
 
 }

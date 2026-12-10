@@ -25,3 +25,19 @@ A named numeric vector containing model dimensions and fit
 \description{
 Fit Indices for Exploratory Factor Analysis
 }
+\details{
+The change of factor axes preserves the common covariance
+\eqn{\Lambda\Phi\Lambda^\top}{Lambda Phi Lambda'}. Consequently the
+discrepancy computed from the observed and fitted moments is unchanged.
+To compare the extraction of different numbers of factors use
+\code{getfit()}. For the value of the rotation criterion itself use
+\code{latInspect(fit, "rotation.loss")}.
+}
+\examples{
+set.seed(1)
+items <- HolzingerSwineford1939[paste0("x", 1:6)]
+fit <- lefa(data = items, nfactors = 2L, se = FALSE)
+getfit(fit)[c("chisq", "dof", "srmr")]
+getfit(latInspect(fit, "efa"))[c("chisq", "dof", "srmr")]
+
+}

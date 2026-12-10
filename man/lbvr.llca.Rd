@@ -22,7 +22,7 @@ An object of class \code{"lbvr"}, consisting of a list with the
   \item{residual_matrix}{A symmetric matrix containing the standardized
     pairwise diagnostic.}
   \item{raw_residual_matrix}{A symmetric matrix containing the raw residual
-    score. Mixed Gaussian-multinomial pairs contain \code{NA_real_}.}
+    score for the pair's indicator types.}
   \item{pvalue_matrix}{A symmetric matrix containing the corresponding
     p-values.}
   \item{r_mat}{A symmetric matrix containing the correlation-like effect
@@ -30,7 +30,7 @@ An object of class \code{"lbvr"}, consisting of a list with the
   \item{rmsr}{The root mean square of the upper-triangular values of
     \code{r_mat}.}
   \item{res_tab}{A data frame with one row per indicator pair and columns
-    \code{pair}, \code{residual}, \code{statistic}, \code{p_value},
+    \code{pair}, \code{raw_residual}, \code{statistic}, \code{p_value},
     \code{r}, \code{var_types}, and \code{test}. Rows are ordered by the
     absolute value of \code{r}.}
 }
@@ -51,26 +51,44 @@ obtained with the LatentGold-style score calculation implemented in
 
 For two multinomial indicators, the function compares the observed
 cross-classification table with the model-implied table. It reports the
-maximum absolute standardized residual, its chi-squared p-value, the
+maximum absolute standardized residual, the overall Pearson chi-squared p-value, the
 difference between the observed and expected Cramer's V values, and the raw
 residual score used by the package.
 
 For a Gaussian and a multinomial indicator, the function reports the maximum
 absolute category-specific Z-score of the Gaussian residuals, the p-value
-from the ANOVA calculation, and eta as a correlation-like effect size. A raw
-residual is not defined for these mixed pairs and is returned as
-\code{NA_real_}.
+from a one-way ANOVA, and its correlation ratio \eqn{\eta}. For
+\eqn{n} pairwise complete observations and \eqn{L} observed categories,
+the raw score is \eqn{n\eta^2/(L-1)} when defined.
 
 Indicator pairs already included as residual dependencies in the fitted model
 are assigned a residual of zero, a p-value of one, and an effect size of zero.
 }
-\examples{
-\dontrun{
-fit <- lca(data = gss82, nclasses = 3L,
-           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
+\section{Calculating the residuals}{
 
+For a Gaussian indicator \eqn{j}, the case-level residual is
+\eqn{e_{ij}=y_{ij}-\sum_k r_{ik}\mu_{jk}}, where \eqn{r_{ik}} is the
+posterior probability of class \eqn{k}. A continuous pair is summarized
+by the sample correlation of its two residual vectors.
+
+For two categorical indicators let \eqn{P} and \eqn{Q} have response
+categories as rows and classes as columns. With \eqn{n} complete pairs
+and mean fitted prior proportions \eqn{\pi}, the expected table under
+local independence is
+\deqn{E=nP\,\mathrm{diag}(\pi)\,Q^\top.}{E = n P diag(prior) t(Q).}
+The largest absolute cell residual summarizes the worst discrepancy.
+The p-value uses the sum of all squared Pearson cell residuals.
+The observed tables and residual correlations count retained rows.
+The model's averaging of prior class proportions uses the fitted weights.
+These pairwise diagnostics are implemented for cross-sectional models.
+}
+
+\examples{
+set.seed(17)
+fit <- lca(gss82, nclasses = 2L,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
 residuals <- lbvr(fit)
 residuals$res_tab
-}
 
 }

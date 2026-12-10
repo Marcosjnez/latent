@@ -27,6 +27,19 @@ A named numeric vector containing model dimensions and available fit
 Fit Indices for CFA Models
 }
 \details{
+For likelihood fits, let \eqn{\ell} and \eqn{\ell_s} be the
+fitted and saturated log likelihoods. The model statistic is
+\eqn{2(\ell_s-\ell)}{2 * (logLik_saturated - logLik_model)}. The
+information criteria are \eqn{-2\ell+2k}{-2 * logLik + 2 * k} and
+\eqn{-2\ell+k\log N}{-2 * logLik + k * log(N)}, with parameter count
+\eqn{k} and total sample size \eqn{N}. With least squares the reported
+chi-square uses twice the sample size times the fitted discrepancy.
+CFI compares excess discrepancy above the model degrees of freedom to
+that of the independence model. RMSEA expresses excess discrepancy per
+degree of freedom on a sample-size-adjusted scale. SRMR takes the square
+root of the mean squared standardized covariance residual, using one
+triangle including the diagonal.
+
 For conditional ML, AIC and BIC count the unrestricted response
   intercepts even when they are profiled out with \code{meanstructure = FALSE}.
   The reported \code{npar} counts the parameters estimated by the optimizer.
@@ -35,4 +48,10 @@ For conditional ML, AIC and BIC count the unrestricted response
   Conditional ULS and DWLS report the unadjusted test statistic. The
   independence model estimates the response regressions and fixes the
   off-diagonal residual covariances to zero.
+}
+\examples{
+fit <- lcfa(data = HolzingerSwineford1939,
+            model = "visual =~ x1 + x2 + x3 + x4", se = FALSE)
+getfit(fit)[c("chisq", "dof", "rmsea", "srmr")]
+
 }

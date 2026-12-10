@@ -46,23 +46,35 @@ frequencies, but only one global mean vector and covariance matrix are
 estimated per substantive group.
 }
 \details{
-For every missingness pattern \eqn{r}, the likelihood contribution is
-evaluated from the pattern frequency, mean vector, and covariance matrix.
-The covariance matrix uses the maximum-likelihood divisor \eqn{n_r}; for a
-singleton pattern it is the zero matrix.
+Within a group, an observation is modeled as multivariate normal with
+mean vector \eqn{\mu} and covariance matrix \eqn{\Sigma}. A person
+contributes only the marginal density of their observed variables.
+Consider a missingness pattern with \eqn{p} observed variables and
+\eqn{n} rows. Write \eqn{V} for the corresponding submatrix of
+\eqn{\Sigma} and \eqn{d} for the difference between the pattern mean and
+the corresponding subvector of \eqn{\mu}. If \eqn{S} is the covariance of
+those rows with divisor \eqn{n}, their contribution to the loss is
+\deqn{\frac{n}{2}\left[p\log(2\pi)+\log|V|+
+       \mathrm{tr}(V^{-1}S)+d^\top V^{-1}d\right].}{
+       n/2 * (p log(2 pi) + log det(V) + trace(inv(V) S) + t(d) inv(V) d).}
+A singleton pattern has \eqn{S=0}. In a complete group this gives the
+ordinary sample mean and the covariance matrix with divisor \eqn{n}.
 
-The optimized objective is the total negative observed-data log-likelihood.
-Pattern means and covariance matrices are fixed transformed parameters, so
-the information covariance is the inverse Hessian on its natural
-finite-sample scale.
+The objective sums these losses over patterns and groups. Each group has
+its own moments. A row missing all its modeled variables is omitted.
+Within each group, every variable needs at least two observations and
+positive observed variance, and every pair must be observed together at
+least once. Standard errors are based on the inverse Hessian of the summed
+negative log likelihood, treating the observed pattern statistics as data.
 }
 \examples{
-\dontrun{
-X <- HolzingerSwineford1939[, paste0("x", 1:9)]
-X$x1[1:20] <- NA
+X <- HolzingerSwineford1939[c("x1", "x2", "x3")]
+X$x1[1:10] <- NA
 fit <- lmvnorm(X)
 fit@transformed_pars$means
 fit@transformed_pars$S
+fit@uncertainty$se
 }
-
+\seealso{
+\code{\link{lmean}}, \code{\link{lpearson}}, \code{\link{lcfa}}
 }

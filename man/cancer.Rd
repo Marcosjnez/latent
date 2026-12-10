@@ -3,7 +3,7 @@
 \docType{data}
 \name{cancer}
 \alias{cancer}
-\title{Example dataset: cancer}
+\title{Clinical indicators in a prostate cancer example}
 \format{
 A data frame with 475 rows and 13 variables:
 \describe{
@@ -12,16 +12,20 @@ A data frame with 475 rows and 13 variables:
   \item{SystolicBloodPressure, DiastolicBloodPressure}{Blood pressure measurements.}
   \item{SerumHaemoglobin, SerumProstaticAcidPhosphatase}{Serum measurements.}
   \item{SizePrimaryTumor, TumorStage}{Primary tumor size and stage.}
-  \item{BoneMethasatases, Covariate_BoneMethasatases}{Bone metastasis indicator and corresponding covariate.}
+  \item{BoneMethasatases, Covariate_BoneMethasatases}{Two identical copies
+    of the bone metastasis indicator, both coded 1 or 2.}
 }
-}
-\source{
-Generated example
 }
 \usage{
 cancer
 }
 \description{
-A dataset with 475 rows and 13 columns.
+Clinical measurements and coded indicators for 475 patients. The
+continuous measurements and categorical indicators can be used together
+in a latent class model.
+}
+\examples{
+with(cancer, table(PerformanceRating, BoneMethasatases))
+colMeans(cancer[c("Age", "WeightIndex")])
 }
 \keyword{datasets}

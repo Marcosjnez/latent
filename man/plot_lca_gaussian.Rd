@@ -57,3 +57,9 @@ multivariate-Gaussian indicators using base R graphics.
 A separate panel is drawn for every latent class. Error bars represent one
 class-specific standard deviation below and above each mean.
 }
+\examples{
+profile <- data.frame(variable = "score", class = c("A", "B"),
+                      mean = c(2, 5), sd = c(1.0, 1.2))
+plot_lca_gaussian(profile)
+
+}

@@ -6,42 +6,46 @@
 #'
 #' Computes various classification diagnostics from a fitted latent class model.
 #'
-#' @param x An object of class `"llca"` from the \pkg{latent} package.
+#' @param x An object of class \code{"llca"} from the \pkg{latent} package.
 #' @param digits Number of decimal places to use for rounding (default = 4).
 #' @param type Character vector specifying which diagnostics to compute.
 #'   Available options:
 #'   \itemize{
-#'     \item \code{"Entropy"} – Entropy‑based R² (classification uncertainty).
-#'     \item \code{"AvePP"} – Average posterior probability for each class.
-#'     \item \code{"OCC"} – Odds of Correct Classification.
-#'     \item \code{"Overall.Misclassification"} – Overall misclassification rate.
-#'     \item \code{"Misclassification.per.class"} – Misclassification rate per true class.
-#'     \item \code{"Sum.Posterior"} – Class proportions based on posterior sums.
-#'     \item \code{"Sum.Mostlikely"} – Class proportions based on modal assignment.
-#'     \item \code{"Mostlikely.Class"} – Classification probabilities (true × assigned).
-#'     \item \code{"Avg.Mostlikely"} – Average posterior probabilities by assigned class.
-#'     \item \code{"all"} – A convenience shortcut to request all of the above.
+#'     \item \code{"Entropy"} Entropy-based \eqn{R^2} (classification uncertainty).
+#'     \item \code{"AvePP"} Average posterior probability for each class.
+#'     \item \code{"OCC"} Odds of Correct Classification.
+#'     \item \code{"Overall.Misclassification"} Overall misclassification rate.
+#'     \item \code{"Misclassification.per.class"} Misclassification rate per true class.
+#'     \item \code{"Sum.Posterior"} Class proportions based on posterior sums.
+#'     \item \code{"Sum.Mostlikely"} Class proportions based on modal assignment.
+#'     \item \code{"Mostlikely.Class"} Classification probabilities (latent class by assigned class).
+#'     \item \code{"Avg.Mostlikely"} Average posterior probabilities by assigned class.
+#'     \item \code{"all"} A convenience shortcut to request all of the above.
 #'   }
 #' @param ... Additional arguments passed to \code{latInspect} or \code{getfit}.
+#'
+#' @details
+#' Let \eqn{R} be the pattern-by-class matrix of posterior probabilities,
+#' \eqn{M} its modal assignment matrix (one in the winning column),
+#' and \eqn{W} the diagonal matrix of pattern frequencies. Then
+#' \eqn{N=M^\top W R} has assigned classes in rows and latent classes in
+#' columns. The package uses the first maximizing class when there is a tie.
+#' Row-normalizing \eqn{N} gives \code{Avg.Mostlikely}. Row-normalizing
+#' its transpose gives \code{Mostlikely.Class}. The overall expected
+#' misclassification rate is \eqn{1-\mathrm{tr}(N)/\sum_i w_i}.
+#' The entries use fitted posterior probabilities as the class weights.
+#' For temporal fits, see \code{\link{latInspect.llca}} for state classification.
 #'
 #' @return An object of class \code{"lclassd"}, a list containing the requested diagnostics.
 #'
 #' @examples
-#' \dontrun{
-#'   # Fit a model
-#'   library(latent)
-#'   # Fit a 3‑class model with multinomial indicators
-#'   fit <- lca(data = gss82, nclasses = 3,
-#'              multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
+#' set.seed(17)
+#' fit <- lca(gss82, nclasses = 2L,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' diagnostics <- lclass_diag(fit, type = c("AvePP", "Mostlikely.Class"))
+#' diagnostics$Mostlikely.Class
 #'
-#'   # Get default diagnostics (Entropy, AvePP, Mostlikely.Class, Sum.Mostlikely)
-#'   diag <- lclass_diag(fit)
-#'   print(diag)
-#'
-#'   # Request all diagnostics
-#'   diag_all <- lclass_diag(fit, type = "all")
-#'   print(diag_all)
-#' }
 #' @export
 lclass_diag <- function(x, digits = 4,
                         type = c("Entropy", "AvePP", "Mostlikely.Class", "Sum.Mostlikely"),
@@ -142,6 +146,15 @@ lclass_diag <- function(x, digits = 4,
 #'
 #' @param x An object of class \code{"lclassd"} returned by \code{lclass_diag()}.
 #' @param ... Additional arguments passed to \code{print.default} or \code{print.data.frame}.
+#'
+#' @return Prints the selected diagnostics and returns \code{x} invisibly.
+#'
+#' @examples
+#' set.seed(17)
+#' fit <- lca(gss82, nclasses = 2L,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' print(lclass_diag(fit, type = c("Entropy", "AvePP")))
 #'
 #' @method print lclassd
 #' @export

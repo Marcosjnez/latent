@@ -22,4 +22,17 @@ Computes the score-based raw bivariate residual used by \code{lbvr()} for a
 pair of continuous indicators. The fitted model is recreated with the selected
 residual dependency while all previously estimated parameters remain fixed.
 }
+\details{
+Let \eqn{g} and \eqn{H} be the gradient and Hessian in the added
+covariance coordinates, evaluated with these coordinates set to zero.
+The score statistic is \eqn{g^\top H^{-1}g}. The raw residual divides
+this statistic by the number of added coordinates. The p-value uses
+a chi-squared reference distribution with that many degrees of freedom.
+}
+\examples{
+fit <- lca(iris, nclasses = 1L, gaussian = c("Sepal.Length", "Sepal.Width"),
+           penalties = FALSE, control = list(rstarts = 1L, cores = 1L))
+latentgold_cont_cont_bvr(fit, "Sepal.Length", "Sepal.Width")
+
+}
 \keyword{internal}

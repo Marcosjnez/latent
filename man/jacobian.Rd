@@ -21,6 +21,13 @@ associated with parameter transformations in fitted latent variable models.
 \details{
 Compute Jacobian matrices for transformed model parameters.
 }
+\examples{
+fit <- pois_reg(c(1, 2, 3, 2))
+beta <- fit@modelInfo$param$beta[1, 1]
+rate <- fit@modelInfo$trans$lambda[1, 1]
+jacobian(fit, parameters = c(beta, rate))
+
+}
 \seealso{
 \code{\link{hessian}}, \code{\link[stats]{vcov}},
 \code{\link{constraints_derivs}}

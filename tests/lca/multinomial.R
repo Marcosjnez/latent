@@ -5,6 +5,7 @@ set.seed(20216)
 fit <- lca(data = gss,
            nclasses = 3L,
            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           # model = list("UNDERSTA ~~ COOPERAT"),
            # covariates = c("RACE", "SEX", "EDUCR", "AGE"),
            # outcomes = "MARITAL",
            # adjustment = "bk",

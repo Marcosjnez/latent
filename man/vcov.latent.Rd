@@ -14,7 +14,8 @@ parameters, in the original fitting coordinates. Omit \code{v} to obtain
 the fitted covariance matrix directly.}
 
 \item{parameters}{Optional parameter specification identifying the parameters
-or transformed parameters to return. The default follows the original
+or transformed parameters to return. Without \code{v}, the default is
+the reported parameter set. With \code{v}, the default is the native
 order of the freely estimated parameters.}
 
 \item{...}{Additional arguments to the generic.}
@@ -32,4 +33,19 @@ Variance-Covariance Matrix for Latent Objects
 Transformation covariances are propagated incrementally in C++ using each
 transformation's local derivatives. Use \code{jacobian.latent()} to request
 the cumulative dependency Jacobian.
+
+For a local transformation \eqn{z=t(x)}, let \eqn{J} map changes in
+\eqn{x} to changes in \eqn{z}. The new covariance is
+\eqn{V_z=J V_x J^\top}{V_z = J V_x J'}. Its covariance with an earlier
+quantity \eqn{a} is \eqn{J\,\mathrm{Cov}(x,a)}{J Cov(x,a)}. Carrying these
+cross-covariances matters when derived quantities share inputs.
+}
+\examples{
+y <- c(1, 2, 3, 2)
+fit <- pois_reg(y, se = TRUE)
+rate <- fit@modelInfo$trans$lambda[1, 1]
+vcov(fit)  # Covariance on the stored coefficient scale
+vcov(fit, v = vcov(fit), parameters = rate)$se
+sqrt(mean(y) / length(y))  # Standard error on the mean-count scale
+
 }

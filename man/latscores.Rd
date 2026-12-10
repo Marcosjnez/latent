@@ -106,9 +106,15 @@ Compute continuous factor scores from a fitted lcfa or lefa model, using
 closed-form weights. No numerical optimization or score Hessian is needed.
 }
 \details{
-Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov, including
-  structural regressions when present. Scores are alpha + B'(y - mu).
-  The full residual covariance Theta is retained.
+Let \eqn{\Lambda} be the loadings, \eqn{\Phi} the total latent covariance
+and \eqn{\Theta} the residual covariance, so that
+\eqn{\Sigma=\Lambda\Phi\Lambda^\top+\Theta}{Sigma = Lambda Phi Lambda' + Theta}.
+Given indicator and factor means \eqn{\mu_y} and \eqn{\mu_\eta}, a
+matrix of scoring weights \eqn{W} yields the prediction
+\deqn{\widehat{\eta}=\mu_\eta+W^\top(y-\mu_y).}{
+predicted factor = factor mean + W' (response - response mean).}
+With missing indicators, the loadings, indicator covariance and residual
+covariance are restricted to the indicators observed for that person.
   With exogenous predictors, the latent mean adds
   \eqn{(I-B_{struct})^{-1}\Gamma x}. The observed mean adds this same
   offset multiplied by the loading matrix.
@@ -117,21 +123,34 @@ Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov, including
   at zero predictor values. Predictors retain their original units when
   responses are standardized.
 
-Regression minimizes mean squared prediction error without a covariance
-constraint. Green minimizes its trace subject to B' Sigma B = Phi.
-tenBerge is the determinant-optimal covariance-preserving version given in
-the SAM workshop. Both preserve the fitted covariance in the population
-model; the covariance of a finite sample of scores generally differs.
-For orthonormal factors these methods coincide with Anderson-Rubin scores.
-Bartlett is conditionally unbiased generalized least squares; Harman is
-conditionally unbiased ordinary least squares.
+Regression uses \eqn{W=\Sigma^{-1}\Lambda\Phi}{W = solve(Sigma, Lambda) Phi}
+and minimizes mean squared linear prediction error. Bartlett uses
+\eqn{W=\Sigma^{-1}\Lambda(\Lambda^\top\Sigma^{-1}\Lambda)^{-1}}{
+W = solve(Sigma, Lambda) solve(Lambda' solve(Sigma, Lambda))}.
+Harman uses \eqn{W=\Lambda(\Lambda^\top\Lambda)^{-1}}{
+W = Lambda solve(Lambda' Lambda)}. In the latter two cases
+\eqn{W^\top\Lambda=I}{W' Lambda = I}, yielding conditionally unbiased
+scores. Green and ten Berge preserve the model factor covariance,
+\eqn{W^\top\Sigma W=\Phi}{W' Sigma W = Phi}. Green minimizes the
+trace of the prediction-error covariance subject to this constraint.
+The two rules coincide for orthonormal factors. The empirical covariance
+of a finite sample of predicted scores can differ from \eqn{\Phi}.
+To construct these weights, write \eqn{\Sigma=LL^\top}{Sigma = L L'}
+for its lower Cholesky factorization and let \eqn{H} be the symmetric
+square root of \eqn{\Phi}. For ten Berge take the thin singular value
+decomposition of \eqn{L^{-1}\Lambda H}{solve(L, Lambda) H}.
+For Green replace \eqn{H} in this decomposition by \eqn{\Phi H}{Phi H}.
+If \eqn{U} and \eqn{V} are the left and right singular vectors, both
+rules then give \eqn{W=L^{-\top}UV^\top H}{W = solve(t(L), U V' H)}.
 
-For every method, the reported prediction-error covariance is
-  E = (B' Lambda - I) Phi (B' Lambda - I)' + B' Theta B.
-The score SEs are sqrt(diag(E)), with no division by sample size. Under
-Gaussian regression scoring E is also the posterior factor covariance.
-For Green and tenBerge it is marginal prediction MSE, not an individual
-posterior covariance or a parameter-estimation standard error.
+For every method, put \eqn{D=W^\top\Lambda-I}{D = W' Lambda - I}. The
+model-based prediction-error covariance and standard errors are
+\deqn{E=D\Phi D^\top+W^\top\Theta W,\qquad
+      \mathrm{SE}_j=\sqrt{E_{jj}}.}{
+E = D Phi D' + W' Theta W; SE[j] = sqrt(E[j,j]).}
+They describe error in predicting a person's factor scores with model
+parameters held fixed. Under Gaussian regression scoring, \eqn{E} also
+equals the posterior covariance of the factors given the observed responses.
 
 Only one small covariance matrix is stored per group/missingness pattern.
 No covariance matrix of dimension (number of people times factors)^2 is
@@ -147,30 +166,23 @@ are rejected because scoring numeric category codes is not equivalent to
 scoring the model's underlying continuous responses.
 }
 \examples{
-\dontrun{
-library(latent)
-fit <- lcfa(HolzingerSwineford1939,
-            model = 'visual =~ x1 + x2 + x3
-                     textual =~ x4 + x5 + x6
-                     speed =~ x7 + x8 + x9')
-fs <- latscores(fit, method = "Green")
-fs@parameters$scores
-fs@uncertainty$se
-latInspect(fs, "scores")               # Display order and signs.
-se(fs)$table_se                        # Native order and signs.
-vcov(fs, person = 1)                   # Small error covariance for person 1.
-fs_new <- latscores(fit, data = HolzingerSwineford1939[1:5, ],
-                    method = "regression")
-}
+fit <- lcfa(data = HolzingerSwineford1939,
+            model = "visual =~ x1 + x2 + x3 + x4", se = FALSE)
+people <- HolzingerSwineford1939[1:4, ]
+people$x1[2] <- NA
+fs <- latscores(fit, data = people, method = "regression")
+latInspect(fs, "scores", sort = FALSE)
+vcov(fs, person = 1)  # Prediction-error variance using all four indicators
+vcov(fs, person = 2)  # Prediction-error variance with x1 missing
 }
 \references{
 Green (1969). Best linear composites with a specified structure.
-https://doi.org/10.1007/BF02289359
+\doi{10.1007/BF02289359}
 
 Krijnen, Wansbeek, and ten Berge (1996). Best linear predictors for factor
-scores. https://doi.org/10.1080/03610929608831883
+scores. \doi{10.1080/03610929608831883}
 
 ten Berge, Krijnen, Wansbeek, and Shapiro (1999). Some new results on
 correlation-preserving factor scores prediction methods.
-https://doi.org/10.1016/S0024-3795(97)10007-6
+\doi{10.1016/S0024-3795(97)10007-6}
 }

@@ -1,0 +1,49 @@
+from: _manual/reader.lua
+to: latex
+pdf-engine: pdflatex
+standalone: true
+table-of-contents: true
+toc-depth: 2
+number-sections: true
+top-level-division: chapter
+metadata:
+  title: The mathematics of latent
+  subtitle: Model fitting, optimization, and uncertainty
+  lang: en
+variables:
+  documentclass: scrreprt
+  classoption: oneside
+  fontsize: 11pt
+  papersize: a4
+  geometry: left=24mm,right=24mm,top=23mm,bottom=25mm
+  colorlinks: true
+  linkcolor: bookteal
+  urlcolor: bookteal
+  header-includes: |
+      \definecolor{bookteal}{HTML}{205B60}
+      \definecolor{bookink}{HTML}{233141}
+      \KOMAoptions{headings=small}
+      \setcounter{secnumdepth}{1}
+      \setlength{\emergencystretch}{3em}
+      % Allow long function and file names to wrap at an underscore.
+      \let\manualunderscore\_
+      \renewcommand{\_}{\manualunderscore\allowbreak}
+      \addtokomafont{chapter}{\color{bookink}}
+      \addtokomafont{section}{\color{bookteal}}
+      \addtokomafont{subsection}{\color{bookink}}
+      \usepackage[automark]{scrlayer-scrpage}
+      \clearpairofpagestyles
+      \automark[chapter]{chapter}
+      \ihead{\small\headmark}
+      \ofoot*{\pagemark}
+      \setkomafont{pageheadfoot}{\normalfont\sffamily\small\color{bookteal}}
+      \renewcommand*{\chaptermarkformat}{\thechapter\enskip}
+      \renewcommand{\maketitle}{%
+        \begin{titlepage}\thispagestyle{empty}
+        \vspace*{0.20\textheight}
+        {\sffamily\bfseries\color{bookink}\fontsize{36}{43}\selectfont The mathematics of \textit{latent}\par}
+        \vspace{8mm}
+        {\color{bookteal}\rule{28mm}{1pt}\par}
+        \vspace{6mm}
+        {\sffamily\Large Model fitting, optimization, and uncertainty\par}
+        \end{titlepage}}

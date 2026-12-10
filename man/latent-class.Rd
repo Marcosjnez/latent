@@ -55,6 +55,13 @@ by group and response pattern.}
 other model-specific information.}
 }}
 
+\examples{
+fit <- pois_reg(c(1, 2, 3, 2), se = TRUE)
+fit@parameters$beta          # Log mean count
+fit@transformed_pars$lambda  # Mean count on the response scale
+fit@uncertainty$se           # Standard error on the coefficient scale
+
+}
 \seealso{
 \code{\link{hessian}}, \code{\link{jacobian}},
 \code{\link{constraints_derivs}}, \code{\link[stats]{vcov}}

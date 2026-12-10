@@ -25,10 +25,11 @@ object of class \code{"llcalist"}. Model names are preserved. Unnamed models
 are labelled according to their number of latent classes.
 }
 \examples{
-\dontrun{
-fits <- lca(data = gss82, nclasses = 2:4,
-            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
+set.seed(17)
+fits <- lca(gss82, nclasses = 1:2,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
 residuals <- lbvr(fits)
-}
+lapply(residuals, function(x) x$rmsr)
 
 }

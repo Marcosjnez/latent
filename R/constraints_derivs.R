@@ -19,6 +19,10 @@
 #' \code{\link{jacobian}}, \code{\link{hessian}},
 #' \code{\link[stats]{vcov}}
 #'
+#' @examples
+#' fit <- pois_reg(c(1, 2, 3, 2))
+#' dim(constraints_derivs(fit)$dconstr)  # No equality constraints on beta
+#'
 #' @export
 constraints_derivs <- function(x, ...) {
   UseMethod("constraints_derivs")

@@ -44,11 +44,16 @@
 #' class. Row names correspond to the retained observations and column names
 #' identify the latent classes.
 #'
+#' @examples
+#' set.seed(17)
+#' fit <- lca(gss82, nclasses = 2L,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' head(fitted(fit))
+#' head(latInspect(fit, "posterior", sort = FALSE))
+#'
 #' @seealso
 #' \code{\link{predict.llca}}, \code{\link{latInspect}}
-#'
-#' @references
-#' None yet.
 #'
 #' @method fitted llca
 #' @export
@@ -104,6 +109,13 @@ fitted.llca <- function(object, ...) {
 #' A named list containing fitted latent class membership probabilities for
 #' each model in \code{object}. The result has class
 #' \code{"fitted.llcalist"}.
+#'
+#' @examples
+#' set.seed(17)
+#' fits <- lca(gss82, nclasses = 1:2,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' lapply(fitted(fits), head, n = 2)
 #'
 #' @seealso
 #' \code{\link{fitted.llca}}, \code{\link{predict.llca}}

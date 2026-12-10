@@ -510,13 +510,25 @@ yuan <- function(R, lambda, Phi, Psi, fit = "rmsr", misfit = "close",
 #' @param pure Fix a pure item on each general factor. Defaults to FALSE.
 #' @param lambda Custom loading matrix. If Phi is NULL, then all the factors will be correlated at the value given in correlations.
 #' @param Phi Custom Phi matrix. If lambda is NULL, then Phi should be conformable to the loading matrix specified with the above arguments.
-#' @param Psi Custom Psi matrix.
+#' @param Psi Custom residual covariance matrix. Its off-diagonal entries
+#'   specify residual covariances. Its diagonal is set to the uniquenesses.
 #'
-#' @details \code{simfactor} generates bi-factor and generalized bifactor patterns with cross-loadings, pure items and
-#' correlations among the general and group factors. When \code{crossloading} is different than 0, one cross-loading
+#' @details The population correlation matrix is
+#' \deqn{R=\Lambda\Phi\Lambda^\top+\Psi,}{
+#' R = Lambda Phi Lambda' + Psi,}
+#' where \eqn{\Phi} is the factor correlation matrix and \eqn{\Psi} is the
+#' residual covariance. Each uniqueness is one minus the corresponding
+#' diagonal of the common covariance \eqn{\Lambda\Phi\Lambda^\top}{
+#' Lambda Phi Lambda'}. This makes each response have unit variance.
+#' \code{R_error} is the population matrix after the requested misspecification
+#' is added. With \code{misfit = 0} it equals \code{R}. Sampling from either
+#' matrix adds a separate source of variation.
+#'
+#' \code{simfactor} generates bi-factor and generalized bifactor patterns with cross-loadings, pure items and
+#' correlations among the general and group factors. When \code{crossloadings} is different than 0, one cross-loading
 #' is introduced for an item pertaining to each group factor. When \code{pure} is TRUE, one item loading of each group
 #' factor is removed so that the item loads entirely on the general factor. To maintain the item communalities
-#' constant upon these modifications, the item loading on the other factors may shrunk (if adding cross-loadings)
+#' constant upon these modifications, the item loading on the other factors may shrink (if adding cross-loadings)
 #' or increase (if setting pure items).
 #'
 #' Loading magnitudes may range between 0.3-0.5 ("low"), 0.4-0.6 ("medium") and 0.5-0.7 ("high"). Custom ranges can be supplied as vectors (i.e., c(0.2, 0.5))
@@ -528,7 +540,8 @@ yuan <- function(R, lambda, Phi, Psi, fit = "rmsr", misfit = "close",
 #' \item{R}{Model correlation matrix.}
 #' \item{R_error}{Model correlation matrix with misspecification errors.}
 #' \item{uniquenesses}{Population uniquenesses.}
-#' \item{delta}{Minimum of the loss function that correspond to the misfit value.}
+#' \item{delta}{Population discrepancy corresponding to the requested misfit.}
+#' \item{fit, misfit}{The fit index and the misfit target used.}
 #'
 #' @references
 #' Cudeck, R., & Browne, M. W. (1992). Constructing a covariance matrix that yields a specified minimizer and a specified minimum discrepancy function value. \emph{Psychometrika, 57}(3), 357–369. \doi{10.1007/BF02295424}
@@ -539,14 +552,15 @@ yuan <- function(R, lambda, Phi, Psi, fit = "rmsr", misfit = "close",
 #'
 #' Yuan, K.-H., & Hayashi, K. (2003). Bootstrap approach to inference and power analysis based on three test statistics for covariance structure models. \emph{British Journal of Mathematical and Statistical Psychology, 56}(1), 93–110. \doi{10.1348/000711003321645368}
 #'
-#' @examplesIf requireNamespace("MASS", quietly = TRUE)
-#' # Simulate data:
-#' sim <- simfactor(nfactors = 3, nitems = 4, correlations = 0.40,
-#'                  crossloadings = 0.30)
-#' sim$lambda
-#' sim$Phi
-#' scores <- MASS::mvrnorm(1e3, rep(0, nrow(sim$R_error)), Sigma = sim$R_error)
-#' s <- cor(scores)
+#' @examples
+#' set.seed(12)
+#' sim <- simfactor(nfactors = 2, nitems = 3, correlations = 0.4,
+#'                  misfit = 0)
+#' common <- sim$lambda %*% sim$Phi %*% t(sim$lambda)
+#' max(abs(sim$R - (common + sim$Psi)))
+#' # Sample 200 continuous responses from the population model
+#' responses <- matrix(rnorm(200 * 6), 200, 6) %*% chol(sim$R)
+#' round(cor(responses)[1:3, 1:3], 2)
 #'
 #' @export
 simfactor <- function(nfactors = 3, nitems = 4,

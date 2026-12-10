@@ -18,6 +18,12 @@
 #' \code{\link[stats]{vcov}}, \code{\link{jacobian}},
 #' \code{\link{constraints_derivs}}
 #'
+#' @examples
+#' y <- c(1, 2, 3, 2)
+#' fit <- pois_reg(y)
+#' hessian(fit)   # Curvature in log-mean coordinates
+#' sum(y)         # Same curvature at the maximum likelihood estimate
+#'
 #' @export
 hessian <- function(x, ...) {
   UseMethod("hessian")

@@ -2,6 +2,44 @@
 # email: m.j.jimenezhenriquez@vu.nl
 # Modification date: 05/03/2026
 
+#' Poisson regression for one or more count outcomes
+#'
+#' Fit a separate log-linear mean for each column of a count matrix using a
+#' common predictor design. With no predictors each fitted rate equals the
+#' sample mean of its outcome at an interior solution.
+#'
+#' @param Y Vector or matrix of observed non-negative integer counts. Each
+#'   row represents one observation and each column a response.
+#' @param X Optional predictor matrix or data frame with one row per
+#'   observation. The design includes an intercept. Factors are expanded into
+#'   contrasts. Supply finite observed predictors for every row.
+#' @param penalties Currently \code{FALSE} for this estimator.
+#' @param do.fit Fit the model. Set to \code{FALSE} to inspect its setup.
+#' @param control Optional list of optimizer settings.
+#' @param se Compute the covariance matrix and standard errors of the fitted
+#'   coefficients.
+#'
+#' @details
+#' For design row \eqn{x_i} and coefficient vector \eqn{\beta_j}{beta[j]}
+#' of outcome \eqn{j}, the conditional mean and variance are
+#' \eqn{\lambda_{ij}=\exp(x_i^\top\beta_j)}{lambda[i,j] = exp(x[i,] beta[,j])}.
+#' The objective sums the negative log likelihood over rows and outcomes,
+#' \deqn{\sum_{i,j}\{\lambda_{ij}-y_{ij}\log(\lambda_{ij})+\log(y_{ij}!)\}.}{
+#' sum over i,j of lambda[i,j] - y[i,j] * log(lambda[i,j]) + log(y[i,j]!).}
+#' Exponentiating a slope gives the ratio of expected counts for a unit change
+#' in its predictor with the other predictors held fixed.
+#'
+#' @return A \code{\linkS4class{latent}} object. The \code{beta} block
+#'   contains the coefficients. The \code{linpred} and \code{lambda} blocks
+#'   of \code{transformed_pars} contain fitted log rates and rates.
+#' @seealso \code{\link[stats]{glm}}, \code{\link{information.latent}}
+#' @examples
+#' visits <- c(1, 2, 3, 3, 4, 5)
+#' treated <- c(0, 0, 0, 1, 1, 1)
+#' fit <- pois_reg(visits, X = data.frame(treated), se = TRUE)
+#' exp(fit@parameters$beta)  # Baseline mean and treated-to-baseline ratio
+#' fit@transformed_pars$lambda
+#'
 pois_reg <- function(Y, X = NULL, penalties = FALSE, do.fit = TRUE, control = NULL,
                      se = FALSE) {
 

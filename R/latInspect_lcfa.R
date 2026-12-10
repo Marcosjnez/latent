@@ -31,6 +31,22 @@
 #' @return A parameter list, residual list, fit matrix, or estimator-specific
 #'   control component, depending on \code{what}.
 #'
+#' @details A residual covariance is an observed covariance minus its
+#' model-implied value. For a fitted loading matrix \eqn{\Lambda}, total
+#' latent covariance \eqn{\Phi} and residual covariance \eqn{\Theta}, the
+#' fitted value is an entry of \eqn{\Lambda\Phi\Lambda^\top+\Theta}{
+#' Lambda Phi Lambda' + Theta}. Thus \code{"theta"} is a model parameter,
+#' whereas \code{"residuals"} describes the mismatch between data and model.
+#' For structural regressions, \code{"psi"} is the disturbance covariance
+#' and \code{"latent.cov"} includes the paths between factors.
+#'
+#' @examples
+#' fit <- lcfa(data = HolzingerSwineford1939,
+#'             model = "visual =~ x1 + x2 + x3 + x4", se = FALSE)
+#' latInspect(fit, "lambda", sort = FALSE)
+#' latInspect(fit, "theta")
+#' latInspect(fit, "residuals")[[1]]$covariance
+#'
 #' @param x Fitted model or collection of fitted models passed to the method.
 #' @param ... Additional arguments to the generic.
 #' @method latInspect lcfa

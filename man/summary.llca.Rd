@@ -30,3 +30,19 @@ The latent class profile returned by
 Print optimization information, likelihood-based fit indices, and the
 estimated latent class profile of a fitted latent class model.
 }
+\details{
+For an ordinary model each reported class size is the weighted mean of
+the individual posterior probabilities for that class. In a hidden
+Markov model it is the average smoothed state probability across visits,
+with the trajectory weight applied to each visit. A reported Gaussian standard deviation describes
+within-class dispersion of the indicator.
+}
+\examples{
+set.seed(17)
+fit <- lca(gss82, nclasses = 2L,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+profile <- summary(fit)   # Print the summary and retain its profile
+names(profile)
+
+}

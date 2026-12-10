@@ -22,6 +22,14 @@ each model in \code{object}. The result has class
 Extract fitted prior latent class membership probabilities from an
 \code{"llcalist"} object.
 }
+\examples{
+set.seed(17)
+fits <- lca(gss82, nclasses = 1:2,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+lapply(fitted(fits), head, n = 2)
+
+}
 \seealso{
 \code{\link{fitted.llca}}, \code{\link{predict.llca}}
 }

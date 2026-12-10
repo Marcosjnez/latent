@@ -46,8 +46,14 @@ estimated class proportions.
 For hidden Markov models, each row contains the initial state probabilities
 for one trajectory, in order of first appearance in the input data.
 }
-\references{
-None yet.
+\examples{
+set.seed(17)
+fit <- lca(gss82, nclasses = 2L,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+head(fitted(fit))
+head(latInspect(fit, "posterior", sort = FALSE))
+
 }
 \seealso{
 \code{\link{predict.llca}}, \code{\link{latInspect}}

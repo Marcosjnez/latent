@@ -17,3 +17,12 @@ The input object, invisibly.
 \description{
 Redraws the base R plots stored in a mixed latent class profile object.
 }
+\examples{
+profiles <- list(score = rbind(mean = c(2, 5), stdv = c(1, 1)),
+                 answer = rbind(no = c(0.7, 0.2), yes = c(0.3, 0.8)))
+profiles <- reshape_lca_mixed(profiles, list(gaussian = "score",
+                                            multinomial = "answer"))
+plots <- plot_lca_mixed(profiles)
+print(plots)
+
+}

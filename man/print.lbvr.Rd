@@ -19,3 +19,11 @@ The input object \code{x}, returned invisibly.
 Prints the root mean square residual and the pairwise residual summary table
 stored in an object returned by \code{lbvr()}.
 }
+\examples{
+set.seed(17)
+fit <- lca(gss82, nclasses = 2L,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+print(lbvr(fit))
+
+}

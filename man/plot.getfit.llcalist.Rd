@@ -55,12 +55,10 @@ horizontal axis gives the number of latent classes and the vertical axis
 gives the value of the selected criterion.
 }
 \examples{
-\dontrun{
-fits <- lca(data = gss82, nclasses = 1:5,
-            multinomial = c("PURPOSE", "ACCURACY"))
-fit_indices <- getfit(fits)
-plot(fit_indices)
-plot(fit_indices, indices = c("AIC", "BIC", "SABIC"))
-}
+set.seed(17)
+fits <- lca(gss82, nclasses = 1:2,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+plot(getfit(fits), indices = c("AIC", "BIC"))
 
 }

@@ -15,8 +15,8 @@ estimation stage. Available options are \code{"information"} and
 
 \item{parameters}{Optional parameter specification identifying the parameters
 or transformed parameters for which standard errors should be returned. If
-\code{NULL}, the freely estimated parameters of the top-level model are
-used.}
+\code{NULL}, the reported parameter blocks corresponding to the
+top-level model's estimated structures are used.}
 
 \item{digits}{Non-negative integer specifying the number of decimal places
 used in the formatted parameter tables. If \code{NULL}, values are not
@@ -57,11 +57,14 @@ A & -A C P_2 \\
 -P_2^\top C^\top A &
 V_2 + P_2 C^\top A C P_2^\top
 \end{pmatrix}.
-}
+}{V(previous, previous) = A; V(previous, current) = -A C P2;
+V(current, current) = V2 + P2 C' A C P2'.}
 
 By default, \eqn{P_2=H_2^{-1}}. If the current-stage control contains
 \code{se_method = "KKT"} and active equality constraints are available,
 \eqn{P_2} is the parameter block of the inverse KKT matrix.
+With \code{se_method = "RH"}, the inverse in tangent coordinates is mapped
+back to the free-coordinate layout.
 
 If \code{type = "robust"}, robust covariance matrices are used for
 \eqn{V_2} whenever a class-specific robust method is available. The ordinary
@@ -75,4 +78,20 @@ assignments also contribute through the derivatives of the fractional
 weights. For modal assignments the derivatives hold the winning classes
 fixed. Here \eqn{B} is the covariance of the effective structural scores
 after propagation from the earlier steps.
+}
+\examples{
+set.seed(367)
+x <- rnorm(400)
+group <- rbinom(400, 1, plogis(0.8 * x))
+d <- data.frame(x, y1 = rnorm(400, 2 * group - 1, 0.55),
+                y2 = rnorm(400, 1.3 * group - 0.4, 0.65))
+items <- c("y1", "y2")
+ctrl <- list(cores = 1L, rstarts = 1L)
+first <- lca(d, 2L, gaussian = items, penalties = FALSE, control = ctrl)
+second <- lca(d, 2L, gaussian = items, covariates = "x", model = first,
+              adjustment = "none", penalties = FALSE, control = ctrl)
+result <- se(second)
+result$se
+dim(result$C)  # Previous coordinates by current coordinates
+
 }

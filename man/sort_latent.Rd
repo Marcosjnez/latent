@@ -28,3 +28,11 @@ original order. Fixed modeled CFA loadings retain their specified order and
 signs. Target rotations and components selecting factors retain factor order.
 The original multinomial reference class and all parameter labels are kept.
 }
+\examples{
+set.seed(18)
+fit <- lca(data = values, nclasses = 2L, multinomial = names(values),
+           control = list(rstarts = 1L, cores = 1L))
+sorted <- sort_latent(fit)
+attr(sorted, "order")
+
+}

@@ -23,3 +23,19 @@ Invisibly, an object of class \code{"summary.lefa"} containing the
 \description{
 Summarize a Fitted Exploratory Factor Analysis
 }
+\details{
+The convergence indicator and iteration count describe the
+rotation. Fit indices refer to the unrotated extraction, which reproduces
+the same observed covariance. Each rotated parameter with a positive
+standard error has a Wald statistic equal to its estimate divided by
+its propagated standard error.
+}
+\examples{
+set.seed(1010)
+fit <- lefa(data = HolzingerSwineford1939[paste0("x", 1:6)],
+            nfactors = 2L, estimator = "uls",
+            control.rotation = list(se_method = "KKT", rstarts = 1L))
+report <- summary(fit)
+head(report$parameters)
+
+}

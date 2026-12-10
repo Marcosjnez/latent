@@ -35,6 +35,20 @@
 #' moments through the estimating equations, including covariances between
 #' slopes, thresholds or intercepts, and residual association statistics.
 #'
+#' For a regular, unconstrained likelihood with summed negative log likelihood
+#' \eqn{F}, the covariance is \eqn{\{\nabla^2 F(\hat\theta)\}^{-1}}{inverse Hessian of F at the estimate}.
+#' With equality constraints the inverse can be computed on the feasible
+#' tangent space or using the bordered KKT system, as set by \code{se_method}.
+#' For example, an intercept-only Poisson model has log-mean information
+#' \eqn{n\hat\lambda}{n * lambda_hat}, where \eqn{\hat\lambda}{lambda_hat}
+#' is the sample mean count.
+#'
+#' @examples
+#' y <- c(1, 2, 3, 2)
+#' fit <- pois_reg(y)
+#' information(fit)$VCOV
+#' 1 / sum(y)  # Variance of the estimated log mean
+#'
 #' @aliases information
 #' @param x Fitted model or collection of fitted models passed to the method.
 #' @param ... Additional arguments to the generic.

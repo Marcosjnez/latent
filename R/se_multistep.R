@@ -40,14 +40,17 @@
 #' -P_2^\top C^\top A &
 #' P_2 C^\top A C P_2^\top
 #' \end{pmatrix}.
-#' }
+#' }{V(previous, previous) = A; V(previous, current) = -A C P2;
+#' V(current, current) = P2 C' A C P2'.}
 #'
 #' By default, \eqn{P_2=H_2^{-1}}. If the current-step control contains
 #' \code{se_method = "KKT"} and active equality constraints are available,
 #' \eqn{P_2} is the parameter block of the inverse KKT matrix.
+#' With \code{se_method = "RH"}, the inverse in tangent coordinates is mapped
+#' back to the free-coordinate layout.
 #'
-#' The final joint covariance matrix is passed to \code{vcov.latent()}, which
-#' propagates it through all requested parameter transformations.
+#' The reported covariance is taken from a saved matching block or obtained
+#' by applying the Jacobian of the requested outputs to the joint covariance.
 #'
 #' For fitted rotation models, the requested \code{table} and \code{table_se}
 #' retain the complete estimate structure: rotated loadings, factor
@@ -59,6 +62,18 @@
 #' @return A list containing parameter tables, standard errors, the selected
 #'   variance-covariance matrix, the final joint variance-covariance matrix, and
 #'   the Hessian and cross-derivative matrices used in the final step.
+#'
+#' @examples
+#' set.seed(1010)
+#' items <- HolzingerSwineford1939[paste0("x", 1:6)]
+#' fit <- lefa(data = items, nfactors = 2L, estimator = "uls",
+#'             meanstructure = FALSE, std.ov = TRUE, std.lv = TRUE,
+#'             rotation = "oblimin", projection = "oblq",
+#'             control.rotation = list(se_method = "KKT", rstarts = 1L),
+#'             se = TRUE)
+#' result <- se(fit)
+#' head(result$se)
+#' dim(result$joint_vcov)  # Includes extraction and rotation coordinates
 #'
 #' @param x Fitted model or collection of fitted models passed to the method.
 #' @method se multistep

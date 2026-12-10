@@ -24,6 +24,11 @@ model transformations.
 Compute first and second derivatives associated with constraints on model
 parameters and transformed parameters.
 }
+\examples{
+fit <- pois_reg(c(1, 2, 3, 2))
+dim(constraints_derivs(fit)$dconstr)  # No equality constraints on beta
+
+}
 \seealso{
 \code{\link{jacobian}}, \code{\link{hessian}},
 \code{\link[stats]{vcov}}

@@ -1,0 +1,33 @@
+project:
+  type: website
+  render:
+    - pipeline.qmd
+    - vcov.qmd
+    - manifolds/*.qmd
+    - transformations/*.qmd
+    - estimators/*.qmd
+    - optimization/*.qmd
+    - optimization/algorithm/*.qmd
+    - optimization/direction/*.qmd
+    - optimization/step_size/*.qmd
+
+format:
+  html:
+    html-math-method: mathml
+
+website:
+  title: "The mathematics of latent"
+  navbar:
+    left:
+      - text: "Fitting pipeline"
+        href: pipeline.qmd
+      - text: "Standard errors"
+        href: vcov.qmd
+      - text: "Manifolds"
+        href: manifolds/manifolds.qmd
+      - text: "Transformations"
+        href: transformations/transformations.qmd
+      - text: "Estimators"
+        href: estimators/estimators.qmd
+      - text: "Optimization"
+        href: optimization/optimization.qmd

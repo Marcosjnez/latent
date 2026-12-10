@@ -9,11 +9,11 @@
 #' @param model An object of class \code{"llcalist"} containing fitted
 #'   \code{"llca"} objects.
 #' @param type Character string indicating the standard-error estimator. See
-#'   \code{se.llca()}.
+#'   \code{\link{se.latent}}.
 #' @param parameters Optional parameter specification passed to each model.
 #' @param digits Non-negative integer indicating the number of decimal places used
 #'   in the formatted tables, or \code{NULL} to avoid rounding.
-#' @param ... Additional arguments passed to \code{se.llca()}.
+#' @param ... Additional arguments passed to the individual \code{se()} methods.
 #'
 #' @details
 #' Existing names are preserved. Consequently, class-enumeration results retain
@@ -25,11 +25,11 @@
 #'   \code{"se.llcalist"}.
 #'
 #' @examples
-#' \dontrun{
-#' fits <- lca(data = empathy, nclasses = 2:4,
-#'             gaussian = c("ec1", "ec2", "ec3"))
-#' se(fits)
-#' }
+#' set.seed(18)
+#' fits <- lca(data = values, nclasses = 1:2, multinomial = names(values),
+#'             control = list(rstarts = 1L, cores = 1L))
+#' results <- se(fits)
+#' lapply(results, function(model) head(model$se))
 #'
 #' @param x Fitted model or collection of fitted models passed to the method.
 #' @method se llcalist

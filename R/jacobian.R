@@ -16,6 +16,12 @@
 #' \code{\link{hessian}}, \code{\link[stats]{vcov}},
 #' \code{\link{constraints_derivs}}
 #'
+#' @examples
+#' fit <- pois_reg(c(1, 2, 3, 2))
+#' beta <- fit@modelInfo$param$beta[1, 1]
+#' rate <- fit@modelInfo$trans$lambda[1, 1]
+#' jacobian(fit, parameters = c(beta, rate))
+#'
 #' @export
 jacobian <- function(x, ...) {
   UseMethod("jacobian")

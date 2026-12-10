@@ -19,8 +19,22 @@
 #'   used in the formatted confidence-interval table.
 #' @param ... Additional arguments passed to \code{se()}.
 #'
+#' @details
+#' For an estimate \eqn{a} with standard error \eqn{s}, the limits are
+#' \eqn{a\mathbin{\pm}z_{1-\alpha/2}s}, with \eqn{1-\alpha} given by
+#' \code{confidence}. They are evaluated on each requested parameter's
+#' scale. Thus a Wald interval for a probability can extend outside
+#' \eqn{[0,1]}. Fixed and transformed parameter labels can be selected in
+#' the same way as for \code{\link{se}}.
+#'
 #' @return A list containing formatted and numeric confidence limits and the
 #'   standard-error result used to construct them.
+#'
+#' @examples
+#' fit <- lca(iris, nclasses = 1L, gaussian = "Petal.Length",
+#'            penalties = FALSE, control = list(rstarts = 1L, cores = 1L))
+#' interval <- ci(fit, parameters = fit@modelInfo$trans["Petal.Length"])
+#' cbind(lower = interval$lower, upper = interval$upper)
 #'
 #' @aliases ci
 #' @param x Fitted model or collection of fitted models passed to the method.

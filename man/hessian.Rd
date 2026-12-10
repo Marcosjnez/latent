@@ -23,6 +23,13 @@ freely estimated model parameters.
 \details{
 Compute the Hessian matrix of a fitted latent variable model.
 }
+\examples{
+y <- c(1, 2, 3, 2)
+fit <- pois_reg(y)
+hessian(fit)   # Curvature in log-mean coordinates
+sum(y)         # Same curvature at the maximum likelihood estimate
+
+}
 \seealso{
 \code{\link[stats]{vcov}}, \code{\link{jacobian}},
 \code{\link{constraints_derivs}}

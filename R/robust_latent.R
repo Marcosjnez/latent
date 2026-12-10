@@ -28,6 +28,16 @@
 #' For conditional ULS and DWLS, \code{robust()} and \code{information()} both use
 #' the joint sampling covariance of the moments supplied to the estimator.
 #'
+#' In a score-based sandwich calculation, \eqn{P} is the inverse derivative
+#' of the estimating gradient, and \eqn{B} estimates its sampling covariance
+#' on the same scale. Then \eqn{V=PBP^\top}{V = P B P'}. For sample
+#' correlations the Pearson method obtains the covariance directly from the
+#' joint variation of the observed moments.
+#'
+#' @examples
+#' fit <- lpearson(data = iris[1:3], VCOV = "robust")
+#' robust(fit)$se
+#'
 #' @aliases robust
 #' @param x Fitted model or collection of fitted models passed to the method.
 #' @param ... Additional arguments to the generic.

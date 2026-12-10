@@ -23,10 +23,13 @@
 #'   fix parameters, repeated character labels impose equality constraints, and
 #'   \code{NA} leaves the corresponding parameter unchanged.
 #' @param positive Logical. If \code{TRUE}, the correlation matrix is
-#'   parameterized through an oblique manifold so that the resulting matrix is
-#'   positive semidefinite. This option is available for one-step estimation.
+#'   represented as \eqn{X^\top X}, with a unit-length column of \eqn{X}
+#'   for each item. This gives a positive semidefinite matrix with unit
+#'   diagonal. This option is available for one-step estimation.
 #' @param penalties Logical value or named list controlling regularization. If
-#'   \code{TRUE}, the default log-determinant penalty is used. Two-step
+#'   \code{TRUE}, the default penalty adds \eqn{-w\log|R|} for the correlation
+#'   matrix \eqn{R}, with \eqn{w=0.001}. A named list such as
+#'   \code{list(logdet = list(w = 0.01))} changes the weight. Two-step
 #'   estimation does not use penalties.
 #' @param start Optional named list of starting values used with
 #'   \code{method = "one-step"}. Names should correspond to parameter blocks in
@@ -45,10 +48,27 @@
 #' @param ... Additional arguments reserved for future extensions.
 #'
 #' @details
-#' With \code{method = "two-step"}, thresholds are obtained from the marginal
-#' distributions and the polychoric correlations are then estimated pairwise.
-#' With \code{method = "one-step"}, thresholds and correlations are optimized
-#' jointly using the general optimization infrastructure of \pkg{latent}.
+#' An observed ordered item records which interval contains an unobserved
+#' standard normal response. Item \eqn{j} takes category \eqn{a} when
+#' \eqn{\tau_{j,a-1}<Z_j\le\tau_{j,a}}. The outer thresholds are minus and
+#' plus infinity. For two items, \eqn{(Z_j,Z_k)} has a bivariate standard
+#' normal distribution with correlation \eqn{\rho_{jk}}. The probability of
+#' a cell is its probability over the rectangle defined by the two intervals.
+#' The polychoric correlation is on this underlying normal scale.
+#'
+#' With \code{method = "two-step"}, each threshold is the standard normal
+#' quantile of the observed marginal cumulative proportion. The thresholds
+#' are held fixed while each pair's cell counts are fitted by maximum
+#' likelihood. Items use their available responses for the thresholds and
+#' jointly observed responses for the pair tables. The calculation of
+#' sampling uncertainty includes estimation of the thresholds.
+#'
+#' With \code{method = "one-step"}, thresholds and correlations are varied
+#' together. The criterion sums \eqn{-n_{ab}\log(p_{ab})} over cells and
+#' item pairs and divides by the number of input rows, where \eqn{n_{ab}} is
+#' the observed cell count and \eqn{p_{ab}} the fitted rectangle probability.
+#' Each person's score sums their observed-pair contributions. Its variation
+#' across people supplies the middle matrix of the sandwich covariance.
 #'
 #' The two-step method always uses the unconstrained pairwise estimator and
 #' therefore does not support \code{model}, \code{start}, \code{positive}, or
@@ -61,11 +81,14 @@
 #'   parameter structures in \code{parameters} and \code{transformed_pars}.
 #'
 #' @examples
-#' \dontrun{
-#' fit <- lpoly(data = values)
-#' fit_one_step <- lpoly(data = values, method = "one-step")
-#' fit_positive <- lpoly(data = values, method = "one-step", positive = TRUE)
-#' }
+#' items <- values[c("A", "B", "C")]
+#' fit <- lpoly(items)
+#' fit@transformed_pars$S
+#' fit@uncertainty$se
+#'
+#' joint <- lpoly(items, method = "one-step", se = FALSE)
+#' joint@transformed_pars$S
+#' @seealso \code{\link{lyule}}, \code{\link{lcfa}}
 #'
 #' @export
 lpoly <- function(data,

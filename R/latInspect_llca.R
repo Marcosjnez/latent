@@ -51,13 +51,14 @@
 #'     \item{\code{"classification"}}{Modal and proportional
 #'       classification-error matrices. Rows represent latent classes and
 #'       columns represent assigned classes.}
-#'     \item{\code{"classification_error"}, \code{"classification_error_se"},
-#'       \code{"classification_error_vcov"}}{For an ML-adjusted fit, the
-#'       measurement-stage correction used in the structural model, its
-#'       standard errors, or its covariance matrix. Rows of the correction
-#'       represent latent classes and columns represent assigned classes.
-#'       Sorting uses the measurement-stage class order on both axes. The
-#'       covariance follows the column order of the vectorized correction.}
+#'     \item{\code{"classification_error"}}{The measurement-stage correction
+#'       used in an ML-adjusted fit. Rows represent latent classes and columns
+#'       represent assigned classes. Sorting uses the measurement-stage class
+#'       order on both axes.}
+#'     \item{\code{"classification_error_se"}}{Standard errors for the cells
+#'       of the correction matrix.}
+#'     \item{\code{"classification_error_vcov"}}{Joint covariance of the
+#'       correction cells, ordered by stacking the columns of the matrix.}
 #'     \item{\code{"convergence"}}{Optimizer convergence information.}
 #'     \item{\code{"gradient"}}{Gradient diagnostics.}
 #'     \item{\code{"timing"}, \code{"elapsed"}}{Elapsed optimization time.}
@@ -135,14 +136,32 @@
 #' in their first rows and log-probability parameters in their following rows;
 #' only the probability rows are returned in response profiles.
 #'
+#' @section Reading an HMM trajectory:
+#' For a state \eqn{k}, \code{"forward"} returns
+#' \eqn{P(Z_t=k\mid y_{1:t})}. Its product with the scaled backward
+#' likelihood gives \code{"smoothed"}, \eqn{P(Z_t=k\mid y_{1:T})}.
+#' Both vectors sum to one. The entries of a \code{"backward"} vector
+#' need not sum to one. A matrix from \code{"posterior_transition"}
+#' contains \eqn{P(Z_t=k,Z_{t-1}=j\mid y_{1:T})} in row \eqn{k},
+#' column \eqn{j}. Its row sums give the smoothed probabilities at the
+#' destination visit, and its column sums give those at the departure
+#' visit. In a fitted \code{"transition"} matrix each column instead sums
+#' to one, since the originating state is given.
+#'
 #' @return The object requested through \code{what}. See the description of
 #'   \code{what} for the possible return types.
 #'
-#' @references
-#' None yet.
-#'
 #' @param x Fitted model or collection of fitted models passed to the method.
 #' @param ... Additional arguments to the generic.
+#' @examples
+#' set.seed(17)
+#' fit <- lca(datasets::Indometh, nclasses = 2L, gaussian = "conc",
+#'            id = "Subject", time = "time",
+#'            control = list(rstarts = 1L, cores = 1L))
+#' smooth <- latInspect(fit, "smoothed", sort = FALSE)[["1"]]
+#' moves <- latInspect(fit, "posterior_transition", sort = FALSE)[["1"]]
+#' cbind(smoothed = smooth[2, ], from_transition = rowSums(moves[[1]]))
+#'
 #' @method latInspect llca
 #' @export
 latInspect.llca <- function(x,

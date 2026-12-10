@@ -132,13 +132,11 @@ plot_response_levels <- function(values) {
 #' @return The plotted data, invisibly.
 #'
 #' @examples
-#' \dontrun{
-#' fits <- lca(data = gss82, nclasses = 1:5,
-#'             multinomial = c("PURPOSE", "ACCURACY"))
-#' fit_indices <- getfit(fits)
-#' plot(fit_indices)
-#' plot(fit_indices, indices = c("AIC", "BIC", "SABIC"))
-#' }
+#' set.seed(17)
+#' fits <- lca(gss82, nclasses = 1:2,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' plot(getfit(fits), indices = c("AIC", "BIC"))
 #'
 #' @method plot getfit.llcalist
 #' @export
@@ -227,7 +225,7 @@ plot.getfit.llcalist <- function(x, indices = NULL,
 #' components and converts them into long data frames suitable for plotting.
 #'
 #' @param item_output Named list of class-conditional indicator matrices,
-#'   normally returned by \code{latInspect(model, what = "item")}.
+#'   obtained by requesting \code{"item"} from \code{latInspect()}.
 #' @param item_types Named list containing the character vectors
 #'   \code{multinomial} and \code{gaussian}. An optional \code{mvgaussian}
 #'   component is combined with \code{gaussian}.
@@ -237,6 +235,14 @@ plot.getfit.llcalist <- function(x, indices = NULL,
 #'   \code{response}, \code{class}, and \code{probability}.}
 #' \item{gaussian}{A data frame with columns \code{variable}, \code{class},
 #'   \code{mean}, and \code{sd}.}
+#'
+#' @examples
+#' profiles <- list(score = rbind(mean = c(2, 5), stdv = c(1, 1)),
+#'                  answer = rbind(no = c(0.7, 0.2), yes = c(0.3, 0.8)))
+#' profiles <- reshape_lca_mixed(profiles, list(gaussian = "score",
+#'                                             multinomial = "answer"))
+#' profiles$gaussian
+#' profiles$multinomial
 #'
 #' @export
 reshape_lca_mixed <- function(item_output, item_types) {
@@ -386,6 +392,11 @@ reshape_lca_continuous <- function(object) {
 #' class-specific standard deviation below and above each mean.
 #'
 #' @return The plotted profile data, invisibly.
+#'
+#' @examples
+#' profile <- data.frame(variable = "score", class = c("A", "B"),
+#'                       mean = c(2, 5), sd = c(1.0, 1.2))
+#' plot_lca_gaussian(profile)
 #'
 #' @export
 plot_lca_gaussian <- function(data, variables = NULL, title = NULL,
@@ -589,6 +600,12 @@ plot_multinomial_legends <- function(response_levels, colors,
 #'
 #' @return The plotted probability data, invisibly.
 #'
+#' @examples
+#' profile <- data.frame(variable = "answer", class = rep(c("A", "B"), each = 2),
+#'                       response = c("no", "yes", "no", "yes"),
+#'                       probability = c(0.7, 0.3, 0.2, 0.8))
+#' plot_lca_multinomial(profile)
+#'
 #' @export
 plot_lca_multinomial <- function(data, variables = NULL, bars = "variable",
                                  facet = "class", bw = FALSE, title = NULL,
@@ -752,8 +769,8 @@ plot_lca_multinomial <- function(data, variables = NULL, bars = "variable",
 #'
 #' @param mixed_data List produced by \code{reshape_lca_mixed()}.
 #' @param variables Optional character vector selecting indicators to plot.
-#' @param ... Additional arguments passed to \code{plot_lca_gaussian()} and
-#'   \code{plot_lca_multinomial()}.
+#' @param ... Additional arguments for the Gaussian and multinomial
+#'   plotting functions.
 #'
 #' @details
 #' If only one indicator family is available, one plot is drawn. For mixed
@@ -762,6 +779,13 @@ plot_lca_multinomial <- function(data, variables = NULL, bars = "variable",
 #'
 #' @return An object of class \code{"llca_plots"}, invisibly. The object stores
 #'   the data and plotting arguments and can be printed to redraw the plots.
+#'
+#' @examples
+#' profiles <- list(score = rbind(mean = c(2, 5), stdv = c(1, 1)),
+#'                  answer = rbind(no = c(0.7, 0.2), yes = c(0.3, 0.8)))
+#' profiles <- reshape_lca_mixed(profiles, list(gaussian = "score",
+#'                                             multinomial = "answer"))
+#' plot_lca_mixed(profiles)
 #'
 #' @export
 plot_lca_mixed <- function(mixed_data, variables = NULL, ...) {
@@ -804,6 +828,14 @@ plot_lca_mixed <- function(mixed_data, variables = NULL, ...) {
 #' @param ... Additional arguments. Currently unused.
 #'
 #' @return The input object, invisibly.
+#'
+#' @examples
+#' profiles <- list(score = rbind(mean = c(2, 5), stdv = c(1, 1)),
+#'                  answer = rbind(no = c(0.7, 0.2), yes = c(0.3, 0.8)))
+#' profiles <- reshape_lca_mixed(profiles, list(gaussian = "score",
+#'                                             multinomial = "answer"))
+#' plots <- plot_lca_mixed(profiles)
+#' print(plots)
 #'
 #' @method print llca_plots
 #' @export
@@ -1058,18 +1090,11 @@ plot_lca_coefficients <- function(fit, se_type = "information",
 #'   confidence limits, invisibly.
 #'
 #' @examples
-#' \dontrun{
-#' fit <- lca(data = gss82, nclasses = 3,
-#'            multinomial = c("PURPOSE", "ACCURACY"))
-#' plot(fit)
-#' plot(fit, type = "multinomial", bw = TRUE)
-#'
-#' structural_fit <- lca(data = gss82, nclasses = 3,
-#'                       multinomial = c("PURPOSE", "ACCURACY"),
-#'                       covariates = c("RACE", "SEX"))[["structural"]]
-#' plot(structural_fit, type = "coefficients", what = "OR",
-#'      effects = "coding", predictors = "RACE")
-#' }
+#' set.seed(17)
+#' fit <- lca(gss82, nclasses = 2L,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' plot(fit, type = "multinomial", variables = c("PURPOSE", "ACCURACY"))
 #'
 #' @method plot llca
 #' @export
@@ -1139,13 +1164,11 @@ plot.llca <- function(x,
 #'   models are plotted, a named list of results is returned invisibly.
 #'
 #' @examples
-#' \dontrun{
-#' fit <- lca(data = empathy, nclasses = 4,
-#'            gaussian = c("ec1", "ec2", "ec3", "ec4", "ec5", "ec6"),
-#'            covariates = c("pt1", "pt2", "pt3", "pt4"))
-#' plot(fit)
-#' plot(fit, type = "coefficients", what = "OR")
-#' }
+#' set.seed(17)
+#' fits <- lca(gss82, nclasses = 1:2,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' plot(fits, type = "multinomial", variables = "PURPOSE")
 #'
 #' @method plot llcalist
 #' @export

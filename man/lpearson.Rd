@@ -56,19 +56,42 @@ Estimate a covariance or correlation matrix and its asymptotic covariance
 matrix from continuous data.
 }
 \details{
-\code{lpearson()} computes the empirical covariance matrix directly rather
-than estimating it numerically. With \code{std.ov = TRUE}, the sample matrix
-is standardized before being stored in the fitted object.
+For a complete sample of size \eqn{n>1}, let \eqn{X_c} contain the data
+centered by column. The covariance estimates are
+\deqn{S_{\rm normal}=X_c^\top X_c/n,\qquad
+      S_{\rm wishart}=X_c^\top X_c/(n-1).}{
+      S_normal = crossprod(X_c)/n; S_wishart = crossprod(X_c)/(n-1).}
+With pairwise deletion, each covariance uses the means and sample size
+from the rows observed on that pair. Complete-case deletion instead uses
+one common set of rows. A single input row is treated as an uncentered
+outer product with zero sampling uncertainty.
 
-Standard asymptotic covariance matrices are computed under multivariate
-normality. With \code{VCOV = "robust"}, fourth-moment information from the
-observed data is used instead.
+For ordinary Pearson correlations use \code{std.ov = TRUE} and
+\code{likelihood = "wishart"}. The covariance entries are divided by the
+observed marginal standard deviations. With complete data, the
+\code{"normal"} convention also multiplies the standardized entries by
+\eqn{(n-1)/n}. With pairwise missing data the same multiplier uses the
+respective pair's sample size. Only off-diagonal entries are free on the
+standardized scale.
+
+Under multivariate normality the large-sample covariance of complete-data
+covariance estimates \eqn{S_{ij}} and \eqn{S_{kl}} is estimated by
+\eqn{(S_{ik}S_{jl}+S_{il}S_{jk})/n}. With pairwise missing data the
+divisor is adjusted for how many rows the pairs share. The correlation
+calculation also accounts for the estimated marginal variances.
+\code{VCOV = "robust"} uses the empirical variation of observation-level
+cross-products, allowing the fourth moments to differ from normal theory.
 }
 \examples{
-\dontrun{
-fit <- lpearson(data = HolzingerSwineford1939[, paste0("x", 1:9)])
-fit_cor <- lpearson(data = HolzingerSwineford1939[, paste0("x", 1:9)],
-                    std.ov = TRUE)
-}
+X <- HolzingerSwineford1939[c("x1", "x2", "x3")]
+fit <- lpearson(X, likelihood = "wishart")
+fit@transformed_pars$S
+all.equal(unname(fit@transformed_pars$S), unname(cov(X)))
 
+fit_cor <- lpearson(X, std.ov = TRUE, likelihood = "wishart", VCOV = "robust")
+fit_cor@transformed_pars$S
+fit_cor@uncertainty$se
+}
+\seealso{
+\code{\link{lmean}}, \code{\link{lmvnorm}}, \code{\link{lpoly}}
 }

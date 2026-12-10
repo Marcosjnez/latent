@@ -44,29 +44,35 @@ Estimate the sample means of a set of observed variables and their
 asymptotic covariance matrix.
 }
 \details{
-\code{lmean()} computes the arithmetic mean of each observed variable using
-all available non-missing observations for that variable. When
-\code{std.ov = FALSE}, the variance-covariance matrix of the sample means
-retains covariances between variables. With complete data, it is the sample
-covariance matrix divided by the sample size. With missing data, each entry
-is adjusted for the numbers of observations contributing to the two means.
-Standard errors are the square roots of its diagonal.
+One row represents one independent observation. For variable \eqn{j}, let
+\eqn{O_j} be the rows with observed values and \eqn{n_j} their number.
+The estimate is \eqn{\bar{x}_j = \sum_{i\in O_j} x_{ij}/n_j}{mean(x_j)}.
+With complete data the sampling covariance of the vector of means is
+\eqn{S/n}, where \eqn{S} is the covariance matrix with divisor \eqn{n-1}.
+
+With missing data, let \eqn{n_{jk}} be the number of rows observed on both
+variables. Compute \eqn{s_{jk}} by summing
+\eqn{(x_{ij}-\bar{x}_j)(x_{ik}-\bar{x}_k)} over those rows and dividing by
+\eqn{n_{jk}-1}. The covariance of the two estimated means is
+\eqn{n_{jk}s_{jk}/(n_j n_k)}. Centering uses each variable's own available
+mean. An entry with fewer than two shared observations is set to zero.
+Standard errors are the square roots of the diagonal.
 
 When \code{std.ov = TRUE}, the mean parameters are fixed to zero rather than
 estimated. This is the appropriate mean structure for standardized observed
 variables. Because these values are fixed, their variance-covariance matrix
 and standard errors are set to zero.
 
-The function uses the same parameter/model infrastructure as the other
-estimators in \pkg{latent}, even though the sample means themselves are
-obtained directly rather than through numerical optimization.
+The estimates and their joint covariance can serve as inputs to a later
+estimation step.
 }
 \examples{
-\dontrun{
-fit <- lmean(data = HolzingerSwineford1939[, paste0("x", 1:9)])
-
-fit_std <- lmean(data = HolzingerSwineford1939[, paste0("x", 1:9)],
-                 std.ov = TRUE)
+X <- HolzingerSwineford1939[c("x1", "x2", "x3")]
+fit <- lmean(X)
+fit@transformed_pars$means
+vcov(fit)
+all.equal(unname(vcov(fit)), unname(cov(X) / nrow(X)))
 }
-
+\seealso{
+\code{\link{lpearson}}, \code{\link{lmvnorm}}
 }

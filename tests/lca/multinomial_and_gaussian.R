@@ -28,6 +28,9 @@ fit
 # Get fit indices:
 getfit(fit)
 
+# Bivariate residuals:
+lbvr(fit)
+
 # Inspect model objects:
 latInspect(fit, what = "fit.matrix")
 latInspect(fit, what = "coefs")

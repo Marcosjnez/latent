@@ -1,0 +1,55 @@
+---
+title: "Transformations and the chain rule"
+---
+
+A transformation takes already available model quantities and writes a new one. It can be as small as a logarithm or as large as a multivariate log density for each component of a mixture. The five derivative methods below have the same meaning in each file. The concrete pages use the matrix expressions appropriate to their inputs.
+
+## Scalar and vector operations
+
+| Operation | Components |
+|---|---|
+| Change scale | [Identity](identity.qmd), [logarithm](logarithm.qmd), [exponential](exponential.qmd), [square](square_vector.qmd), [square root](sqrt_vector.qmd) |
+| Assemble ordered values or sums | [Positive increasing values](pos_incrsng.qmd), [sum of vectors](sum_vectors.qmd) |
+| From predictors to classes | [Linear predictors](column_space.qmd), [softmax](softmax.qmd), [categorical log probabilities](multinomial.qmd), [classification-error probabilities](classification_error.qmd) |
+| Distributions | [Univariate Gaussian log densities](normal.qmd), [multivariate Gaussian log densities](mvnormal.qmd) |
+| Unregistered header | [dbeta](dbeta.qmd), whose implemented value is a Gaussian log density |
+
+## Matrix algebra
+
+| Operation | Components |
+|---|---|
+| Products | [Matrix times vector](matrix_vector.qmd), [$XY$](XY.qmd), [$X^\top Y$](XtY.qmd), [$XY^\top$](XYt.qmd), [$XYz$](XYz.qmd) |
+| Quadratic products | [$X^\top X$](crossprod.qmd), [$X^\top YX$](XtYX.qmd), [$XYX^\top$](XYXt.qmd) |
+| Inverse and structural effects | [Matrix inverse](matrix_inverse.qmd), [inverse of identity minus a matrix](inverse_of_I_minusX.qmd), [structural solve for a vector](invAx.qmd), [structural solve for a covariance](invA_X_invAt.qmd) |
+| Covariance coordinates | [Sparse Cholesky](LLt.qmd), [covariance to correlation](cov2cor.qmd) |
+
+## Factor and ordinal models
+
+| Operation | Components |
+|---|---|
+| Implied model quantities | [Factor-model covariance](sem_cov_model.qmd), [factor-model means](sem_means_model.qmd) |
+| Ordinal scales and reported effects | [Residual variances under delta parameterization](deltaparam.qmd), [standardized thresholds](tau_param.qmd), [standardized slopes](standardize_slopes.qmd) |
+
+## The five local methods
+
+Write $y=t(x)$, and let $J=Dt(x)$. A dot denotes the change along one specified input direction. Let $b$ be the incoming derivative of the loss with respect to the output, and $\dot b$ its change.
+
+| Method | Local operation |
+|---|---|
+| `transform` | Compute $y=t(x)$. |
+| `update_grad` | Add $J^\top b$ to the input gradient. |
+| `dtransform` | Compute $\dot y=J\dot x$. |
+| `update_dgrad` | Add $J^\top\dot b+(DJ(x)[\dot x])^\top b$ to the input directional gradient. |
+| `jacobian` | Form the matrix for the linear map $\dot x\mapsto\dot y$, using column-major order for matrices. |
+
+For a matrix-valued problem, the transpose here means the adjoint under the Frobenius inner product. For example, with $y=Ax$ and fixed $A$, the formulas reduce to $A\dot x$, $A^\top b$ and $A^\top\dot b$. When $A$ is itself estimated, the second-order rule also differentiates $A^\top b$ with respect to $A$.
+
+A symmetric matrix can store its two off-diagonal entries under the same label. The helper `set_matrix_output` records which entries a later assignment overwrites. When a component uses `matrix_output_gradient`, only the last copy receives the incoming gradient. Conversely, when the same **input** supplies two entries, both derivative contributions belong to that input. The [factor-model covariance](sem_cov_model.qmd) illustrates both sides of this bookkeeping.
+
+## How nodes are composed
+
+`src/transformations/transformations.h` holds the factory and the product methods. `transform` starts by copying the free coordinates to their workspace positions. It then visits nodes in the order specified by the model. `dtransform` clears the directional workspace, seeds it with the requested free direction and follows the same order. `update_grad` and `update_dgrad` traverse the nodes in reverse and extract the free-coordinate entries after all contributions have arrived.
+
+For the product `jacobian`, start with coordinate identity rows. At a node with input rows $D_{\mathrm{in}}$ and local Jacobian $J$, upstream derivatives of its outputs are $J D_{\mathrm{in}}$. The workspace also keeps a unit diagonal for each coordinate, including intermediates, so its full square matrix describes dependencies between model quantities. Select the output rows and the free input columns to obtain the usual rectangular model Jacobian. When requesting a submatrix through `jacobian(fit, parameters = ...)`, include both sets of labels.
+
+`update_vcov` uses the local Jacobians in forward order. It updates the covariance of every new output and its cross-covariance with earlier available quantities. `dconstraints` gathers derivatives contributed by the nodes implementing constraints. `outcomes` collects component outputs, often a local Jacobian. The [pipeline](../pipeline.qmd) works through the gradient and Hessian passes, and the [uncertainty chapter](../vcov.qmd) works through covariance propagation.

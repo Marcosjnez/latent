@@ -20,3 +20,22 @@ A list containing the Hessian, empirical score covariance, robust
 \description{
 Construct a sandwich covariance estimator for a fitted latent class model.
 }
+\details{
+For independent observations, let \eqn{s_r} be the unweighted gradient of
+one distinct response pattern, \eqn{w_r} the sum of its observation
+weights and \eqn{N} the number of retained data rows. With unit weights,
+\eqn{N=\sum_r w_r}{N = sum of pattern frequencies}.
+The middle matrix of the sandwich is
+\deqn{B=\frac{N}{N-1}\sum_r w_r s_r s_r^\top.}{B = N/(N-1) sum_r w[r] s[r] s[r]'.}
+With inverse curvature \eqn{P}, the reported free-coordinate covariance is
+\eqn{P B P^\top}{P B P'}. A penalty contributes to curvature and is excluded
+from individual scores. Temporal fits would require scores for independent
+trajectories. This method currently covers cross-sectional observations.
+}
+\examples{
+set.seed(18)
+fit <- lca(data = values, nclasses = 2L, multinomial = names(values),
+           control = list(rstarts = 1L, cores = 1L))
+head(robust(fit)$se)
+
+}

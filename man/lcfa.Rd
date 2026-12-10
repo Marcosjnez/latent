@@ -101,8 +101,8 @@ separate from \code{control.moments}. The default optimizer is L-BFGS.}
 
 \item{message}{Logical. Print progress messages.}
 
-\item{do.fit}{Logical. If \code{FALSE}, return the prepared but unfitted
-\code{"lcfa"} or \code{"multistep_lcfa"} object.}
+\item{do.fit}{Logical. Set to \code{FALSE} to return the model setup
+before estimation.}
 
 \item{control.moments}{Optional named list passed as \code{control} to
 the sample-moment estimators (\code{lpoly()}, \code{lpearson()},
@@ -135,6 +135,34 @@ models using lavaan model syntax and the optimization infrastructure of
 \pkg{latent}.
 }
 \details{
+In a continuous measurement model, each person's response vector satisfies
+\deqn{y=\nu+\Lambda\eta+\epsilon.}{y = nu + Lambda eta + epsilon.}
+Rows of the loading matrix correspond to indicators and columns to factors.
+With factor mean \eqn{\mu_\eta}, covariance \eqn{\Sigma_\eta} and residual
+covariance \eqn{\Theta}, the implied response covariance is
+\deqn{\Sigma_y=\Lambda\Sigma_\eta\Lambda^\top+\Theta.}{
+Sigma_y = Lambda Sigma_eta Lambda' + Theta.}
+Thus an indicator pair can covary through a common factor or an explicitly
+modeled residual covariance. The syntax \code{f =~ y1 + y2 + y3} specifies
+loadings, \code{y1 ~~ y2} a residual covariance and \code{f ~ x} a
+regression on an observed predictor. With the usual lavaan marker-variable
+identification the first loading fixes the factor's units. With
+\code{std.lv = TRUE}, the latent variance (disturbance variance for a
+regressed factor) sets its scale instead.
+
+For a complete continuous response, the Gaussian negative log likelihood,
+apart from constants, contributes
+\deqn{\tfrac12\{\log|\Sigma_y|+(y-\mu_y)^\top\Sigma_y^{-1}(y-\mu_y)\}.}{
+(log det(Sigma_y) + (y - mu_y)' solve(Sigma_y) (y - mu_y)) / 2.}
+With predictors use the conditional mean and covariance described below.
+Direct FIML uses each person's observed response subvector and the matching
+rows and columns of the fitted moments. Least squares instead compares
+observed statistics \eqn{s} to the model predictions \eqn{m} using
+\eqn{(s-m)^\top W(s-m)/2}{(s - m)' W (s - m) / 2}. The vector and weights
+follow the estimator's representation of means, covariance entries or
+ordinal statistics. When a symmetric covariance matrix is compared in full,
+an off-diagonal discrepancy appears at both symmetric positions.
+
 With \code{positive = TRUE}, the optimizer stores the free lower-triangular
 Cholesky entries in column order. Free diagonal entries are log pivots.
 Rows with a fixed variance are scaled to that variance and have no free
@@ -157,9 +185,9 @@ identify the response scale. Standardized Pearson DWLS retains the
 diagonal of the supplied or estimated sample statistic, including the
 finite-sample scaling for the normal likelihood.
 
-Fitted objects retain the estimated factor order and signs. Sorting is
-available only through \code{latInspect(fit, sort = TRUE)} and does not
-modify the fitted object or its standard-error calculations.
+Fitted objects retain the estimated factor order and signs. For a sorted
+display, use \code{latInspect()} with \code{sort = TRUE}. Standard errors
+are computed in the original coordinates.
 
 The model-implied observed means are computed as
 \deqn{\widehat{\mu}_y=\nu+\Lambda\mu_\eta,}
@@ -188,7 +216,7 @@ in model order. \code{latInspect(fit, "slopes")} returns their implied
 effects on the indicators. Use \code{start = list(Gamma = G)} for a
 starting matrix. With \code{meanstructure = FALSE}, ML centers the
 predictors and profiles out the response intercepts. Continuous ULS and DWLS
-retains the unrestricted first-stage intercepts at zero predictor values.
+retain the unrestricted first-stage intercepts at zero predictor values.
 In a multigroup model, specify a fixed-zero path such as
 \code{eta ~ 0*age} in a group with no predictor effects.
 Numeric columns, including precomputed contrasts and spline basis
@@ -217,6 +245,12 @@ Under the theta parameterization, each indicator
 slope is divided by the conditional standard deviation of its underlying
 response. \code{latInspect(fit, "slopes")} reports the slopes on this
 probit scale.
+For example, with underlying response intercept \eqn{a_j}, slope vector
+\eqn{d_j}, conditional standard deviation \eqn{\sigma_j} and cutpoint
+\eqn{\kappa_{jc}}, the cumulative probability for category \eqn{c} is
+\deqn{\Pr(Y_j\le c\mid x)=\Phi\{(\kappa_{jc}-a_j-d_j^\top x)/\sigma_j\}.}{
+P(Y_j <= c | x) = pnorm((cutpoint - intercept - slopes' x) / sd).}
+Here \eqn{\Phi} is the standard normal distribution function.
 
 Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
@@ -224,29 +258,19 @@ pattern and substantive group. Saturated-moment FIML instead stores one
 automatically.
 }
 \examples{
-\dontrun{
-HS.model <- '
-  visual  =~ x1 + x2 + x3
-  textual =~ x4 + x5 + x6
-  speed   =~ x7 + x8 + x9
-'
-fit <- lcfa(model = HS.model, data = HolzingerSwineford1939)
+set.seed(1)
+HS <- HolzingerSwineford1939
+model <- 'visual =~ x1 + x2 + x3 + x4
+          visual ~ ageyr'
+fit <- lcfa(data = HS, model = model, se = FALSE)
+latInspect(fit, "Gamma", sort = FALSE)   # Age effect on the factor
+latInspect(fit, "slopes", sort = FALSE)  # Age effects on the indicators
 
-model.x <- 'visual =~ x1 + x2 + x3
-            visual ~ ageyr'
-fit.x <- lcfa(model = model.x, data = HolzingerSwineford1939)
-latInspect(fit.x, "Gamma", sort = FALSE)
-
-fit.dwls <- lcfa(model = model.x, data = HolzingerSwineford1939,
-                 estimator = "dwls")
-latInspect(fit.dwls, "slopes", sort = FALSE)
-
-# ULS with ordered indicators
-ordinal <- lavaan::HolzingerSwineford1939
+# Ordinal ULS using the first three indicators
 items <- c("x1", "x2", "x3")
-ordinal[items] <- lapply(ordinal[items], function(x) ordered(cut(x, breaks = 3)))
-fit.uls <- lcfa(data = ordinal, model = model.x, estimator = "uls", ordered = TRUE)
-latInspect(fit.uls, "Gamma", sort = FALSE)
-}
+binary <- as.data.frame(lapply(HS[items], function(x) as.integer(x > median(x))))
+ordinal <- lcfa(data = binary, model = "visual =~ x1 + x2 + x3",
+                estimator = "uls", ordered = TRUE, se = FALSE)
+latInspect(ordinal, "implied.thresholds")
 
 }

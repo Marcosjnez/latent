@@ -145,7 +145,7 @@ departing visit, as in \pkg{depmixS4}. \code{NULL} and \code{~ 1} use a
 common transition matrix.}
 }
 \value{
-If \code{length(nclasses) == 1} and \code{adjustment = "none"}, an S4 object
+For a single directly fitted model, an S4 object
 of class \code{"llca"} with the following slots for both latent class and
 hidden Markov models:
 \describe{
@@ -171,7 +171,7 @@ hidden Markov models:
   \item{\code{extra}}{Additional information reserved for downstream methods.}
 }
 
-If \code{adjustment = "bk"} or \code{adjustment = "ml"}, the function returns
+When a structural model is fitted in stages, the function returns
 an S4 object of class \code{"multistage_llca"}, which inherits from both
 \code{"multistage"} and \code{"llca"}. The final-stage model is stored in the
 ordinary slots and the fitted model from the preceding stage is stored in the
@@ -276,64 +276,63 @@ descent, L-BFGS, or the Newton trust-region optimizer. After convergence,
 model fit and post-estimation derivatives are evaluated using the observed-data
 likelihood.
 }
+\section{Model and likelihood}{
+
+In an ordinary latent class model, let \eqn{\pi_{ik}} be the prior
+probability of class \eqn{k} for case \eqn{i}, and let \eqn{b_{ik}}
+be the density or probability of the observed responses in that class.
+The observed-data log likelihood with frequency weights \eqn{w_i} is
+\deqn{\ell = \sum_i w_i \log \left(\sum_k \pi_{ik} b_{ik}\right).}{
+logLik = sum_i w[i] log(sum_k prior[i,k] * response[i,k]).}
+Under local independence, \eqn{b_{ik}} is the product of the
+class-specific item contributions. A residual-dependence block contributes
+its joint probability or density. For a Gaussian indicator the term is
+the normal density with the mean and variance of class \eqn{k}. For a
+categorical indicator with observed category \eqn{r}, it is the fitted
+probability of that category in class \eqn{k}. The posterior probability of class
+\eqn{k} is \eqn{\pi_{ik}b_{ik}/\sum_h\pi_{ih}b_{ih}}.
+With class-membership predictors \eqn{x_i} (including an intercept),
+\eqn{\pi_{ik}} is proportional to \eqn{\exp(x_i^\top\beta_k)}, with
+\eqn{\beta_1=0} for the reference class.
+
+For a hidden Markov model, \eqn{\pi} is the distribution at the first
+visit. For a move from visit \eqn{t} to \eqn{t+1}, write
+\eqn{T_t(k,j)=P(Z_{t+1}=k\mid Z_t=j,x_t)}. Transition regression uses
+\eqn{T_t(k,j)\propto\exp(x_t^\top\gamma_{jk})}, normalized over
+destinations \eqn{k} separately for each origin \eqn{j}.
+Let \eqn{b_t} contain the emission probabilities or densities for one
+visit and let \eqn{a_t} be the joint likelihood of the observations through
+that visit and each current state. The forward recursion is
+\deqn{a_1=\mathrm{diag}(b_1)\pi,\qquad
+a_{t+1}=\mathrm{diag}(b_{t+1})T_t a_t.}{
+a[1] = diag(b[1]) prior; a[t+1] = diag(b[t+1]) T[t] a[t].}
+Summing the last vector gives one trajectory's likelihood. The model
+adds its log likelihood once per trajectory, using its trajectory weight.
+The implementation rescales the recursion at each visit for stability.
+}
+
 \examples{
-\dontrun{
-# Three-class model for categorical indicators
-fit <- lca(
-  data = gss82,
-  nclasses = 3L,
-  multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
-  penalties = TRUE
-)
+set.seed(17)
+items <- c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT")
+control <- list(rstarts = 1L, cores = 1L)
+fit <- lca(gss82, nclasses = 2L, multinomial = items, control = control)
+getfit(fit)[c("loglik", "BIC")]
+head(latInspect(fit, "posterior", sort = FALSE))
 
-fit
-summary(fit)
-getfit(fit)
+# Relate class membership to a predictor using a two- or three-step fit.
+bk <- lca(gss82, 2L, multinomial = items, covariates = "SEX",
+          adjustment = "bk", control = control)
+ml <- lca(gss82, 2L, multinomial = items, covariates = "SEX",
+          adjustment = "ml", classification = "prop", control = control)
+latInspect(bk, "coefs", sort = FALSE)
+latInspect(ml, "classification_error", sort = FALSE)
 
-latInspect(fit, what = "coefs", digits = 3)
-latInspect(fit, what = "profile", digits = 3)
-latInspect(fit, what = "posterior", digits = 3)
+# One transition per pair of successive visits within a subject.
+set.seed(17)
+hmm <- lca(datasets::Indometh, nclasses = 2L, gaussian = "conc",
+           id = "Subject", time = "time", transition = ~ time,
+           control = list(opt = "em", mopt = "lbfgs", rstarts = 1L, cores = 1L))
+latInspect(hmm, "transition", newdata = data.frame(time = 2), sort = FALSE)
+head(latInspect(hmm, "smoothed", sort = FALSE)[["1"]])
 
-# Class enumeration
-fits <- lca(
-  data = gss82,
-  nclasses = 1:4,
-  multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
-  penalties = TRUE
-)
-
-# Latent class regression with Bakk--Kuha adjustment
-fit_bk <- lca(
-  data = empathy,
-  nclasses = 4L,
-  gaussian = c("ec1", "ec2", "ec3", "ec4", "ec5", "ec6"),
-  covariates = c("sex", "pt1", "pt2", "pt3", "pt4"),
-  outcomes = list(gaussian = c("pt5", "pt6")),
-  adjustment = "bk"
-)
-
-# Hidden Markov model for repeated measurements within subjects
-fit_hmm <- lca(
-  data = datasets::Indometh,
-  nclasses = 2L,
-  gaussian = "conc",
-  time = "time", id = "Subject",
-  control = list(opt = "em")
-)
-smoothed <- latInspect(fit_hmm, "smoothed", sort = FALSE)
-smoothed[["1"]] # Subject 1, with one row per observation time
-moves <- latInspect(fit_hmm, "posterior_transition", sort = FALSE)
-moves[["1"]][["0.5"]] # Subject 1, from 0.25 to 0.5 hours
-latInspect(fit_hmm, "posterior_transition", polish = TRUE)
-
-# Evaluate the transition matrix for a move starting at 2 hours
-fit_time <- lca(datasets::Indometh, nclasses = 2L, gaussian = "conc",
-                time = "time", id = "Subject", transition = ~ time,
-                control = list(opt = "em"))
-latInspect(fit_time, "transition", newdata = data.frame(time = 2), sort = FALSE)
-}
-
-}
-\references{
-None yet.
 }

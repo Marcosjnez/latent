@@ -13,10 +13,25 @@
 #'   in printed numeric results.
 #' @param ... Additional arguments reserved for future summary options.
 #'
+#' @details
+#' For an ordinary model each reported class size is the weighted mean of
+#' the individual posterior probabilities for that class. In a hidden
+#' Markov model it is the average smoothed state probability across visits,
+#' with the trajectory weight applied to each visit. A reported Gaussian standard deviation describes
+#' within-class dispersion of the indicator.
+#'
 #' @return The latent class profile returned by
 #'   \code{latInspect(fit, what = "profile")}, invisibly.
 #'
 #' @param object Fitted model or collection of fitted models passed to the method.
+#' @examples
+#' set.seed(17)
+#' fit <- lca(gss82, nclasses = 2L,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' profile <- summary(fit)   # Print the summary and retain its profile
+#' names(profile)
+#'
 #' @method summary llca
 #' @export
 summary.llca <- function(object, digits = 3L, ..., fit = object) {

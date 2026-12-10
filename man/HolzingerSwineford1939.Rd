@@ -3,7 +3,7 @@
 \docType{data}
 \name{HolzingerSwineford1939}
 \alias{HolzingerSwineford1939}
-\title{Example dataset: HolzingerSwineford1939}
+\title{Nine cognitive tests in two schools}
 \format{
 A data frame with 301 rows and 15 variables:
 \describe{
@@ -14,12 +14,19 @@ A data frame with 301 rows and 15 variables:
 }
 }
 \source{
-Generated example
+The \code{HolzingerSwineford1939} data distributed with \pkg{lavaan},
+  from the study by Holzinger and Swineford (1939).
 }
 \usage{
 HolzingerSwineford1939
 }
 \description{
-A dataset from the lavaan R package.
+Test scores of seventh- and eighth-grade pupils in the Pasteur and
+Grant-White schools. The nine tests are commonly used to illustrate a
+three-factor model for visual ability, verbal ability and processing speed.
+}
+\examples{
+table(HolzingerSwineford1939$school)
+cor(HolzingerSwineford1939[c("x1", "x2", "x3")])
 }
 \keyword{datasets}

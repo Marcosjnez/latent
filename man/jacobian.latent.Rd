@@ -34,4 +34,18 @@ transformations.
 This square dependency Jacobian is intended for inspecting relationships
 among transformed parameters. It differs from the conventional delta-method
 Jacobian, whose columns contain only freely estimated parameters.
+
+For reported quantities \eqn{z=t(\theta)}{z = t(theta)}, select the
+reported rows and the free-coordinate columns to obtain
+\eqn{J=\partial z/\partial\theta^\top}{J[a,b] = d z[a] / d theta[b]}.
+With covariance \eqn{V} for the free parameters, \eqn{JVJ^\top}{J V J'}
+is the first-order covariance of the reports.
+}
+\examples{
+fit <- pois_reg(c(1, 2, 3, 2))
+beta <- fit@modelInfo$param$beta[1, 1]
+rate <- fit@modelInfo$trans$lambda[1, 1]
+J <- jacobian(fit, parameters = c(rate, beta))
+J[rate, beta]  # d exp(beta) / d beta equals the fitted mean count
+
 }

@@ -66,3 +66,15 @@ using constructor-side sorting should be refitted.
 denotes the response-pattern table. \code{"jacobian"} (or \code{"jacob"})
 computes the dependency Jacobian in native transformation coordinates.
 }
+\examples{
+fit <- lcfa(data = HolzingerSwineford1939,
+            model = "visual =~ x1 + x2 + x3 + x4")
+latInspect(fit, "lambda")
+latInspect(fit, "theta")
+latInspect(fit, "table_se")
+
+}
+\seealso{
+\code{\link{latInspect.llca}}, \code{\link{latInspect.lcfa}},
+  \code{\link{latInspect.lefa}}, \code{\link{sort_latent}}
+}

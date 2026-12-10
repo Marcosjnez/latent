@@ -23,3 +23,19 @@ Invisibly, an object of class \code{"summary.lcfa"} containing the
 \description{
 Summarize a Fitted CFA Model
 }
+\details{
+The table uses the free estimation coordinates. For a parameter
+estimate \eqn{b} with positive standard error \eqn{s}, it reports the Wald
+statistic \eqn{z=b/s} and two-sided normal-reference probability
+\eqn{2\Phi(-|z|)}{2 * pnorm(-abs(z))}. With a Cholesky parameterization
+some free coordinates are factor entries or log pivots. To inspect the
+resulting covariance matrices use \code{latInspect(fit, "theta")} and
+\code{latInspect(fit, "psi")}.
+}
+\examples{
+fit <- lcfa(data = HolzingerSwineford1939,
+            model = "visual =~ x1 + x2 + x3 + x4")
+report <- summary(fit)
+head(report$parameters)
+
+}

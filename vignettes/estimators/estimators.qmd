@@ -1,0 +1,43 @@
+---
+title: "Estimators and their contributions to the loss"
+---
+
+An estimator reads one or more parameter structures produced by the model and contributes one scalar to the objective. A likelihood term, an identification penalty and a rotation criterion can all use this interface. The loss is defined on the estimator's own inputs. The [transformation layer](../transformations/transformations.qmd) carries its derivatives back to the parameters that the optimizer changes.
+
+## Covariance and regression models
+
+| Aim | Components |
+|---|---|
+| Gaussian CFA likelihood or discrepancy | [Gaussian likelihood](cfa_ml.qmd), [normal-theory discrepancy](cfa_fml.qmd), [conditional discrepancy with observed predictors](cfa_fml_x.qmd) |
+| Fit moments by least squares | [Means and covariances](cfa_dwls.qmd), [conditional moments](cfa_dwls_x.qmd), [ordinal moments](cfa_dwls_poly.qmd) |
+| Estimate ordinal association or fit a regression | [Polychoric pairwise likelihood](polycor.qmd), [linear least squares](lreg.qmd) |
+| Penalize poorly conditioned covariances | [Log determinant relative to the average eigenvalue](logdetmat.qmd), [correlation log determinant](logdetR.qmd) |
+
+## Classes, sequences and distributions
+
+| Aim | Components |
+|---|---|
+| Independent latent classes | [Observed likelihood](lca.qmd), [EM criterion](lcaEM.qmd) |
+| Hidden Markov models | [Observed sequence likelihood](lhmm.qmd), [EM criterion](lhmmEM.qmd) |
+| Regularize latent class parameters | [Class membership](bayesconst1.qmd), [multinomial item probabilities](bayesconst2.qmd), [Gaussian variances](bayesconst3.qmd), [Gaussian covariances](bayesconst4.qmd) |
+| Other registered criteria | [Gaussian coefficient penalty](gaussian_loglik.qmd), [Poisson count likelihood](poisson_loglik.qmd), [power penalties](ridge.qmd) |
+
+## Factor rotation
+
+| Aim | Components |
+|---|---|
+| Encourage simple structure | [Crawford–Ferguson](cf.qmd), [oblimin](oblimin.qmd), [geomin](geomin.qmd), [smooth absolute loadings](lclf.qmd) |
+| Optimize quartic criteria | [Varimax](varimax.qmd), [varimin](varimin.qmd) |
+| Approach a specified target | [Loading target](target.qmd), [loading and factor-association targets](xtarget.qmd) |
+
+## Density headers outside the compiled registry
+
+The source also contains [beta](beta_loglik.qmd), [binomial](binomial_loglik.qmd), [exponential](exponential_loglik.qmd), [gamma](gamma_loglik.qmd), [Laplace](laplace_loglik.qmd), [Gaussian copula](normcopula_loglik.qmd), [Student $t$](t_loglik.qmd) and [Weibull](weibull_loglik.qmd) headers. Their pages distinguish the implemented expressions from missing methods or coordinate inconsistencies. Selecting an estimator by name uses the factory in `src/estimators/estimators.h`, which does not register these eight names.
+
+## The common methods
+
+For a term $f(z)$, `param` reads its current inputs and caches quantities reused by the other methods. `F` contributes $f(z)$, `G` adds $\nabla_z f$, and `dG` adds the directional derivative $D(\nabla_z f)[\dot z]$. If $z$ contains several matrices, this last expression includes the effect of changes in each of them. Individual pages use dots for directions, and write gradients in the shapes of the corresponding inputs wherever possible.
+
+At the product level `F` clears the scalar and sums all terms. `G` and `dG` clear their respective buffers before adding the estimator contributions into shared coordinates. Thus the loss $\sum_j f_j$ and its derivatives accumulate consistently. A transformation shared by two penalties needs only one reverse pass after their contributions have been added.
+
+The default `E` method does nothing, and `observed_F` and `observed_G` delegate to `F` and `G`. The EM estimators specialize these operations to distinguish the posterior calculated at the previous parameters, the criterion used in the M step and the observed-data likelihood used to monitor the fit. `outcomes` gathers the diagnostic quantities supplied by each component. [Overall optimization pipeline](../pipeline.qmd) · [Information and standard errors](../vcov.qmd).

@@ -68,3 +68,10 @@ response-category position, so the first category uses the same color for
 every indicator, the second category uses the same color for every indicator,
 and so forth. No package other than base R is required.
 }
+\examples{
+profile <- data.frame(variable = "answer", class = rep(c("A", "B"), each = 2),
+                      response = c("no", "yes", "no", "yes"),
+                      probability = c(0.7, 0.3, 0.2, 0.8))
+plot_lca_multinomial(profile)
+
+}

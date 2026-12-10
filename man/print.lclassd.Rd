@@ -11,6 +11,17 @@
 
 \item{...}{Additional arguments passed to \code{print.default} or \code{print.data.frame}.}
 }
+\value{
+Prints the selected diagnostics and returns \code{x} invisibly.
+}
 \description{
 Print Method for Latent Class Diagnostics
+}
+\examples{
+set.seed(17)
+fit <- lca(gss82, nclasses = 2L,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+print(lclass_diag(fit, type = c("Entropy", "AvePP")))
+
 }

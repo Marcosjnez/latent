@@ -8,7 +8,7 @@ reshape_lca_mixed(item_output, item_types)
 }
 \arguments{
 \item{item_output}{Named list of class-conditional indicator matrices,
-normally returned by \code{latInspect(model, what = "item")}.}
+obtained by requesting \code{"item"} from \code{latInspect()}.}
 
 \item{item_types}{Named list containing the character vectors
 \code{multinomial} and \code{gaussian}. An optional \code{mvgaussian}
@@ -24,4 +24,13 @@ A list with the following components:
 \description{
 Divides class-conditional indicator profiles into multinomial and Gaussian
 components and converts them into long data frames suitable for plotting.
+}
+\examples{
+profiles <- list(score = rbind(mean = c(2, 5), stdv = c(1, 1)),
+                 answer = rbind(no = c(0.7, 0.2), yes = c(0.3, 0.8)))
+profiles <- reshape_lca_mixed(profiles, list(gaussian = "score",
+                                            multinomial = "answer"))
+profiles$gaussian
+profiles$multinomial
+
 }

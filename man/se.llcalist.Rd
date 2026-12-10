@@ -10,14 +10,14 @@
 \item{x}{Fitted model or collection of fitted models passed to the method.}
 
 \item{type}{Character string indicating the standard-error estimator. See
-\code{se.llca()}.}
+\code{\link{se.latent}}.}
 
 \item{parameters}{Optional parameter specification passed to each model.}
 
 \item{digits}{Non-negative integer indicating the number of decimal places used
 in the formatted tables, or \code{NULL} to avoid rounding.}
 
-\item{...}{Additional arguments passed to \code{se.llca()}.}
+\item{...}{Additional arguments passed to the individual \code{se()} methods.}
 
 \item{model}{An object of class \code{"llcalist"} containing fitted
 \code{"llca"} objects.}
@@ -36,10 +36,10 @@ such as \code{"measurement"} and \code{"structural"}. Unnamed elements are
 labelled according to their number of latent classes.
 }
 \examples{
-\dontrun{
-fits <- lca(data = empathy, nclasses = 2:4,
-            gaussian = c("ec1", "ec2", "ec3"))
-se(fits)
-}
+set.seed(18)
+fits <- lca(data = values, nclasses = 1:2, multinomial = names(values),
+            control = list(rstarts = 1L, cores = 1L))
+results <- se(fits)
+lapply(results, function(model) head(model$se))
 
 }

@@ -9,11 +9,9 @@
 \arguments{
 \item{x}{Fitted model or collection of fitted models passed to the method.}
 
-\item{parameters}{Optional parameter specification identifying the transformed
-parameters for which constraint derivatives should be returned. Parameter
-labels must occur in \code{fit@modelInfo$transparameters_labels}. If
-\code{NULL}, the parameter blocks corresponding to the fitted model
-parameters are used.}
+\item{parameters}{Labels of the coordinates to inspect. Use names from
+the model's \code{transparameters_labels} vector. The default selects
+the free estimation coordinates.}
 
 \item{...}{Additional arguments to the generic.}
 
@@ -49,6 +47,21 @@ do not impose an explicit constraint do not contribute a constraint column.
 If \eqn{p} parameters and \eqn{m} constraints are selected,
 \code{d2constr} has dimension \eqn{pm} by \eqn{pm}. Its \eqn{j}-th
 \eqn{p} by \eqn{p} diagonal block is the Hessian of constraint \eqn{j}.
+
+For a unit vector the constraint \eqn{c(x)=x^\top x-1}{c(x) = x'x - 1}
+has gradient \eqn{2x} and Hessian \eqn{2I}. For probabilities constrained
+to sum to one, the gradient in probability coordinates is a vector of ones
+and the constraint Hessian is zero. Constraints are expressed in the
+coordinates used by the particular manifold or transformation.
+}
+\examples{
+set.seed(18)
+fit <- lca(data = values, nclasses = 2L, multinomial = names(values),
+           control = list(rstarts = 1L, cores = 1L))
+labels <- fit@modelInfo$trans$class
+constraints <- constraints_derivs(fit, parameters = labels)
+dim(constraints$dconstr)
+
 }
 \seealso{
 \code{\link{constraints_derivs}}, \code{\link{jacobian.latent}},

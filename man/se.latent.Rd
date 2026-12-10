@@ -29,3 +29,18 @@ A list containing parameter tables, standard errors, covariance
 \description{
 Standard Errors for Latent Objects
 }
+\details{
+If \eqn{V} is the covariance of the requested estimates, the standard error
+of estimate \eqn{j} is \eqn{\sqrt{V_{jj}}}{sqrt(V[j,j])}. For transformed
+estimates the covariance is first propagated through their Jacobian. Rounding
+with \code{digits} affects the tables. The numeric covariance retains its
+precision. Model-specific methods handle uncertainty carried from earlier
+fits and return the associated cross-stage matrices.
+}
+\examples{
+fit <- pois_reg(c(1, 2, 3, 2))
+uncertainty <- se(fit)
+uncertainty$se
+sqrt(diag(uncertainty$vcov))
+
+}

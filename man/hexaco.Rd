@@ -3,51 +3,29 @@
 \docType{data}
 \name{hexaco}
 \alias{hexaco}
-\title{Example dataset: hexaco}
+\title{HEXACO personality items and scale scores from five samples}
 \format{
 A data frame with 28,143 rows and 136 variables from five samples.
-The first four columns identify the sample and study participant and give age and sex.
-Columns 5 to 104 contain the 100 HEXACO items. The remaining columns contain
-intelligence, facet scores, and domain scores.
+The first four columns are \code{sample}, \code{studyid}, \code{age} and
+\code{female}. The study identifier names the source study. Age and the
+female indicator are entirely missing in this version. Columns 5 to 104
+contain the 100 HEXACO items. The remaining columns contain an intelligence
+variable, facet scores and domain scores.
 }
 \source{
-Generated example
+The HEXACO project data at \url{https://osf.io/72zp3/}.
 }
 \usage{
 hexaco
 }
 \description{
-A dataset from https://osf.io/72zp3/.
+Personality item responses and scale scores from the industry, mooc, fire,
+student and dutch samples. One row represents one respondent.
 }
 \examples{
-
-\dontrun{
-# Check samples and sample sizes
-samples <- unique(hexaco$sample) # industry mooc fire student dutch
-Ns <- sapply(samples, FUN = function(x) sum(hexaco$sample == x))
-names(Ns) <- samples
-
-# Subset the items pertaining to the HEXACO-100
-selection <- 5:104
-full <- hexaco[, selection]
-
-mooc <- full[hexaco$sample == samples[2], ]
-dim(mooc)
-
-model.EM <- "FEA ~= hexemfea146 + hexemfea170 + hexemfea74 + hexemfea2
-             ANX ~= hexemanx128 + hexemanx8 + hexemanx80 + hexemanx176
-             DEP ~= hexemdep62 + hexemdep182 + hexemdep134 + hexemdep158
-             SEN ~= hexemsen44 + hexemsen164 + hexemsen20 + hexemsen68"
-
-fit <- lcfa(model = model.EM, data = mooc,
-            ordered = TRUE, estimator = "ml", do.fit = TRUE,
-            control = NULL)
-fit@loglik # -0.283407
-fit@penalized_loglik # -0.283407
-fit@loss # 0.1574787
-fit@Optim$opt$iterations
-fit@Optim$opt$convergence
-fit@timing
-}
+table(hexaco$sample)
+fear_items <- c("hexemfea146", "hexemfea170", "hexemfea74", "hexemfea2")
+mooc <- hexaco[hexaco$sample == "mooc", fear_items]
+colMeans(mooc, na.rm = TRUE)
 }
 \keyword{datasets}

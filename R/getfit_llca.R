@@ -41,6 +41,21 @@
 #' For an \code{"llcalist"} object, the indices are collected in a named
 #' list with one element per fitted model.
 #'
+#' @section Interpretation:
+#' Let \eqn{\ell} be the observed-data log likelihood, \eqn{p} the number
+#' of free parameters and \eqn{n} the fitted observation count. The criteria
+#' \eqn{\mathrm{AIC}=-2\ell+2p} and \eqn{\mathrm{BIC}=-2\ell+p\log n}
+#' favor smaller values when comparing models of the same observations.
+#' For ordinary latent class models the package reports ICL on a
+#' log-likelihood scale,
+#' \deqn{\mathrm{ICL}=-\mathrm{BIC}+2\sum_i w_i\log(\max_k r_{ik}),}{
+#' ICL = -BIC + 2 sum_i w[i] log(max_k posterior[i,k]).}
+#' Here \eqn{r_{ik}} is the fitted posterior probability. Larger ICL
+#' values are preferred under this sign convention. Entropy-based
+#' \eqn{R^2} is one minus the weighted mean posterior entropy divided by
+#' the entropy of the average prior class proportions. Concentrated
+#' posteriors give values near one.
+#'
 #' @return
 #' For an object of class \code{"llca"}, a named numeric vector of class
 #' \code{"getfit.llca"} containing:
@@ -75,18 +90,11 @@
 #' https://doi.org/10.1007/978-1-4612-1694-0_16
 #'
 #' @examples
-#' \dontrun{
-#' fit <- lca(data = gss82, nclasses = 3L,
-#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
-#'
-#' getfit(fit)
-#' getfit(fit, digits = NULL)
-#'
-#' fits <- lca(data = gss82, nclasses = 1:4,
-#'             multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
-#'
-#' getfit(fits)
-#' }
+#' set.seed(17)
+#' fits <- lca(gss82, nclasses = 1:2,
+#'            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+#'            control = list(rstarts = 1L, cores = 1L))
+#' lapply(getfit(fits), function(x) x[c("loglik", "AIC", "BIC", "ICL")])
 #'
 #' @aliases getfit
 #' @param x Fitted model or collection of fitted models passed to the method.

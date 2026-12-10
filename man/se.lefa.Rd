@@ -24,8 +24,26 @@ and factor means.}
 \item{fit}{A fitted object inheriting from class \code{"lefa"}.}
 }
 \value{
-The result of \code{se.multistep()}.
+The result of \code{\link{se.multistep}}, including the covariance
+  matrix and standard errors of the requested rotated parameters.
 }
 \description{
 Standard Errors for Exploratory Factor Analysis
+}
+\details{
+An estimated change of axes depends on the estimated input
+loadings. If \eqn{V} is the joint sampling covariance of the extraction
+and rotation coordinates, and \eqn{J} contains derivatives of the
+requested rotated parameters with respect to these coordinates, the
+reported covariance is \eqn{J V J^\top}{J V J'}. Its diagonal square
+roots are the standard errors. The off-diagonal blocks of \eqn{V}
+account for the dependence of the rotation on the extraction.
+}
+\examples{
+set.seed(1010)
+fit <- lefa(data = HolzingerSwineford1939[paste0("x", 1:6)],
+            nfactors = 2L, estimator = "uls",
+            control.rotation = list(se_method = "KKT", rstarts = 1L))
+head(se(fit)$se)
+
 }
