@@ -41,12 +41,30 @@ The Hessian is evaluated at the parameter estimates stored in
 criterion, such as expectation-maximization, the estimator stored after
 fitting determines the objective whose derivatives are evaluated.
 
-The Hessian is used internally by
-[`vcov.latent`](https://marcosjnez.github.io/latent/reference/vcov.latent.md)
-to obtain covariance matrices and standard errors.
+[`information.latent`](https://marcosjnez.github.io/latent/reference/information.latent.md)
+uses likelihood curvature to calculate model-based covariance when that
+inference method applies.
+
+If the free coordinates are \\\theta\\ and the fitted loss is \\F\\, an
+entry is \\H\_{ab}=\partial^2F/(\partial\theta_a\\\partial\theta_b)\\. A
+column gives the change in the gradient when one coordinate varies. With
+a likelihood discrepancy, use
+[`information.latent`](https://marcosjnez.github.io/latent/reference/information.latent.md)
+for curvature on the sampling-information scale.
 
 ## See also
 
 [`hessian`](https://marcosjnez.github.io/latent/reference/hessian.md),
 [`vcov.latent`](https://marcosjnez.github.io/latent/reference/vcov.latent.md),
 [`jacobian.latent`](https://marcosjnez.github.io/latent/reference/jacobian.latent.md)
+
+## Examples
+
+``` r
+fit <- pois_reg(c(1, 2, 3, 2))
+H <- hessian(fit)
+u <- 0.1
+c(matrix_product = drop(H %*% u), directional = drop(get_dgrad(fit, u)$dg))
+#> matrix_product.beta[1,1]              directional 
+#>                      0.8                      0.8 
+```

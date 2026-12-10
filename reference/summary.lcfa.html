@@ -19,39 +19,15 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -105,7 +81,69 @@
     <p>Invisibly, an object of class <code>"summary.lcfa"</code> containing the
   convergence information, fit indices, and free-parameter table.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The table uses the free estimation coordinates. For a parameter
+estimate \(b\) with positive standard error \(s\), it reports the Wald
+statistic \(z=b/s\) and two-sided normal-reference probability
+\(2\Phi(-|z|)\). With a Cholesky parameterization
+some free coordinates are factor entries or log pivots. To inspect the
+resulting covariance matrices use <code>latInspect(fit, "theta")</code> and
+<code>latInspect(fit, "psi")</code>.</p>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcfa.html">lcfa</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span>,</span></span>
+<span class="r-in"><span>            model <span class="op">=</span> <span class="st">"visual =~ x1 + x2 + x3 + x4"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> latent 0.1.0 converged after 19 iterations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Estimator                              Maximum likelihood</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Optimization method                    lbfgs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of model parameters             12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of sample statistics            14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of observations                 301</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model fit:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Log-likelihood                         -1812.314</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   AIC                                    3648.629</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   BIC                                    3693.114</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Chi-square                             11.798</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Degrees of freedom                     2.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   P-value                                0.003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   CFI                                    0.935</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   RMSEA                                  0.128</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SRMR                                   0.045</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter estimates:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> label                           estimate          se           z     p-value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> .p2.                               0.547       0.124       4.397       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> .p3.                               0.704       0.132       5.334       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> .p4.                               0.540       0.094       5.717       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sqrt(.p5.)                         0.726       0.100       7.226       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sqrt(.p6.)                         1.065       0.051      20.808       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sqrt(.p7.)                         0.929       0.055      16.918       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sqrt(.p8.)                         1.053       0.047      22.267       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> .p9.                               0.831       0.173       4.811       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> .p10.                              4.936       0.067      73.473       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> .p11.                              6.088       0.068      89.855       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> .p12.                              2.250       0.065      34.579       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> .p13.                              3.061       0.067      45.694       0.000</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">report</span><span class="op">$</span><span class="va">parameters</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        label  estimate         se         z       pvalue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       .p2. 0.5466226 0.12432085  4.396870 1.098232e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       .p3. 0.7042806 0.13203499  5.334045 9.604867e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       .p4. 0.5401833 0.09448862  5.716914 1.084760e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 sqrt(.p5.) 0.7260206 0.10048004  7.225521 4.991847e-13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 sqrt(.p6.) 1.0646152 0.05116313 20.808248 3.644197e-96</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 sqrt(.p7.) 0.9287350 0.05489550 16.918234 3.301819e-64</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

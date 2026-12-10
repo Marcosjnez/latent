@@ -131,14 +131,20 @@ latInspect(
   :   Modal and proportional classification-error matrices. Rows
       represent latent classes and columns represent assigned classes.
 
-  `"classification_error"`, `"classification_error_se"`, `"classification_error_vcov"`
+  `"classification_error"`
 
-  :   For an ML-adjusted fit, the measurement-stage correction used in
-      the structural model, its standard errors, or its covariance
-      matrix. Rows of the correction represent latent classes and
-      columns represent assigned classes. Sorting uses the
-      measurement-stage class order on both axes. The covariance follows
-      the column order of the vectorized correction.
+  :   The measurement-stage correction used in an ML-adjusted fit. Rows
+      represent latent classes and columns represent assigned classes.
+      Sorting uses the measurement-stage class order on both axes.
+
+  `"classification_error_se"`
+
+  :   Standard errors for the cells of the correction matrix.
+
+  `"classification_error_vcov"`
+
+  :   Joint covariance of the correction cells, ordered by stacking the
+      columns of the matrix.
 
   `"convergence"`
 
@@ -284,6 +290,29 @@ Gaussian item matrices are read by row name, using `"mean"` and
 in their first rows and log-probability parameters in their following
 rows; only the probability rows are returned in response profiles.
 
-## References
+## Reading an HMM trajectory
 
-None yet.
+For a state \\k\\, `"forward"` returns \\P(Z_t=k\mid y\_{1:t})\\. Its
+product with the scaled backward likelihood gives `"smoothed"`,
+\\P(Z_t=k\mid y\_{1:T})\\. Both vectors sum to one. The entries of a
+`"backward"` vector need not sum to one. A matrix from
+`"posterior_transition"` contains \\P(Z_t=k,Z\_{t-1}=j\mid y\_{1:T})\\
+in row \\k\\, column \\j\\. Its row sums give the smoothed probabilities
+at the destination visit, and its column sums give those at the
+departure visit. In a fitted `"transition"` matrix each column instead
+sums to one, since the originating state is given.
+
+## Examples
+
+``` r
+set.seed(17)
+fit <- lca(datasets::Indometh, nclasses = 2L, gaussian = "conc",
+           id = "Subject", time = "time",
+           control = list(rstarts = 1L, cores = 1L))
+smooth <- latInspect(fit, "smoothed", sort = FALSE)[["1"]]
+moves <- latInspect(fit, "posterior_transition", sort = FALSE)[["1"]]
+cbind(smoothed = smooth[2, ], from_transition = rowSums(moves[[1]]))
+#>           smoothed from_transition
+#> Class1 1.00000e+00     1.00000e+00
+#> Class2 8.71516e-12     8.71516e-12
+```

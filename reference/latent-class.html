@@ -23,39 +23,15 @@ infrastructure of latent."></head><body>inst/pkgdown/includes/custom-head.html
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -146,6 +122,24 @@ other model-specific information.</p></dd>
 <code><a href="constraints_derivs.html">constraints_derivs</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></code></p></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="pois_reg.html">pois_reg</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>, se <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">@</span><span class="va">parameters</span><span class="op">$</span><span class="va">beta</span>          <span class="co"># Log mean count</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    Y1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) 0.6931472</span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">@</span><span class="va">transformed_pars</span><span class="op">$</span><span class="va">lambda</span>  <span class="co"># Mean count on the response scale</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      Y1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  2</span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">@</span><span class="va">uncertainty</span><span class="op">$</span><span class="va">se</span>           <span class="co"># Standard error on the coefficient scale</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.3535534 </span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

@@ -147,8 +147,7 @@ lcfa(data = NULL, model = NULL, estimator = "ml",
 
 - do.fit:
 
-  Logical. If `FALSE`, return the prepared but unfitted `"lcfa"` or
-  `"multistep_lcfa"` object.
+  Logical. Set to `FALSE` to return the model setup before estimation.
 
 - control.moments:
 
@@ -190,6 +189,32 @@ object is marked for uncertainty propagation.
 
 ## Details
 
+In a continuous measurement model, each person's response vector
+satisfies \$\$y=\nu+\Lambda\eta+\epsilon.\$\$ Rows of the loading matrix
+correspond to indicators and columns to factors. With factor mean
+\\\mu\_\eta\\, covariance \\\Sigma\_\eta\\ and residual covariance
+\\\Theta\\, the implied response covariance is
+\$\$\Sigma_y=\Lambda\Sigma\_\eta\Lambda^\top+\Theta.\$\$ Thus an
+indicator pair can covary through a common factor or an explicitly
+modeled residual covariance. The syntax `f =~ y1 + y2 + y3` specifies
+loadings, `y1 ~~ y2` a residual covariance and `f ~ x` a regression on
+an observed predictor. With the usual lavaan marker-variable
+identification the first loading fixes the factor's units. With
+`std.lv = TRUE`, the latent variance (disturbance variance for a
+regressed factor) sets its scale instead.
+
+For a complete continuous response, the Gaussian negative log
+likelihood, apart from constants, contributes
+\$\$\tfrac12\\\log\|\Sigma_y\|+(y-\mu_y)^\top\Sigma_y^{-1}(y-\mu_y)\\.\$\$
+With predictors use the conditional mean and covariance described below.
+Direct FIML uses each person's observed response subvector and the
+matching rows and columns of the fitted moments. Least squares instead
+compares observed statistics \\s\\ to the model predictions \\m\\ using
+\\(s-m)^\top W(s-m)/2\\. The vector and weights follow the estimator's
+representation of means, covariance entries or ordinal statistics. When
+a symmetric covariance matrix is compared in full, an off-diagonal
+discrepancy appears at both symmetric positions.
+
 With `positive = TRUE`, the optimizer stores the free lower-triangular
 Cholesky entries in column order. Free diagonal entries are log pivots.
 Rows with a fixed variance are scaled to that variance and have no free
@@ -212,9 +237,11 @@ to one to identify the response scale. Standardized Pearson DWLS retains
 the diagonal of the supplied or estimated sample statistic, including
 the finite-sample scaling for the normal likelihood.
 
-Fitted objects retain the estimated factor order and signs. Sorting is
-available only through `latInspect(fit, sort = TRUE)` and does not
-modify the fitted object or its standard-error calculations.
+Fitted objects retain the estimated factor order and signs. For a sorted
+display, use
+[`latInspect()`](https://marcosjnez.github.io/latent/reference/latInspect.md)
+with `sort = TRUE`. Standard errors are computed in the original
+coordinates.
 
 The model-implied observed means are computed as
 \$\$\widehat{\mu}\_y=\nu+\Lambda\mu\_\eta,\$\$ where \\\nu\\ contains
@@ -239,7 +266,7 @@ the direct effects in model order. `latInspect(fit, "slopes")` returns
 their implied effects on the indicators. Use `start = list(Gamma = G)`
 for a starting matrix. With `meanstructure = FALSE`, ML centers the
 predictors and profiles out the response intercepts. Continuous ULS and
-DWLS retains the unrestricted first-stage intercepts at zero predictor
+DWLS retain the unrestricted first-stage intercepts at zero predictor
 values. In a multigroup model, specify a fixed-zero path such as
 `eta ~ 0*age` in a group with no predictor effects. Numeric columns,
 including precomputed contrasts and spline basis columns, can be
@@ -266,7 +293,12 @@ weight to each distinct statistic, counting each residual covariance or
 correlation once. Under the theta parameterization, each indicator slope
 is divided by the conditional standard deviation of its underlying
 response. `latInspect(fit, "slopes")` reports the slopes on this probit
-scale.
+scale. For example, with underlying response intercept \\a_j\\, slope
+vector \\d_j\\, conditional standard deviation \\\sigma_j\\ and cutpoint
+\\\kappa\_{jc}\\, the cumulative probability for category \\c\\ is
+\$\$\Pr(Y_j\le c\mid x)=\Phi\\(\kappa\_{jc}-a_j-d_j^\top
+x)/\sigma_j\\.\$\$ Here \\\Phi\\ is the standard normal distribution
+function.
 
 Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
@@ -276,28 +308,35 @@ automatically.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-HS.model <- '
-  visual  =~ x1 + x2 + x3
-  textual =~ x4 + x5 + x6
-  speed   =~ x7 + x8 + x9
-'
-fit <- lcfa(model = HS.model, data = HolzingerSwineford1939)
+set.seed(1)
+HS <- HolzingerSwineford1939
+model <- 'visual =~ x1 + x2 + x3 + x4
+          visual ~ ageyr'
+fit <- lcfa(data = HS, model = model, se = FALSE)
+latInspect(fit, "Gamma", sort = FALSE)   # Age effect on the factor
+#> $Gamma
+#>              ageyr
+#> visual -0.07114755
+#> 
+latInspect(fit, "slopes", sort = FALSE)  # Age effects on the indicators
+#> $slopes
+#>          ageyr
+#> x1 -0.07114755
+#> x2 -0.03844261
+#> x3 -0.04931370
+#> x4 -0.03892943
+#> 
 
-model.x <- 'visual =~ x1 + x2 + x3
-            visual ~ ageyr'
-fit.x <- lcfa(model = model.x, data = HolzingerSwineford1939)
-latInspect(fit.x, "Gamma", sort = FALSE)
-
-fit.dwls <- lcfa(model = model.x, data = HolzingerSwineford1939,
-                 estimator = "dwls")
-latInspect(fit.dwls, "slopes", sort = FALSE)
-
-# ULS with ordered indicators
-ordinal <- lavaan::HolzingerSwineford1939
+# Ordinal ULS using the first three indicators
 items <- c("x1", "x2", "x3")
-ordinal[items] <- lapply(ordinal[items], function(x) ordered(cut(x, breaks = 3)))
-fit.uls <- lcfa(data = ordinal, model = model.x, estimator = "uls", ordered = TRUE)
-latInspect(fit.uls, "Gamma", sort = FALSE)
-} # }
+binary <- as.data.frame(lapply(HS[items], function(x) as.integer(x > median(x))))
+ordinal <- lcfa(data = binary, model = "visual =~ x1 + x2 + x3",
+                estimator = "uls", ordered = TRUE, se = FALSE)
+latInspect(ordinal, "implied.thresholds")
+#> $tauhat
+#>       threshold
+#> x1|t1 0.1126614
+#> x2|t1 0.1800124
+#> x3|t1 0.1126614
+#> 
 ```

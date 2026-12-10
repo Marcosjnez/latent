@@ -23,39 +23,15 @@ latent."></head><body>inst/pkgdown/includes/custom-head.html
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -221,8 +197,8 @@ separate from <code>control.moments</code>. The default optimizer is L-BFGS.</p>
 
 
 <dt id="arg-do-fit">do.fit<a class="anchor" aria-label="anchor" href="#arg-do-fit"></a></dt>
-<dd><p>Logical. If <code>FALSE</code>, return the prepared but unfitted
-<code>"lcfa"</code> or <code>"multistep_lcfa"</code> object.</p></dd>
+<dd><p>Logical. Set to <code>FALSE</code> to return the model setup
+before estimation.</p></dd>
 
 
 <dt id="arg-control-moments">control.moments<a class="anchor" aria-label="anchor" href="#arg-control-moments"></a></dt>
@@ -259,7 +235,31 @@ starting values. The supplied values apply to each random start.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>With <code>positive = TRUE</code>, the optimizer stores the free lower-triangular
+    <p>In a continuous measurement model, each person's response vector satisfies
+$$y=\nu+\Lambda\eta+\epsilon.$$
+Rows of the loading matrix correspond to indicators and columns to factors.
+With factor mean \(\mu_\eta\), covariance \(\Sigma_\eta\) and residual
+covariance \(\Theta\), the implied response covariance is
+$$\Sigma_y=\Lambda\Sigma_\eta\Lambda^\top+\Theta.$$
+Thus an indicator pair can covary through a common factor or an explicitly
+modeled residual covariance. The syntax <code>f =~ y1 + y2 + y3</code> specifies
+loadings, <code>y1 ~~ y2</code> a residual covariance and <code>f ~ x</code> a
+regression on an observed predictor. With the usual lavaan marker-variable
+identification the first loading fixes the factor's units. With
+<code>std.lv = TRUE</code>, the latent variance (disturbance variance for a
+regressed factor) sets its scale instead.</p>
+<p>For a complete continuous response, the Gaussian negative log likelihood,
+apart from constants, contributes
+$$\tfrac12\{\log|\Sigma_y|+(y-\mu_y)^\top\Sigma_y^{-1}(y-\mu_y)\}.$$
+With predictors use the conditional mean and covariance described below.
+Direct FIML uses each person's observed response subvector and the matching
+rows and columns of the fitted moments. Least squares instead compares
+observed statistics \(s\) to the model predictions \(m\) using
+\((s-m)^\top W(s-m)/2\). The vector and weights
+follow the estimator's representation of means, covariance entries or
+ordinal statistics. When a symmetric covariance matrix is compared in full,
+an off-diagonal discrepancy appears at both symmetric positions.</p>
+<p>With <code>positive = TRUE</code>, the optimizer stores the free lower-triangular
 Cholesky entries in column order. Free diagonal entries are log pivots.
 Rows with a fixed variance are scaled to that variance and have no free
 pivot. Fixed off-diagonal entries in a partially free matrix must be zero.
@@ -278,9 +278,9 @@ a residual variance without an explicit fixed value is set to one to
 identify the response scale. Standardized Pearson DWLS retains the
 diagonal of the supplied or estimated sample statistic, including the
 finite-sample scaling for the normal likelihood.</p>
-<p>Fitted objects retain the estimated factor order and signs. Sorting is
-available only through <code>latInspect(fit, sort = TRUE)</code> and does not
-modify the fitted object or its standard-error calculations.</p>
+<p>Fitted objects retain the estimated factor order and signs. For a sorted
+display, use <code><a href="latInspect.html">latInspect()</a></code> with <code>sort = TRUE</code>. Standard errors
+are computed in the original coordinates.</p>
 <p>The model-implied observed means are computed as
 $$\widehat{\mu}_y=\nu+\Lambda\mu_\eta,$$
 where \(\nu\) contains observed-variable intercepts and \(\mu_\eta\)
@@ -307,7 +307,7 @@ in model order. <code>latInspect(fit, "slopes")</code> returns their implied
 effects on the indicators. Use <code>start = list(Gamma = G)</code> for a
 starting matrix. With <code>meanstructure = FALSE</code>, ML centers the
 predictors and profiles out the response intercepts. Continuous ULS and DWLS
-retains the unrestricted first-stage intercepts at zero predictor values.
+retain the unrestricted first-stage intercepts at zero predictor values.
 In a multigroup model, specify a fixed-zero path such as
 <code>eta ~ 0*age</code> in a group with no predictor effects.
 Numeric columns, including precomputed contrasts and spline basis
@@ -334,7 +334,12 @@ distinct statistic, counting each residual covariance or correlation once.
 Under the theta parameterization, each indicator
 slope is divided by the conditional standard deviation of its underlying
 response. <code>latInspect(fit, "slopes")</code> reports the slopes on this
-probit scale.</p>
+probit scale.
+For example, with underlying response intercept \(a_j\), slope vector
+\(d_j\), conditional standard deviation \(\sigma_j\) and cutpoint
+\(\kappa_{jc}\), the cumulative probability for category \(c\) is
+$$\Pr(Y_j\le c\mid x)=\Phi\{(\kappa_{jc}-a_j-d_j^\top x)/\sigma_j\}.$$
+Here \(\Phi\) is the standard normal distribution function.</p>
 <p>Direct FIML creates one likelihood contribution for every missingness
 pattern and substantive group. Saturated-moment FIML instead stores one
 <code>lmvnorm</code> source object in <code>extra</code>; its uncertainty is propagated
@@ -343,30 +348,37 @@ automatically.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="va">HS.model</span> <span class="op">&lt;-</span> <span class="st">'</span></span></span>
-<span class="r-in"><span><span class="st">  visual  =~ x1 + x2 + x3</span></span></span>
-<span class="r-in"><span><span class="st">  textual =~ x4 + x5 + x6</span></span></span>
-<span class="r-in"><span><span class="st">  speed   =~ x7 + x8 + x9</span></span></span>
-<span class="r-in"><span><span class="st">'</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>model <span class="op">=</span> <span class="va">HS.model</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">HS</span> <span class="op">&lt;-</span> <span class="va">HolzingerSwineford1939</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">'visual =~ x1 + x2 + x3 + x4</span></span></span>
+<span class="r-in"><span><span class="st">          visual ~ ageyr'</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>data <span class="op">=</span> <span class="va">HS</span>, model <span class="op">=</span> <span class="va">model</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"Gamma"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># Age effect on the factor</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $Gamma</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              ageyr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> visual -0.07114755</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"slopes"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Age effects on the indicators</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $slopes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          ageyr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x1 -0.07114755</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x2 -0.03844261</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x3 -0.04931370</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x4 -0.03892943</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">model.x</span> <span class="op">&lt;-</span> <span class="st">'visual =~ x1 + x2 + x3</span></span></span>
-<span class="r-in"><span><span class="st">            visual ~ ageyr'</span></span></span>
-<span class="r-in"><span><span class="va">fit.x</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>model <span class="op">=</span> <span class="va">model.x</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit.x</span>, <span class="st">"Gamma"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">fit.dwls</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>model <span class="op">=</span> <span class="va">model.x</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span>,</span></span>
-<span class="r-in"><span>                 estimator <span class="op">=</span> <span class="st">"dwls"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit.dwls</span>, <span class="st">"slopes"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># ULS with ordered indicators</span></span></span>
-<span class="r-in"><span><span class="va">ordinal</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lavaan/man/HolzingerSwineford1939.html" class="external-link">HolzingerSwineford1939</a></span></span></span>
+<span class="r-in"><span><span class="co"># Ordinal ULS using the first three indicators</span></span></span>
 <span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ordinal</span><span class="op">[</span><span class="va">items</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ordinal</span><span class="op">[</span><span class="va">items</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">ordered</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">x</span>, breaks <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit.uls</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>data <span class="op">=</span> <span class="va">ordinal</span>, model <span class="op">=</span> <span class="va">model.x</span>, estimator <span class="op">=</span> <span class="st">"uls"</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit.uls</span>, <span class="st">"Gamma"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="va">binary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">HS</span><span class="op">[</span><span class="va">items</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">x</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ordinal</span> <span class="op">&lt;-</span> <span class="fu">lcfa</span><span class="op">(</span>data <span class="op">=</span> <span class="va">binary</span>, model <span class="op">=</span> <span class="st">"visual =~ x1 + x2 + x3"</span>,</span></span>
+<span class="r-in"><span>                estimator <span class="op">=</span> <span class="st">"uls"</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">ordinal</span>, <span class="st">"implied.thresholds"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $tauhat</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       threshold</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x1|t1 0.1126614</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x2|t1 0.1800124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x3|t1 0.1126614</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -33,15 +33,17 @@ lpoly(data, method = "two-step", model = NULL,
 
 - positive:
 
-  Logical. If `TRUE`, the correlation matrix is parameterized through an
-  oblique manifold so that the resulting matrix is positive
-  semidefinite. This option is available for one-step estimation.
+  Logical. If `TRUE`, the correlation matrix is represented as \\X^\top
+  X\\, with a unit-length column of \\X\\ for each item. This gives a
+  positive semidefinite matrix with unit diagonal. This option is
+  available for one-step estimation.
 
 - penalties:
 
   Logical value or named list controlling regularization. If `TRUE`, the
-  default log-determinant penalty is used. Two-step estimation does not
-  use penalties.
+  default penalty adds \\-w\log\|R\|\\ for the correlation matrix \\R\\,
+  with \\w=0.001\\. A named list such as `list(logdet = list(w = 0.01))`
+  changes the weight. Two-step estimation does not use penalties.
 
 - start:
 
@@ -87,23 +89,58 @@ optimizer output in `Optim`, and the estimated parameter structures in
 
 ## Details
 
-With `method = "two-step"`, thresholds are obtained from the marginal
-distributions and the polychoric correlations are then estimated
-pairwise. With `method = "one-step"`, thresholds and correlations are
-optimized jointly using the general optimization infrastructure of
-latent.
+An observed ordered item records which interval contains an unobserved
+standard normal response. Item \\j\\ takes category \\a\\ when
+\\\tau\_{j,a-1}\<Z_j\le\tau\_{j,a}\\. The outer thresholds are minus and
+plus infinity. For two items, \\(Z_j,Z_k)\\ has a bivariate standard
+normal distribution with correlation \\\rho\_{jk}\\. The probability of
+a cell is its probability over the rectangle defined by the two
+intervals. The polychoric correlation is on this underlying normal
+scale.
+
+With `method = "two-step"`, each threshold is the standard normal
+quantile of the observed marginal cumulative proportion. The thresholds
+are held fixed while each pair's cell counts are fitted by maximum
+likelihood. Items use their available responses for the thresholds and
+jointly observed responses for the pair tables. The calculation of
+sampling uncertainty includes estimation of the thresholds.
+
+With `method = "one-step"`, thresholds and correlations are varied
+together. The criterion sums \\-n\_{ab}\log(p\_{ab})\\ over cells and
+item pairs and divides by the number of input rows, where \\n\_{ab}\\ is
+the observed cell count and \\p\_{ab}\\ the fitted rectangle
+probability. Each person's score sums their observed-pair contributions.
+Its variation across people supplies the middle matrix of the sandwich
+covariance.
 
 The two-step method always uses the unconstrained pairwise estimator and
 therefore does not support `model`, `start`, `positive`, or `penalties`.
 Model constraints and custom starts are available for
 `method = "one-step"`.
 
+## See also
+
+[`lyule`](https://marcosjnez.github.io/latent/reference/lyule.md),
+[`lcfa`](https://marcosjnez.github.io/latent/reference/lcfa.md)
+
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit <- lpoly(data = values)
-fit_one_step <- lpoly(data = values, method = "one-step")
-fit_positive <- lpoly(data = values, method = "one-step", positive = TRUE)
-} # }
+items <- values[c("A", "B", "C")]
+fit <- lpoly(items)
+fit@transformed_pars$S
+#>           A         B         C
+#> A 1.0000000 0.4208005 0.2859113
+#> B 0.4208005 1.0000000 0.4096406
+#> C 0.2859113 0.4096406 1.0000000
+fit@uncertainty$se
+#> tausA[1,1] tausB[1,1] tausC[1,1]     S[2,1]     S[3,1]     S[3,2] 
+#> 0.09633080 0.08527723 0.08529602 0.10661599 0.11412733 0.09393728 
+
+joint <- lpoly(items, method = "one-step", se = FALSE)
+joint@transformed_pars$S
+#>           A         B         C
+#> A 1.0000000 0.4208005 0.2859113
+#> B 0.4208005 1.0000000 0.4096406
+#> C 0.2859113 0.4096406 1.0000000
 ```

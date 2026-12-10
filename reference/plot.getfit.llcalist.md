@@ -81,11 +81,12 @@ axis gives the value of the selected criterion.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fits <- lca(data = gss82, nclasses = 1:5,
-            multinomial = c("PURPOSE", "ACCURACY"))
-fit_indices <- getfit(fits)
-plot(fit_indices)
-plot(fit_indices, indices = c("AIC", "BIC", "SABIC"))
-} # }
+set.seed(17)
+fits <- lca(gss82, nclasses = 1:2,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+#> [1] "Model nclasses=1"
+#> [1] "Model nclasses=2"
+plot(getfit(fits), indices = c("AIC", "BIC"))
+
 ```

@@ -19,39 +19,15 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -112,7 +88,19 @@ saturated model more than once.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For conditional ML, AIC and BIC count the unrestricted response
+    <p>For likelihood fits, let \(\ell\) and \(\ell_s\) be the
+fitted and saturated log likelihoods. The model statistic is
+\(2(\ell_s-\ell)\). The
+information criteria are \(-2\ell+2k\) and
+\(-2\ell+k\log N\), with parameter count
+\(k\) and total sample size \(N\). With least squares the reported
+chi-square uses twice the sample size times the fitted discrepancy.
+CFI compares excess discrepancy above the model degrees of freedom to
+that of the independence model. RMSEA expresses excess discrepancy per
+degree of freedom on a sample-size-adjusted scale. SRMR takes the square
+root of the mean squared standardized covariance residual, using one
+triangle including the diagonal.</p>
+<p>For conditional ML, AIC and BIC count the unrestricted response
   intercepts even when they are profiled out with <code>meanstructure = FALSE</code>.
   The reported <code>npar</code> counts the parameters estimated by the optimizer.
   SRMR summarizes residual covariance discrepancies, standardized by the
@@ -122,6 +110,16 @@ saturated model more than once.</p></dd>
   off-diagonal residual covariances to zero.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcfa.html">lcfa</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span>,</span></span>
+<span class="r-in"><span>            model <span class="op">=</span> <span class="st">"visual =~ x1 + x2 + x3 + x4"</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="getfit.llca.html">getfit</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chisq"</span>, <span class="st">"dof"</span>, <span class="st">"rmsea"</span>, <span class="st">"srmr"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  chisq    dof  rmsea   srmr </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11.798  2.000  0.128  0.045 </span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

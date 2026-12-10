@@ -21,39 +21,15 @@ asymptotic standard errors from categorical data."></head><body>inst/pkgdown/inc
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -101,8 +77,10 @@ underlying Yule association routine.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
-<dd><p>Optional list of internal controls. Custom starting values can
-be supplied through <code>control$start</code>.</p></dd>
+<dd><p>Optional list. <code>ipfp_maxit</code> (default 2000) and
+<code>ipfp_tol</code> (default <code>1e-12</code>) control the iterations that
+balance the contingency table. <code>pinv_tol</code> (default <code>1e-12</code>)
+controls the pseudoinverse used to calculate sampling uncertainty.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -123,25 +101,40 @@ be supplied through <code>control$start</code>.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>lyule()</code> estimates the pairwise association matrix directly using the
-Yule copula-based association routine implemented in <span class="pkg">latent</span>. The
-diagonal of the resulting matrix is fixed to one and only the off-diagonal
-associations are treated as free parameters.</p>
-<p>Standard errors are obtained from the pairwise asymptotic standard errors
-returned by the Yule association routine. The corresponding sampling
-variance-covariance matrix is stored in <code>fit@uncertainty$vcov</code>.</p>
+    <p>For each pair, the jointly observed responses form an ordered contingency
+table. The routine orders numeric categories by value and factors by their
+level order. It drops empty margins for that pair. Iterative row and
+column scaling seeks a table of probabilities \(P\) with uniform
+margins while preserving the original table's association structure.
+Zero cells stay zero during scaling.</p>
+<p>For \(r\) rows and \(s\) columns, let \(u\) and \(v\) be the
+scores \(1,\ldots,r\) and \(1,\ldots,s\), respectively, each centered
+and scaled to variance one under its uniform margin. The coefficient is
+\(u^\top P v\) when the uniform margins are attained.
+It measures agreement in category order. For a positive two-by-two
+table with odds ratio \(\omega\), it is Yule's coefficient of
+colligation, \((\sqrt{\omega}-1)/(\sqrt{\omega}+1)\).</p>
+<p>The diagonal of the association matrix is fixed to one. Each off-diagonal
+standard error uses its pair's table and available sample size. The
+standalone fit stores their squared standard errors in a diagonal
+<code>fit@uncertainty$vcov</code>. Cross-pair sampling covariances are omitted.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="lpoly.html">lpoly</a></code>, <code><a href="lpearson.html">lpearson</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lyule</span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  x1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">200</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  x2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="fl">200</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  x3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="fl">200</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
-<span class="r-in"><span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lyule</span><span class="op">(</span><span class="va">values</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">@</span><span class="va">transformed_pars</span><span class="op">$</span><span class="va">S</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           A         B</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A 1.0000000 0.3046299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B 0.3046299 1.0000000</span>
+<span class="r-in"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">values</span><span class="op">$</span><span class="va">A</span>, <span class="va">values</span><span class="op">$</span><span class="va">B</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">odds</span> <span class="op">&lt;-</span> <span class="va">tab</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">*</span> <span class="va">tab</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">tab</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">tab</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">odds</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">odds</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.3046299</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

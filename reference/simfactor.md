@@ -92,7 +92,8 @@ lambda = NULL, Phi = NULL, Psi = NULL)
 
 - Psi:
 
-  Custom Psi matrix.
+  Custom residual covariance matrix. Its off-diagonal entries specify
+  residual covariances. Its diagonal is set to the uniquenesses.
 
 ## Value
 
@@ -124,18 +125,31 @@ List with the following objects:
 
 - delta:
 
-  Minimum of the loss function that correspond to the misfit value.
+  Population discrepancy corresponding to the requested misfit.
+
+- fit, misfit:
+
+  The fit index and the misfit target used.
 
 ## Details
 
+The population correlation matrix is
+\$\$R=\Lambda\Phi\Lambda^\top+\Psi,\$\$ where \\\Phi\\ is the factor
+correlation matrix and \\\Psi\\ is the residual covariance. Each
+uniqueness is one minus the corresponding diagonal of the common
+covariance \\\Lambda\Phi\Lambda^\top\\. This makes each response have
+unit variance. `R_error` is the population matrix after the requested
+misspecification is added. With `misfit = 0` it equals `R`. Sampling
+from either matrix adds a separate source of variation.
+
 `simfactor` generates bi-factor and generalized bifactor patterns with
 cross-loadings, pure items and correlations among the general and group
-factors. When `crossloading` is different than 0, one cross-loading is
+factors. When `crossloadings` is different than 0, one cross-loading is
 introduced for an item pertaining to each group factor. When `pure` is
 TRUE, one item loading of each group factor is removed so that the item
 loads entirely on the general factor. To maintain the item communalities
 constant upon these modifications, the item loading on the other factors
-may shrunk (if adding cross-loadings) or increase (if setting pure
+may shrink (if adding cross-loadings) or increase (if setting pure
 items).
 
 Loading magnitudes may range between 0.3-0.5 ("low"), 0.4-0.6 ("medium")
@@ -169,28 +183,17 @@ models. *British Journal of Mathematical and Statistical Psychology,
 ## Examples
 
 ``` r
-# Simulate data:
-sim <- simfactor(nfactors = 3, nitems = 4, correlations = 0.40,
-                 crossloadings = 0.30)
-sim$lambda
-#>               S1        S2        S3
-#> item1  0.1923793 0.0000000 0.3000000
-#> item2  0.5668666 0.0000000 0.0000000
-#> item3  0.5201522 0.0000000 0.0000000
-#> item4  0.4314417 0.0000000 0.0000000
-#> item5  0.3000000 0.1725510 0.0000000
-#> item6  0.0000000 0.4932787 0.0000000
-#> item7  0.0000000 0.4995555 0.0000000
-#> item8  0.0000000 0.4579534 0.0000000
-#> item9  0.0000000 0.3000000 0.3523831
-#> item10 0.0000000 0.0000000 0.5545043
-#> item11 0.0000000 0.0000000 0.5749201
-#> item12 0.0000000 0.0000000 0.4349881
-sim$Phi
-#>      [,1] [,2] [,3]
-#> [1,]  1.0  0.4  0.4
-#> [2,]  0.4  1.0  0.4
-#> [3,]  0.4  0.4  1.0
-scores <- MASS::mvrnorm(1e3, rep(0, nrow(sim$R_error)), Sigma = sim$R_error)
-s <- cor(scores)
+set.seed(12)
+sim <- simfactor(nfactors = 2, nitems = 3, correlations = 0.4,
+                 misfit = 0)
+common <- sim$lambda %*% sim$Phi %*% t(sim$lambda)
+max(abs(sim$R - (common + sim$Psi)))
+#> [1] 0
+# Sample 200 continuous responses from the population model
+responses <- matrix(rnorm(200 * 6), 200, 6) %*% chol(sim$R)
+round(cor(responses)[1:3, 1:3], 2)
+#>       item1 item2 item3
+#> item1  1.00  0.26  0.33
+#> item2  0.26  1.00  0.39
+#> item3  0.33  0.39  1.00
 ```

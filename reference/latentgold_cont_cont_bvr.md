@@ -29,3 +29,31 @@ latentgold_cont_cont_bvr(fit, v1, v2)
 ## Value
 
 A list with components `resid`, `pval`, `score_stat`, and `df`.
+
+## Details
+
+Let \\g\\ and \\H\\ be the gradient and Hessian in the added covariance
+coordinates, evaluated with these coordinates set to zero. The score
+statistic is \\g^\top H^{-1}g\\. The raw residual divides this statistic
+by the number of added coordinates. The p-value uses a chi-squared
+reference distribution with that many degrees of freedom.
+
+## Examples
+
+``` r
+fit <- lca(iris, nclasses = 1L, gaussian = c("Sepal.Length", "Sepal.Width"),
+           penalties = FALSE, control = list(rstarts = 1L, cores = 1L))
+latentgold_cont_cont_bvr(fit, "Sepal.Length", "Sepal.Width")
+#> $resid
+#> [1] 2.073398
+#> 
+#> $pval
+#> [1] 0.1498872
+#> 
+#> $score_stat
+#> [1] 2.073398
+#> 
+#> $df
+#> [1] 1
+#> 
+```

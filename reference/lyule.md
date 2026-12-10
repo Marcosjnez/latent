@@ -28,8 +28,10 @@ lyule(data, model = NULL, do.fit = TRUE, control = NULL, ..., se = TRUE)
 
 - control:
 
-  Optional list of internal controls. Custom starting values can be
-  supplied through `control$start`.
+  Optional list. `ipfp_maxit` (default 2000) and `ipfp_tol` (default
+  `1e-12`) control the iterations that balance the contingency table.
+  `pinv_tol` (default `1e-12`) controls the pseudoinverse used to
+  calculate sampling uncertainty.
 
 - ...:
 
@@ -49,23 +51,42 @@ and `transformed_pars`.
 
 ## Details
 
-`lyule()` estimates the pairwise association matrix directly using the
-Yule copula-based association routine implemented in latent. The
-diagonal of the resulting matrix is fixed to one and only the
-off-diagonal associations are treated as free parameters.
+For each pair, the jointly observed responses form an ordered
+contingency table. The routine orders numeric categories by value and
+factors by their level order. It drops empty margins for that pair.
+Iterative row and column scaling seeks a table of probabilities \\P\\
+with uniform margins while preserving the original table's association
+structure. Zero cells stay zero during scaling.
 
-Standard errors are obtained from the pairwise asymptotic standard
-errors returned by the Yule association routine. The corresponding
-sampling variance-covariance matrix is stored in `fit@uncertainty$vcov`.
+For \\r\\ rows and \\s\\ columns, let \\u\\ and \\v\\ be the scores
+\\1,\ldots,r\\ and \\1,\ldots,s\\, respectively, each centered and
+scaled to variance one under its uniform margin. The coefficient is
+\\u^\top P v\\ when the uniform margins are attained. It measures
+agreement in category order. For a positive two-by-two table with odds
+ratio \\\omega\\, it is Yule's coefficient of colligation,
+\\(\sqrt{\omega}-1)/(\sqrt{\omega}+1)\\.
+
+The diagonal of the association matrix is fixed to one. Each
+off-diagonal standard error uses its pair's table and available sample
+size. The standalone fit stores their squared standard errors in a
+diagonal `fit@uncertainty$vcov`. Cross-pair sampling covariances are
+omitted.
+
+## See also
+
+[`lpoly`](https://marcosjnez.github.io/latent/reference/lpoly.md),
+[`lpearson`](https://marcosjnez.github.io/latent/reference/lpearson.md)
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit <- lyule(data = data.frame(
-  x1 = factor(sample(1:3, 200, replace = TRUE)),
-  x2 = factor(sample(1:4, 200, replace = TRUE)),
-  x3 = factor(sample(1:2, 200, replace = TRUE))
-))
-} # }
+fit <- lyule(values[c("A", "B")])
+fit@transformed_pars$S
+#>           A         B
+#> A 1.0000000 0.3046299
+#> B 0.3046299 1.0000000
+tab <- table(values$A, values$B)
+odds <- tab[1, 1] * tab[2, 2] / (tab[1, 2] * tab[2, 1])
+(sqrt(odds) - 1) / (sqrt(odds) + 1)
+#> [1] 0.3046299
 ```

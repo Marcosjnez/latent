@@ -38,9 +38,18 @@ model. The returned list has class `"lbvr.llcalist"`.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fits <- lca(data = gss82, nclasses = 2:4,
-            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
+set.seed(17)
+fits <- lca(gss82, nclasses = 1:2,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+#> [1] "Model nclasses=1"
+#> [1] "Model nclasses=2"
 residuals <- lbvr(fits)
-} # }
+lapply(residuals, function(x) x$rmsr)
+#> $`nclasses=1`
+#> [1] 0.1867
+#> 
+#> $`nclasses=2`
+#> [1] 0.1122
+#> 
 ```

@@ -81,3 +81,27 @@ ci(
 
 A list containing formatted and numeric confidence limits and the
 standard-error result used to construct them.
+
+## Details
+
+For an estimate \\a\\ with standard error \\s\\, the limits are
+\\a\mathbin{\pm}z\_{1-\alpha/2}s\\, with \\1-\alpha\\ given by
+`confidence`. They are evaluated on each requested parameter's scale.
+Thus a Wald interval for a probability can extend outside \\\[0,1\]\\.
+Fixed and transformed parameter labels can be selected in the same way
+as for
+[`se`](https://marcosjnez.github.io/latent/reference/se.latent.md).
+
+## Examples
+
+``` r
+fit <- lca(iris, nclasses = 1L, gaussian = "Petal.Length",
+           penalties = FALSE, control = list(rstarts = 1L, cores = 1L))
+interval <- ci(fit, parameters = fit@modelInfo$trans["Petal.Length"])
+cbind(lower = interval$lower, upper = interval$upper)
+#>                       lower    upper
+#> Petal.Length[1,1] 3.4764419 4.039558
+#> Petal.Length[2,1] 1.5603125 1.958496
+#> Petal.Length[3,1] 2.3949377 3.796069
+#> Petal.Length[4,1] 0.9036333 1.356268
+```

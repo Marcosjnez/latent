@@ -71,14 +71,36 @@ A & P_2 C^\top A C P_2^\top \end{pmatrix}. \$\$
 
 By default, \\P_2=H_2^{-1}\\. If the current-step control contains
 `se_method = "KKT"` and active equality constraints are available,
-\\P_2\\ is the parameter block of the inverse KKT matrix.
+\\P_2\\ is the parameter block of the inverse KKT matrix. With
+`se_method = "RH"`, the inverse in tangent coordinates is mapped back to
+the free-coordinate layout.
 
-The final joint covariance matrix is passed to
-[`vcov.latent()`](https://marcosjnez.github.io/latent/reference/vcov.latent.md),
-which propagates it through all requested parameter transformations.
+The reported covariance is taken from a saved matching block or obtained
+by applying the Jacobian of the requested outputs to the joint
+covariance.
 
 For fitted rotation models, the requested `table` and `table_se` retain
 the complete estimate structure: rotated loadings, factor covariances,
 and factor means followed by the source model's remaining parameter
 blocks, including `theta` and `nu`. The returned `se` and `VCOV`
 components still correspond to the parameters requested by the caller.
+
+## Examples
+
+``` r
+set.seed(1010)
+items <- HolzingerSwineford1939[paste0("x", 1:6)]
+fit <- lefa(data = items, nfactors = 2L, estimator = "uls",
+            meanstructure = FALSE, std.ov = TRUE, std.lv = TRUE,
+            rotation = "oblimin", projection = "oblq",
+            control.rotation = list(se_method = "KKT", rstarts = 1L),
+            se = TRUE)
+result <- se(fit)
+head(result$se)
+#> lambda_rotated[1,1] lambda_rotated[2,1] lambda_rotated[3,1] lambda_rotated[4,1] 
+#>          0.08076285          0.07223683          0.07151816          0.03735424 
+#> lambda_rotated[5,1] lambda_rotated[6,1] 
+#>          0.02604860          0.03888498 
+dim(result$joint_vcov)  # Includes extraction and rotation coordinates
+#> [1] 22 22
+```

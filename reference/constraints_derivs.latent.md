@@ -21,11 +21,9 @@ constraints_derivs(x, parameters = NULL, ..., fit = x)
 
 - parameters:
 
-  Optional parameter specification identifying the transformed
-  parameters for which constraint derivatives should be returned.
-  Parameter labels must occur in `fit@modelInfo$transparameters_labels`.
-  If `NULL`, the parameter blocks corresponding to the fitted model
-  parameters are used.
+  Labels of the coordinates to inspect. Use names from the model's
+  `transparameters_labels` vector. The default selects the free
+  estimation coordinates.
 
 - ...:
 
@@ -64,8 +62,26 @@ If \\p\\ parameters and \\m\\ constraints are selected, `d2constr` has
 dimension \\pm\\ by \\pm\\. Its \\j\\-th \\p\\ by \\p\\ diagonal block
 is the Hessian of constraint \\j\\.
 
+For a unit vector the constraint \\c(x)=x^\top x-1\\ has gradient \\2x\\
+and Hessian \\2I\\. For probabilities constrained to sum to one, the
+gradient in probability coordinates is a vector of ones and the
+constraint Hessian is zero. Constraints are expressed in the coordinates
+used by the particular manifold or transformation.
+
 ## See also
 
 [`constraints_derivs`](https://marcosjnez.github.io/latent/reference/constraints_derivs.md),
 [`jacobian.latent`](https://marcosjnez.github.io/latent/reference/jacobian.latent.md),
 [`vcov.latent`](https://marcosjnez.github.io/latent/reference/vcov.latent.md)
+
+## Examples
+
+``` r
+set.seed(18)
+fit <- lca(data = values, nclasses = 2L, multinomial = names(values),
+           control = list(rstarts = 1L, cores = 1L))
+labels <- fit@modelInfo$trans$class
+constraints <- constraints_derivs(fit, parameters = labels)
+dim(constraints$dconstr)
+#> [1] 32 46
+```

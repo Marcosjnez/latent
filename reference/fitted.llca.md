@@ -53,11 +53,32 @@ For hidden Markov models, each row contains the initial state
 probabilities for one trajectory, in order of first appearance in the
 input data.
 
-## References
-
-None yet.
-
 ## See also
 
 [`predict.llca`](https://marcosjnez.github.io/latent/reference/predict.llca.md),
 [`latInspect`](https://marcosjnez.github.io/latent/reference/latInspect.md)
+
+## Examples
+
+``` r
+set.seed(17)
+fit <- lca(gss82, nclasses = 2L,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+head(fitted(fit))
+#>      Class1    Class2
+#> 1 0.8072454 0.1927546
+#> 2 0.8072454 0.1927546
+#> 3 0.8072454 0.1927546
+#> 4 0.8072454 0.1927546
+#> 5 0.8072454 0.1927546
+#> 6 0.8072454 0.1927546
+head(latInspect(fit, "posterior", sort = FALSE))
+#>   P(Class1|data) P(Class2|data)
+#> 1     0.99565374    0.004346263
+#> 2     0.06243362    0.937566376
+#> 3     0.91032319    0.089676806
+#> 4     0.91032319    0.089676806
+#> 5     0.73321826    0.266781742
+#> 6     0.91032319    0.089676806
+```

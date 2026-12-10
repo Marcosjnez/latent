@@ -64,24 +64,52 @@ stored in `fit@uncertainty$vcov`.
 
 ## Details
 
-For every missingness pattern \\r\\, the likelihood contribution is
-evaluated from the pattern frequency, mean vector, and covariance
-matrix. The covariance matrix uses the maximum-likelihood divisor
-\\n_r\\; for a singleton pattern it is the zero matrix.
+Within a group, an observation is modeled as multivariate normal with
+mean vector \\\mu\\ and covariance matrix \\\Sigma\\. A person
+contributes only the marginal density of their observed variables.
+Consider a missingness pattern with \\p\\ observed variables and \\n\\
+rows. Write \\V\\ for the corresponding submatrix of \\\Sigma\\ and
+\\d\\ for the difference between the pattern mean and the corresponding
+subvector of \\\mu\\. If \\S\\ is the covariance of those rows with
+divisor \\n\\, their contribution to the loss is
+\$\$\frac{n}{2}\left\[p\log(2\pi)+\log\|V\|+ \mathrm{tr}(V^{-1}S)+d^\top
+V^{-1}d\right\].\$\$ A singleton pattern has \\S=0\\. In a complete
+group this gives the ordinary sample mean and the covariance matrix with
+divisor \\n\\.
 
-The optimized objective is the total negative observed-data
-log-likelihood. Pattern means and covariance matrices are fixed
-transformed parameters, so the information covariance is the inverse
-Hessian on its natural finite-sample scale.
+The objective sums these losses over patterns and groups. Each group has
+its own moments. A row missing all its modeled variables is omitted.
+Within each group, every variable needs at least two observations and
+positive observed variance, and every pair must be observed together at
+least once. Standard errors are based on the inverse Hessian of the
+summed negative log likelihood, treating the observed pattern statistics
+as data.
+
+## See also
+
+[`lmean`](https://marcosjnez.github.io/latent/reference/lmean.md),
+[`lpearson`](https://marcosjnez.github.io/latent/reference/lpearson.md),
+[`lcfa`](https://marcosjnez.github.io/latent/reference/lcfa.md)
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-X <- HolzingerSwineford1939[, paste0("x", 1:9)]
-X$x1[1:20] <- NA
+X <- HolzingerSwineford1939[c("x1", "x2", "x3")]
+X$x1[1:10] <- NA
 fit <- lmvnorm(X)
 fit@transformed_pars$means
+#>     intrcpt
+#> x1 4.940005
+#> x2 6.088040
+#> x3 2.250415
 fit@transformed_pars$S
-} # }
+#>           x1        x2        x3
+#> x1 1.3664600 0.4182136 0.5665603
+#> x2 0.4182136 1.3817839 0.4510639
+#> x3 0.5665603 0.4510639 1.2748649
+fit@uncertainty$se
+#> means[1,1] means[2,1] means[3,1]     S[1,1]     S[2,1]     S[3,1]     S[2,2] 
+#> 0.06829486 0.06775429 0.06508019 0.11303767 0.08357829 0.08358322 0.11263461 
+#>     S[3,2]     S[3,3] 
+#> 0.08079847 0.10391923 
 ```

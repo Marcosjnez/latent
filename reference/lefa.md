@@ -205,9 +205,28 @@ specification is returned.
 
 ## Details
 
-Fitted objects retain the estimated factor order and signs. Sorting is
-available only through `latInspect(fit, sort = TRUE)` and does not
-modify the fitted object or its standard-error calculations.
+A common factor model represents the indicator covariance as
+\$\$\Sigma=\Lambda\Phi\Lambda^\top+\Theta.\$\$ The first term is the
+covariance explained by the factors. The diagonal of \\\Theta\\ contains
+the item-specific variances. For correlated factors, an item's common
+variance is the corresponding diagonal of \\\Lambda\Phi\Lambda^\top\\,
+including cross-products between loadings. In particular, summing
+squared loadings gives that common variance when the factors are
+orthonormal.
+
+Extraction estimates the common covariance under an identifying set of
+constraints. Rotation then chooses axes according to the supplied
+criterion. For an invertible rotation \\X\\, the rotated loadings
+\\\Lambda X^{-\top}\\ and covariance \\X^\top\Phi X\\ reproduce the same
+common covariance. Consequently the extraction determines overall fit,
+and the rotation determines how to interpret the columns. See
+[`lrotate`](https://marcosjnez.github.io/latent/reference/lrotate.md).
+
+Fitted objects retain the estimated factor order and signs. For a sorted
+display, use
+[`latInspect()`](https://marcosjnez.github.io/latent/reference/latInspect.md)
+with `sort = TRUE`. Standard errors are computed in the original
+coordinates.
 
 Two equivalent identification schemes are available for the unrotated
 EFA model. With `control.efa$orth.lambda = FALSE`, the model uses a
@@ -257,26 +276,27 @@ case.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit <- lefa(data = HolzingerSwineford1939,
-            nfactors = 3L,
-            rotation = "oblimin")
-
-# Factors 1 and 2 are oblique; factor 3 is orthogonal to both.
-# projection = "poblq" is selected internally.
-block_fit <- lefa(data = HolzingerSwineford1939,
-                  nfactors = 3L, oblique = 2)
-
-# Nonconsecutive positions: factors 1 and 3 may correlate.
-position_fit <- lefa(data = HolzingerSwineford1939,
-                     nfactors = 3L, projection = "oblq",
-                     oblique = list(c(1, 3)))
-
-fit_orth_lambda <- lefa(
-  data = HolzingerSwineford1939,
-  nfactors = 3L,
-  rotation = "oblimin",
-  control.efa = list(orth.lambda = TRUE)
-)
-} # }
+set.seed(1)
+items <- HolzingerSwineford1939[paste0("x", 1:6)]
+fit <- lefa(data = items, nfactors = 2L, rotation = "oblimin",
+            se = FALSE, control.rotation = list(rstarts = 1L))
+latInspect(fit, "lambda")         # Rotated loadings
+#> $lambda_rotated
+#>             F2          F1
+#> x1  0.22860676  0.54512666
+#> x2  0.05205066  0.44252507
+#> x3 -0.07171208  0.76481407
+#> x4  0.83198223  0.03997546
+#> x5  0.89771251 -0.08814764
+#> x6  0.80363207  0.08446918
+#> 
+latInspect(fit, "psi")            # Correlation between rotated factors
+#> $psi_rotated
+#>          F2       F1
+#> F2 1.000000 0.302267
+#> F1 0.302267 1.000000
+#> 
+getfit(fit)[c("chisq", "dof")]    # Fit of the extracted model
+#> chisq   dof 
+#> 2.109 4.000 
 ```

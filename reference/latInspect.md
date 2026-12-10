@@ -84,3 +84,63 @@ in the parameter blocks. `"table"` is also accepted except for latent
 class models, where it denotes the response-pattern table. `"jacobian"`
 (or `"jacob"`) computes the dependency Jacobian in native transformation
 coordinates.
+
+## See also
+
+[`latInspect.llca`](https://marcosjnez.github.io/latent/reference/latInspect.llca.md),
+[`latInspect.lcfa`](https://marcosjnez.github.io/latent/reference/latInspect.lcfa.md),
+[`latInspect.lefa`](https://marcosjnez.github.io/latent/reference/latInspect.lefa.md),
+[`sort_latent`](https://marcosjnez.github.io/latent/reference/sort_latent.md)
+
+## Examples
+
+``` r
+fit <- lcfa(data = HolzingerSwineford1939,
+            model = "visual =~ x1 + x2 + x3 + x4")
+latInspect(fit, "lambda")
+#> $lambda
+#>       visual
+#> x1 1.0000000
+#> x2 0.5466191
+#> x3 0.7042751
+#> x4 0.5401805
+#> 
+latInspect(fit, "theta")
+#> $theta
+#>           x1       x2        x3       x4
+#> x1 0.5271013 0.000000 0.0000000 0.000000
+#> x2 0.0000000 1.133407 0.0000000 0.000000
+#> x3 0.0000000 0.000000 0.8625519 0.000000
+#> x4 0.0000000 0.000000 0.0000000 1.108103
+#> 
+latInspect(fit, "table_se")
+#> $lambda
+#>        visual
+#> x1 0.00000000
+#> x2 0.12432030
+#> x3 0.13203388
+#> x4 0.09448823
+#> 
+#> $alpha
+#>        intrcp
+#> visual      0
+#> 
+#> $theta
+#>           x1        x2        x3         x4
+#> x1 0.1459018 0.0000000 0.0000000 0.00000000
+#> x2 0.0000000 0.1089382 0.0000000 0.00000000
+#> x3 0.0000000 0.0000000 0.1019667 0.00000000
+#> x4 0.0000000 0.0000000 0.0000000 0.09952662
+#> 
+#> $psi
+#>           visual
+#> visual 0.1727872
+#> 
+#> $nu
+#>        intrcp
+#> x1 0.06717784
+#> x2 0.06775430
+#> x3 0.06508019
+#> x4 0.06698698
+#> 
+```

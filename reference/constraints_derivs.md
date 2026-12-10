@@ -35,3 +35,11 @@ model parameters and transformed parameters.
 [`jacobian`](https://marcosjnez.github.io/latent/reference/jacobian.md),
 [`hessian`](https://marcosjnez.github.io/latent/reference/hessian.md),
 [`vcov`](https://rdrr.io/r/stats/vcov.html)
+
+## Examples
+
+``` r
+fit <- pois_reg(c(1, 2, 3, 2))
+dim(constraints_derivs(fit)$dconstr)  # No equality constraints on beta
+#> [1] 1 0
+```

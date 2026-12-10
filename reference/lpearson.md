@@ -81,20 +81,57 @@ and `transformed_pars`.
 
 ## Details
 
-`lpearson()` computes the empirical covariance matrix directly rather
-than estimating it numerically. With `std.ov = TRUE`, the sample matrix
-is standardized before being stored in the fitted object.
+For a complete sample of size \\n\>1\\, let \\X_c\\ contain the data
+centered by column. The covariance estimates are \$\$S\_{\rm
+normal}=X_c^\top X_c/n,\qquad S\_{\rm wishart}=X_c^\top X_c/(n-1).\$\$
+With pairwise deletion, each covariance uses the means and sample size
+from the rows observed on that pair. Complete-case deletion instead uses
+one common set of rows. A single input row is treated as an uncentered
+outer product with zero sampling uncertainty.
 
-Standard asymptotic covariance matrices are computed under multivariate
-normality. With `VCOV = "robust"`, fourth-moment information from the
-observed data is used instead.
+For ordinary Pearson correlations use `std.ov = TRUE` and
+`likelihood = "wishart"`. The covariance entries are divided by the
+observed marginal standard deviations. With complete data, the
+`"normal"` convention also multiplies the standardized entries by
+\\(n-1)/n\\. With pairwise missing data the same multiplier uses the
+respective pair's sample size. Only off-diagonal entries are free on the
+standardized scale.
+
+Under multivariate normality the large-sample covariance of
+complete-data covariance estimates \\S\_{ij}\\ and \\S\_{kl}\\ is
+estimated by \\(S\_{ik}S\_{jl}+S\_{il}S\_{jk})/n\\. With pairwise
+missing data the divisor is adjusted for how many rows the pairs share.
+The correlation calculation also accounts for the estimated marginal
+variances. `VCOV = "robust"` uses the empirical variation of
+observation-level cross-products, allowing the fourth moments to differ
+from normal theory.
+
+## See also
+
+[`lmean`](https://marcosjnez.github.io/latent/reference/lmean.md),
+[`lmvnorm`](https://marcosjnez.github.io/latent/reference/lmvnorm.md),
+[`lpoly`](https://marcosjnez.github.io/latent/reference/lpoly.md)
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit <- lpearson(data = HolzingerSwineford1939[, paste0("x", 1:9)])
-fit_cor <- lpearson(data = HolzingerSwineford1939[, paste0("x", 1:9)],
-                    std.ov = TRUE)
-} # }
+X <- HolzingerSwineford1939[c("x1", "x2", "x3")]
+fit <- lpearson(X, likelihood = "wishart")
+fit@transformed_pars$S
+#>           x1        x2        x3
+#> x1 1.3628977 0.4087292 0.5818323
+#> x2 0.4087292 1.3863898 0.4525675
+#> x3 0.5818323 0.4525675 1.2791144
+all.equal(unname(fit@transformed_pars$S), unname(cov(X)))
+#> [1] TRUE
+
+fit_cor <- lpearson(X, std.ov = TRUE, likelihood = "wishart", VCOV = "robust")
+fit_cor@transformed_pars$S
+#>           x1        x2       x3
+#> x1 1.0000000 0.2973455 0.440668
+#> x2 0.2973455 1.0000000 0.339849
+#> x3 0.4406680 0.3398490 1.000000
+fit_cor@uncertainty$se
+#>     S[2,1]     S[3,1]     S[3,2] 
+#> 0.05441461 0.04541532 0.05404764 
 ```

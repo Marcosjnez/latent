@@ -35,4 +35,18 @@ This requires joint sample means when the fit was obtained from a
 covariance matrix. Conditional fits with `ordered = "yule"` can be
 inspected with
 [`latInspect()`](https://marcosjnez.github.io/latent/reference/latInspect.md).
-The lavaan ordinal model uses polychoric associations.
+The lavaan ordinal model uses polychoric associations. The conversion
+represents the already fitted model in lavaan coordinates. For
+continuous data the implied covariance is therefore preserved, including
+the contribution of the residual covariance matrix.
+
+## Examples
+
+``` r
+fit <- lcfa(data = HolzingerSwineford1939,
+            model = "visual =~ x1 + x2 + x3 + x4")
+converted <- lcfa_to_lavaan(fit)
+original <- latInspect(fit, "implied")[[1]]
+max(abs(lavaan::lavInspect(converted, "implied")$cov - original))
+#> [1] 5.551115e-17
+```

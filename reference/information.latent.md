@@ -59,3 +59,28 @@ patterns. Conditional ULS and DWLS propagate the full sampling
 covariance of the conditional moments through the estimating equations,
 including covariances between slopes, thresholds or intercepts, and
 residual association statistics.
+
+For a regular, unconstrained likelihood with summed negative log
+likelihood \\F\\, the covariance is \\\\\nabla^2 F(\hat\theta)\\^{-1}\\.
+With equality constraints the inverse can be computed on the feasible
+tangent space or using the bordered KKT system, as set by `se_method`.
+For example, an intercept-only Poisson model has log-mean information
+\\n\hat\lambda\\, where \\\hat\lambda\\ is the sample mean count.
+
+## Examples
+
+``` r
+y <- c(1, 2, 3, 2)
+fit <- pois_reg(y)
+information(fit)$VCOV
+#>           beta[1,1]
+#> beta[1,1]     0.125
+#> attr(,"rank")
+#> [1] 1
+#> attr(,"condition")
+#> [1] 1
+#> attr(,"minimum_eigenvalue")
+#> [1] 8
+1 / sum(y)  # Variance of the estimated log mean
+#> [1] 0.125
+```

@@ -18,7 +18,7 @@ lclass_diag(
 
 - x:
 
-  An object of class \`"llca"\` from the latent package.
+  An object of class `"llca"` from the latent package.
 
 - digits:
 
@@ -29,28 +29,28 @@ lclass_diag(
   Character vector specifying which diagnostics to compute. Available
   options:
 
-  - `"Entropy"` – Entropy‑based R² (classification uncertainty).
+  - `"Entropy"` Entropy-based \\R^2\\ (classification uncertainty).
 
-  - `"AvePP"` – Average posterior probability for each class.
+  - `"AvePP"` Average posterior probability for each class.
 
-  - `"OCC"` – Odds of Correct Classification.
+  - `"OCC"` Odds of Correct Classification.
 
-  - `"Overall.Misclassification"` – Overall misclassification rate.
+  - `"Overall.Misclassification"` Overall misclassification rate.
 
-  - `"Misclassification.per.class"` – Misclassification rate per true
+  - `"Misclassification.per.class"` Misclassification rate per true
     class.
 
-  - `"Sum.Posterior"` – Class proportions based on posterior sums.
+  - `"Sum.Posterior"` Class proportions based on posterior sums.
 
-  - `"Sum.Mostlikely"` – Class proportions based on modal assignment.
+  - `"Sum.Mostlikely"` Class proportions based on modal assignment.
 
-  - `"Mostlikely.Class"` – Classification probabilities (true ×
-    assigned).
+  - `"Mostlikely.Class"` Classification probabilities (latent class by
+    assigned class).
 
-  - `"Avg.Mostlikely"` – Average posterior probabilities by assigned
+  - `"Avg.Mostlikely"` Average posterior probabilities by assigned
     class.
 
-  - `"all"` – A convenience shortcut to request all of the above.
+  - `"all"` A convenience shortcut to request all of the above.
 
 - ...:
 
@@ -61,22 +61,30 @@ lclass_diag(
 An object of class `"lclassd"`, a list containing the requested
 diagnostics.
 
+## Details
+
+Let \\R\\ be the pattern-by-class matrix of posterior probabilities,
+\\M\\ its modal assignment matrix (one in the winning column), and \\W\\
+the diagonal matrix of pattern frequencies. Then \\N=M^\top W R\\ has
+assigned classes in rows and latent classes in columns. The package uses
+the first maximizing class when there is a tie. Row-normalizing \\N\\
+gives `Avg.Mostlikely`. Row-normalizing its transpose gives
+`Mostlikely.Class`. The overall expected misclassification rate is
+\\1-\mathrm{tr}(N)/\sum_i w_i\\. The entries use fitted posterior
+probabilities as the class weights. For temporal fits, see
+[`latInspect.llca`](https://marcosjnez.github.io/latent/reference/latInspect.llca.md)
+for state classification.
+
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-  # Fit a model
-  library(latent)
-  # Fit a 3‑class model with multinomial indicators
-  fit <- lca(data = gss82, nclasses = 3,
-             multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
-
-  # Get default diagnostics (Entropy, AvePP, Mostlikely.Class, Sum.Mostlikely)
-  diag <- lclass_diag(fit)
-  print(diag)
-
-  # Request all diagnostics
-  diag_all <- lclass_diag(fit, type = "all")
-  print(diag_all)
-} # }
+set.seed(17)
+fit <- lca(gss82, nclasses = 2L,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+diagnostics <- lclass_diag(fit, type = c("AvePP", "Mostlikely.Class"))
+diagnostics$Mostlikely.Class
+#>           assigned.1 assigned.2
+#> avgprob.1     0.9568     0.0432
+#> avgprob.2     0.2147     0.7853
 ```

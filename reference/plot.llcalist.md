@@ -64,11 +64,13 @@ covariates.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit <- lca(data = empathy, nclasses = 4,
-           gaussian = c("ec1", "ec2", "ec3", "ec4", "ec5", "ec6"),
-           covariates = c("pt1", "pt2", "pt3", "pt4"))
-plot(fit)
-plot(fit, type = "coefficients", what = "OR")
-} # }
+set.seed(17)
+fits <- lca(gss82, nclasses = 1:2,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+#> [1] "Model nclasses=1"
+#> [1] "Model nclasses=2"
+plot(fits, type = "multinomial", variables = "PURPOSE")
+
+
 ```

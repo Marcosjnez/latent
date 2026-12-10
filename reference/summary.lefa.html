@@ -19,39 +19,15 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -105,7 +81,78 @@ ignored.</p></dd>
     <p>Invisibly, an object of class <code>"summary.lefa"</code> containing the
   convergence information, fit indices, and rotated parameter table.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The convergence indicator and iteration count describe the
+rotation. Fit indices refer to the unrotated extraction, which reproduces
+the same observed covariance. Each rotated parameter with a positive
+standard error has a Wald statistic equal to its estimate divided by
+its propagated standard error.</p>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1010</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lefa.html">lefa</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>            nfactors <span class="op">=</span> <span class="fl">2L</span>, estimator <span class="op">=</span> <span class="st">"uls"</span>,</span></span>
+<span class="r-in"><span>            control.rotation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>se_method <span class="op">=</span> <span class="st">"KKT"</span>, rstarts <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> latent 0.1.0 converged after 5 rotation iterations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Estimator                              Unweighted least squares</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Rotation                               oblimin</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Projection                             oblq</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Optimization method                    newton</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of model parameters             17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of sample statistics            21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of observations                 301</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Rotation loss                          0.015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model fit:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Log-likelihood                         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   AIC                                    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   BIC                                    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Chi-square                             0.745</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Degrees of freedom                     4.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   P-value                                0.946</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   CFI                                    1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   RMSEA                                  0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SRMR                                   0.008</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rotated parameter estimates:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> label                                     estimate          se           z     p-value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[1,1]                          0.547       0.081       6.772       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[2,1]                          0.447       0.072       6.186       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[3,1]                          0.762       0.072      10.652       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[4,1]                          0.037       0.037       0.998       0.318</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[5,1]                         -0.086       0.026      -3.308       0.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[6,1]                          0.084       0.039       2.173       0.030</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[1,2]                         -0.227       0.074      -3.070       0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[2,2]                         -0.048       0.069      -0.704       0.482</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[3,2]                          0.073       0.027       2.662       0.008</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[4,2]                         -0.835       0.028     -29.500       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[5,2]                         -0.896       0.026     -34.941       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda_rotated[6,2]                         -0.801       0.030     -27.058       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi_rotated[1,1]                             1.000       0.000 1001837578.419       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi_rotated[2,1]                            -0.305       0.081      -3.745       0.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi_rotated[2,2]                             1.000       0.000          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha_rotated[1,1]                          -0.000       0.000          NA          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha_rotated[2,1]                           0.000       0.000          NA          NA</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">report</span><span class="op">$</span><span class="va">parameters</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 label    estimate         se          z       pvalue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 lambda_rotated[1,1]  0.54694056 0.08076285  6.7721801 1.268561e-11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 lambda_rotated[2,1]  0.44684901 0.07223683  6.1858892 6.175338e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 lambda_rotated[3,1]  0.76178205 0.07151816 10.6515891 1.714135e-26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 lambda_rotated[4,1]  0.03729733 0.03735424  0.9984766 3.180483e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 lambda_rotated[5,1] -0.08617607 0.02604860 -3.3082803 9.387081e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 lambda_rotated[6,1]  0.08448547 0.03888498  2.1727021 2.980275e-02</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

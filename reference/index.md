@@ -3,9 +3,9 @@
 ## All functions
 
 - [`HolzingerSwineford1939`](https://marcosjnez.github.io/latent/reference/HolzingerSwineford1939.md)
-  : Example dataset: HolzingerSwineford1939
+  : Nine cognitive tests in two schools
 - [`cancer`](https://marcosjnez.github.io/latent/reference/cancer.md) :
-  Example dataset: cancer
+  Clinical indicators in a prostate cancer example
 - [`ci(`*`<llca>`*`)`](https://marcosjnez.github.io/latent/reference/ci.llca.md)
   [`ci(`*`<llca_sam>`*`)`](https://marcosjnez.github.io/latent/reference/ci.llca.md)
   [`ci(`*`<llcalist>`*`)`](https://marcosjnez.github.io/latent/reference/ci.llca.md)
@@ -15,7 +15,7 @@
 - [`constraints_derivs(`*`<latent>`*`)`](https://marcosjnez.github.io/latent/reference/constraints_derivs.latent.md)
   : Constraint Derivatives for Latent Models
 - [`empathy`](https://marcosjnez.github.io/latent/reference/empathy.md)
-  : Example dataset: empathy
+  : Six annual assessments of adolescent empathy
 - [`fitted(`*`<llca>`*`)`](https://marcosjnez.github.io/latent/reference/fitted.llca.md)
   : Fitted Latent Class Membership Probabilities
 - [`fitted(`*`<llcalist>`*`)`](https://marcosjnez.github.io/latent/reference/fitted.llcalist.md)
@@ -30,13 +30,14 @@
   [`getfit(`*`<llcalist>`*`)`](https://marcosjnez.github.io/latent/reference/getfit.llca.md)
   : Fit indices for latent class models
 - [`gss82`](https://marcosjnez.github.io/latent/reference/gss82.md) :
-  Example dataset: gss82
+  Attitudes toward survey participation in the 1982 General Social
+  Survey
 - [`hessian()`](https://marcosjnez.github.io/latent/reference/hessian.md)
   : Hessian Matrix
 - [`hessian(`*`<latent>`*`)`](https://marcosjnez.github.io/latent/reference/hessian.latent.md)
   : Hessian Matrix for Latent Models
 - [`hexaco`](https://marcosjnez.github.io/latent/reference/hexaco.md) :
-  Example dataset: hexaco
+  HEXACO personality items and scale scores from five samples
 - [`information(`*`<latent>`*`)`](https://marcosjnez.github.io/latent/reference/information.latent.md)
   : Information Variance-Covariance Matrix for Latent Models
 - [`jacobian()`](https://marcosjnez.github.io/latent/reference/jacobian.md)
@@ -66,10 +67,10 @@
   [`hs_academic`](https://marcosjnez.github.io/latent/reference/latent-data.md)
   [`icases`](https://marcosjnez.github.io/latent/reference/latent-data.md)
   [`mtmm`](https://marcosjnez.github.io/latent/reference/latent-data.md)
-  : Example data for latent variable models
-- [`latent-package`](https://marcosjnez.github.io/latent/reference/latent-package.md)
-  [`latent`](https://marcosjnez.github.io/latent/reference/latent-package.md)
-  : An R Package for Latent Variable Modeling
+  : Additional datasets for latent variable models
+- [`latent`](https://marcosjnez.github.io/latent/reference/latent-package.md)
+  [`latent-package`](https://marcosjnez.github.io/latent/reference/latent-package.md)
+  : Measurement models for discrete and continuous latent variables
 - [`latscores()`](https://marcosjnez.github.io/latent/reference/latscores.md)
   [`se(`*`<latscores>`*`)`](https://marcosjnez.github.io/latent/reference/latscores.md)
   [`vcov(`*`<latscores>`*`)`](https://marcosjnez.github.io/latent/reference/latscores.md)
@@ -115,6 +116,8 @@
   : Plot mixed indicator profiles
 - [`plot_lca_multinomial()`](https://marcosjnez.github.io/latent/reference/plot_lca_multinomial.md)
   : Plot multinomial response probabilities
+- [`pois_reg()`](https://marcosjnez.github.io/latent/reference/pois_reg.md)
+  : Poisson regression for one or more count outcomes
 - [`predict(`*`<llca>`*`)`](https://marcosjnez.github.io/latent/reference/predict.llca.md)
   [`predict(`*`<llcalist>`*`)`](https://marcosjnez.github.io/latent/reference/predict.llca.md)
   : Predict latent class membership probabilities
@@ -153,6 +156,6 @@
   [`summary(`*`<llcalist>`*`)`](https://marcosjnez.github.io/latent/reference/summary.llca.md)
   : Summary of a Latent Class Model
 - [`values`](https://marcosjnez.github.io/latent/reference/values.md) :
-  Example dataset: values
+  Four binary indicators of universalistic and particularistic values
 - [`vcov(`*`<latent>`*`)`](https://marcosjnez.github.io/latent/reference/vcov.latent.md)
   : Variance-Covariance Matrix for Latent Objects

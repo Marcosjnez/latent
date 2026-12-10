@@ -21,39 +21,15 @@ closed-form weights. No numerical optimization or score Hessian is needed."></he
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -218,9 +194,14 @@ list of covariance blocks; case-to-pattern indices are in Optim$case_pattern.</p
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov, including
-  structural regressions when present. Scores are alpha + B'(y - mu).
-  The full residual covariance Theta is retained.
+    <p>Let \(\Lambda\) be the loadings, \(\Phi\) the total latent covariance
+and \(\Theta\) the residual covariance, so that
+\(\Sigma=\Lambda\Phi\Lambda^\top+\Theta\).
+Given indicator and factor means \(\mu_y\) and \(\mu_\eta\), a
+matrix of scoring weights \(W\) yields the prediction
+$$\widehat{\eta}=\mu_\eta+W^\top(y-\mu_y).$$
+With missing indicators, the loadings, indicator covariance and residual
+covariance are restricted to the indicators observed for that person.
   With exogenous predictors, the latent mean adds
   \((I-B_{struct})^{-1}\Gamma x\). The observed mean adds this same
   offset multiplied by the loading matrix.
@@ -228,20 +209,30 @@ list of covariance blocks; case-to-pattern indices are in Optim$case_pattern.</p
   group means. Conditional ULS and DWLS use the first-stage regression intercepts
   at zero predictor values. Predictors retain their original units when
   responses are standardized.</p>
-<p>Regression minimizes mean squared prediction error without a covariance
-constraint. Green minimizes its trace subject to B' Sigma B = Phi.
-tenBerge is the determinant-optimal covariance-preserving version given in
-the SAM workshop. Both preserve the fitted covariance in the population
-model; the covariance of a finite sample of scores generally differs.
-For orthonormal factors these methods coincide with Anderson-Rubin scores.
-Bartlett is conditionally unbiased generalized least squares; Harman is
-conditionally unbiased ordinary least squares.</p>
-<p>For every method, the reported prediction-error covariance is
-  E = (B' Lambda - I) Phi (B' Lambda - I)' + B' Theta B.
-The score SEs are sqrt(diag(E)), with no division by sample size. Under
-Gaussian regression scoring E is also the posterior factor covariance.
-For Green and tenBerge it is marginal prediction MSE, not an individual
-posterior covariance or a parameter-estimation standard error.</p>
+<p>Regression uses \(W=\Sigma^{-1}\Lambda\Phi\)
+and minimizes mean squared linear prediction error. Bartlett uses
+\(W=\Sigma^{-1}\Lambda(\Lambda^\top\Sigma^{-1}\Lambda)^{-1}\).
+Harman uses \(W=\Lambda(\Lambda^\top\Lambda)^{-1}\). In the latter two cases
+\(W^\top\Lambda=I\), yielding conditionally unbiased
+scores. Green and ten Berge preserve the model factor covariance,
+\(W^\top\Sigma W=\Phi\). Green minimizes the
+trace of the prediction-error covariance subject to this constraint.
+The two rules coincide for orthonormal factors. The empirical covariance
+of a finite sample of predicted scores can differ from \(\Phi\).
+To construct these weights, write \(\Sigma=LL^\top\)
+for its lower Cholesky factorization and let \(H\) be the symmetric
+square root of \(\Phi\). For ten Berge take the thin singular value
+decomposition of \(L^{-1}\Lambda H\).
+For Green replace \(H\) in this decomposition by \(\Phi H\).
+If \(U\) and \(V\) are the left and right singular vectors, both
+rules then give \(W=L^{-\top}UV^\top H\).</p>
+<p>For every method, put \(D=W^\top\Lambda-I\). The
+model-based prediction-error covariance and standard errors are
+$$E=D\Phi D^\top+W^\top\Theta W,\qquad
+      \mathrm{SE}_j=\sqrt{E_{jj}}.$$
+They describe error in predicting a person's factor scores with model
+parameters held fixed. Under Gaussian regression scoring, \(E\) also
+equals the posterior covariance of the factors given the observed responses.</p>
 <p>Only one small covariance matrix is stored per group/missingness pattern.
 No covariance matrix of dimension (number of people times factors)^2 is
 constructed. se() and vcov() use dedicated methods rather than the generic
@@ -256,31 +247,33 @@ scoring the model's underlying continuous responses.</p>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Green (1969). Best linear composites with a specified structure.
-https://doi.org/10.1007/BF02289359</p>
+<a href="https://doi.org/10.1007/BF02289359" class="external-link">doi:10.1007/BF02289359</a></p>
 <p>Krijnen, Wansbeek, and ten Berge (1996). Best linear predictors for factor
-scores. https://doi.org/10.1080/03610929608831883</p>
+scores. <a href="https://doi.org/10.1080/03610929608831883" class="external-link">doi:10.1080/03610929608831883</a></p>
 <p>ten Berge, Krijnen, Wansbeek, and Shapiro (1999). Some new results on
 correlation-preserving factor scores prediction methods.
-https://doi.org/10.1016/S0024-3795(97)10007-6</p>
+<a href="https://doi.org/10.1016/S0024-3795%2897%2910007-6" class="external-link">doi:10.1016/S0024-3795(97)10007-6</a></p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Marcosjnez/latent" class="external-link">latent</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcfa.html">lcfa</a></span><span class="op">(</span><span class="va">HolzingerSwineford1939</span>,</span></span>
-<span class="r-in"><span>            model <span class="op">=</span> <span class="st">'visual =~ x1 + x2 + x3</span></span></span>
-<span class="r-in"><span><span class="st">                     textual =~ x4 + x5 + x6</span></span></span>
-<span class="r-in"><span><span class="st">                     speed =~ x7 + x8 + x9'</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu">latscores</span><span class="op">(</span><span class="va">fit</span>, method <span class="op">=</span> <span class="st">"Green"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fs</span><span class="op">@</span><span class="va">parameters</span><span class="op">$</span><span class="va">scores</span></span></span>
-<span class="r-in"><span><span class="va">fs</span><span class="op">@</span><span class="va">uncertainty</span><span class="op">$</span><span class="va">se</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fs</span>, <span class="st">"scores"</span><span class="op">)</span>               <span class="co"># Display order and signs.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="se.latent.html">se</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span><span class="op">$</span><span class="va">table_se</span>                        <span class="co"># Native order and signs.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fs</span>, person <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>                   <span class="co"># Small error covariance for person 1.</span></span></span>
-<span class="r-in"><span><span class="va">fs_new</span> <span class="op">&lt;-</span> <span class="fu">latscores</span><span class="op">(</span><span class="va">fit</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span>,</span></span>
-<span class="r-in"><span>                    method <span class="op">=</span> <span class="st">"regression"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcfa.html">lcfa</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span>,</span></span>
+<span class="r-in"><span>            model <span class="op">=</span> <span class="st">"visual =~ x1 + x2 + x3 + x4"</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">people</span> <span class="op">&lt;-</span> <span class="va">HolzingerSwineford1939</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">people</span><span class="op">$</span><span class="va">x1</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
+<span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu">latscores</span><span class="op">(</span><span class="va">fit</span>, data <span class="op">=</span> <span class="va">people</span>, method <span class="op">=</span> <span class="st">"regression"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fs</span>, <span class="st">"scores"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       visual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.9815272</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 -0.5146421</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 -0.6049488</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  0.4701472</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fs</span>, person <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>  <span class="co"># Prediction-error variance using all four indicators</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           visual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> visual 0.2379736</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fs</span>, person <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>  <span class="co"># Prediction-error variance with x1 missing</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           visual</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> visual 0.4338424</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

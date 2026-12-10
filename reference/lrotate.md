@@ -85,18 +85,33 @@ lrotate(fit = NULL, lambda = NULL, psi = NULL,
 
 ## Value
 
-An object inheriting from class `"latent"`.
+With `fit`, a `"multistep"` object retaining the source model in its
+`extra` slot. With `lambda`, a `"latent"` object containing the
+matrix-based rotation. Use `latInspect(result, "lambda")` and
+`latInspect(result, "psi")` to retrieve the rotated loadings and factor
+covariance.
 
 ## Details
+
+A rotation chooses axes that make the loadings easier to interpret. For
+example, varimax favors variation in squared loadings within each
+factor. Target rotation fits a user-specified pattern by minimizing
+\$\$Q=\tfrac12\sum\_{ij}\[w\_{ij}(\lambda\_{ij}-t\_{ij})\]^2.\$\$ Here
+each target and weight refer to a rotated loading. A zero weight leaves
+the corresponding loading unrestricted by that criterion. The fitted
+response covariance stays the same as the axes change because the
+loadings and the factor covariance transform together.
 
 Parameter labels are generated from their block names, just as in the
 CFA parameter constructor. Single-group labels have no group suffix, for
 example `X[1,1]` and `lambda_rotated[1,1]`. Multiple groups use the
 corresponding group names to keep parameter labels distinct.
 
-Fitted objects retain the estimated factor order and signs. Sorting is
-available only through `latInspect(fit, sort = TRUE)` and does not
-modify the fitted object or its standard-error calculations.
+Fitted objects retain the estimated factor order and signs. For a sorted
+display, use
+[`latInspect()`](https://marcosjnez.github.io/latent/reference/latInspect.md)
+with `sort = TRUE`. Standard errors are computed in the original
+coordinates.
 
 All components are optimized simultaneously over the same rotation
 matrix. With row sets \\I_s\\ and factor sets \\J_s\\, the total
@@ -145,15 +160,11 @@ rotation matrix and let \\\Lambda_0\\, \\\Psi_0\\, and \\\alpha_0\\
 denote the unrotated factor loadings, factor covariance matrix, and
 factor means. The rotated quantities are
 \$\$\Lambda_r=\Lambda_0X^{-T},\$\$ \$\$\Psi_r=X^T\Psi_0X,\$\$ and
-\$\$\alpha_r=X^T\alpha_0.\$\$ The derived rotated latent moments are
-represented separately as `latent_cov_rotated` and
-`latent_means_rotated`. At present, before structural regressions are
-introduced into the rotated model, these are identity transformations of
-\\\Psi_r\\ and \\\alpha_r\\, respectively. This separation prepares the
-rotation model for ESEM, where total latent moments can later differ
-from disturbance moments. For an orthogonal projection, \\X^{-T}=X\\. If
-\\\Psi_0\\ is a fixed identity matrix, \\\Psi_r\\ is computed as
-\\X^TX\\.
+\$\$\alpha_r=X^T\alpha_0.\$\$ The derived quantities
+`latent_cov_rotated` and `latent_means_rotated` equal \\\Psi_r\\ and
+\\\alpha_r\\, respectively, in the rotation model. For an orthogonal
+projection, \\X^{-T}=X\\. If \\\Psi_0\\ is a fixed identity matrix,
+\\\Psi_r\\ is computed as \\X^TX\\.
 
 **The oblique argument.** Supply `oblique` through `...`. With
 `projection = "oblq"` (the default), omitting `oblique` or setting it to
@@ -198,36 +209,31 @@ available.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit_cfa <- lcfa(data = HolzingerSwineford1939,
-                model = model,
-                std.lv = TRUE)
-fit_rotation <- lrotate(fit = fit_cfa,
-                        projection = "oblq",
-                        rotation = "oblimin")
+set.seed(1)
+loadings <- cbind(c(.8, .7, .6, .2, .1, .2),
+                  c(.2, .1, .2, .8, .7, .6))
+fit <- lrotate(lambda = loadings, projection = "oblq",
+               rotation = "oblimin", se = FALSE,
+               control = list(rstarts = 1L))
+L <- latInspect(fit, "lambda", sort = FALSE)[[1]]
+Phi <- latInspect(fit, "psi", sort = FALSE)[[1]]
+# The original factors have identity covariance by default
+max(abs(L %*% Phi %*% t(L) - tcrossprod(loadings)))
+#> [1] 2.220446e-16
 
-direct_rotation <- lrotate(lambda = lambda,
-                           psi = psi,
-                           projection = "oblq",
-                           rotation = "oblimin")
-
-# For a loading matrix with at least four factors:
-# The default projection = "oblq" is changed to "poblq" internally.
-block_rotation <- lrotate(lambda = lambda, oblique = c(2, 2))
-
-nonconsecutive_rotation <- lrotate(
-  lambda = lambda, projection = "oblq",
-  oblique = list(c(1, 3), c(2, 4)))
-
-mixed_rotation <- lrotate(lambda = lambda,
-                           rotation = c("oblimin", "target", "geomin"),
-                           target = target, weight = 1-target)
-
-subset_rotation <- lrotate(lambda = lambda,
-                            rotation = list(
-                              oblimin = list(alpha = 0, items = 1:5, factors = 1:3),
-                              oblimin = list(alpha = 0.5, items = 6:15, factors = 4:5),
-                              target = list(target = target, weight = 1-target),
-                              geomin = list(items = 16:20)))
-} # }
+# Target the cross-loadings at zero, leaving the main loadings free
+pattern <- cbind(c(1, 1, 1, 0, 0, 0), c(0, 0, 0, 1, 1, 1))
+target_fit <- lrotate(lambda = loadings, rotation = "target",
+                      target = pattern, weight = 1 - pattern, se = FALSE,
+                      control = list(rstarts = 1L))
+latInspect(target_fit, "lambda")
+#> $lambda_rotated
+#>           factor1     factor2
+#> item1  0.81732912  0.01631653
+#> item2  0.73396455 -0.06704803
+#> item3  0.60046246  0.06645406
+#> item4  0.01631655  0.81732911
+#> item5 -0.06704802  0.73396455
+#> item6  0.06645408  0.60046245
+#> 
 ```

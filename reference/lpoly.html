@@ -21,39 +21,15 @@ two-step estimation."></head><body>inst/pkgdown/includes/custom-head.html
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -108,13 +84,16 @@ fix parameters, repeated character labels impose equality constraints, and
 
 <dt id="arg-positive">positive<a class="anchor" aria-label="anchor" href="#arg-positive"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, the correlation matrix is
-parameterized through an oblique manifold so that the resulting matrix is
-positive semidefinite. This option is available for one-step estimation.</p></dd>
+represented as \(X^\top X\), with a unit-length column of \(X\)
+for each item. This gives a positive semidefinite matrix with unit
+diagonal. This option is available for one-step estimation.</p></dd>
 
 
 <dt id="arg-penalties">penalties<a class="anchor" aria-label="anchor" href="#arg-penalties"></a></dt>
 <dd><p>Logical value or named list controlling regularization. If
-<code>TRUE</code>, the default log-determinant penalty is used. Two-step
+<code>TRUE</code>, the default penalty adds \(-w\log|R|\) for the correlation
+matrix \(R\), with \(w=0.001\). A named list such as
+<code>list(logdet = list(w = 0.01))</code> changes the weight. Two-step
 estimation does not use penalties.</p></dd>
 
 
@@ -160,24 +139,54 @@ ACOV itself is not OpenMP-parallelized.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>With <code>method = "two-step"</code>, thresholds are obtained from the marginal
-distributions and the polychoric correlations are then estimated pairwise.
-With <code>method = "one-step"</code>, thresholds and correlations are optimized
-jointly using the general optimization infrastructure of <span class="pkg">latent</span>.</p>
+    <p>An observed ordered item records which interval contains an unobserved
+standard normal response. Item \(j\) takes category \(a\) when
+\(\tau_{j,a-1}&lt;Z_j\le\tau_{j,a}\). The outer thresholds are minus and
+plus infinity. For two items, \((Z_j,Z_k)\) has a bivariate standard
+normal distribution with correlation \(\rho_{jk}\). The probability of
+a cell is its probability over the rectangle defined by the two intervals.
+The polychoric correlation is on this underlying normal scale.</p>
+<p>With <code>method = "two-step"</code>, each threshold is the standard normal
+quantile of the observed marginal cumulative proportion. The thresholds
+are held fixed while each pair's cell counts are fitted by maximum
+likelihood. Items use their available responses for the thresholds and
+jointly observed responses for the pair tables. The calculation of
+sampling uncertainty includes estimation of the thresholds.</p>
+<p>With <code>method = "one-step"</code>, thresholds and correlations are varied
+together. The criterion sums \(-n_{ab}\log(p_{ab})\) over cells and
+item pairs and divides by the number of input rows, where \(n_{ab}\) is
+the observed cell count and \(p_{ab}\) the fitted rectangle probability.
+Each person's score sums their observed-pair contributions. Its variation
+across people supplies the middle matrix of the sandwich covariance.</p>
 <p>The two-step method always uses the unconstrained pairwise estimator and
 therefore does not support <code>model</code>, <code>start</code>, <code>positive</code>, or
 <code>penalties</code>. Model constraints and custom starts are available for
 <code>method = "one-step"</code>.</p>
     </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="lyule.html">lyule</a></code>, <code><a href="lcfa.html">lcfa</a></code></p></div>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lpoly</span><span class="op">(</span>data <span class="op">=</span> <span class="va">values</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit_one_step</span> <span class="op">&lt;-</span> <span class="fu">lpoly</span><span class="op">(</span>data <span class="op">=</span> <span class="va">values</span>, method <span class="op">=</span> <span class="st">"one-step"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit_positive</span> <span class="op">&lt;-</span> <span class="fu">lpoly</span><span class="op">(</span>data <span class="op">=</span> <span class="va">values</span>, method <span class="op">=</span> <span class="st">"one-step"</span>, positive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lpoly</span><span class="op">(</span><span class="va">items</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">@</span><span class="va">transformed_pars</span><span class="op">$</span><span class="va">S</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           A         B         C</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A 1.0000000 0.4208005 0.2859113</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B 0.4208005 1.0000000 0.4096406</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C 0.2859113 0.4096406 1.0000000</span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">@</span><span class="va">uncertainty</span><span class="op">$</span><span class="va">se</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> tausA[1,1] tausB[1,1] tausC[1,1]     S[2,1]     S[3,1]     S[3,2] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.09633080 0.08527723 0.08529602 0.10661599 0.11412733 0.09393728 </span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="fu">lpoly</span><span class="op">(</span><span class="va">items</span>, method <span class="op">=</span> <span class="st">"one-step"</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">joint</span><span class="op">@</span><span class="va">transformed_pars</span><span class="op">$</span><span class="va">S</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           A         B         C</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A 1.0000000 0.4208005 0.2859113</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B 0.4208005 1.0000000 0.4096406</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C 0.2859113 0.4096406 1.0000000</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

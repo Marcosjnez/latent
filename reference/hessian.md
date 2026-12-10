@@ -34,3 +34,15 @@ Compute the Hessian matrix of a fitted latent variable model.
 [`vcov`](https://rdrr.io/r/stats/vcov.html),
 [`jacobian`](https://marcosjnez.github.io/latent/reference/jacobian.md),
 [`constraints_derivs`](https://marcosjnez.github.io/latent/reference/constraints_derivs.md)
+
+## Examples
+
+``` r
+y <- c(1, 2, 3, 2)
+fit <- pois_reg(y)
+hessian(fit)   # Curvature in log-mean coordinates
+#>           beta[1,1]
+#> beta[1,1]         8
+sum(y)         # Same curvature at the maximum likelihood estimate
+#> [1] 8
+```

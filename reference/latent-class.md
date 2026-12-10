@@ -67,3 +67,21 @@ new estimation stage.
 [`jacobian`](https://marcosjnez.github.io/latent/reference/jacobian.md),
 [`constraints_derivs`](https://marcosjnez.github.io/latent/reference/constraints_derivs.md),
 [`vcov`](https://rdrr.io/r/stats/vcov.html)
+
+## Examples
+
+``` r
+fit <- pois_reg(c(1, 2, 3, 2), se = TRUE)
+fit@parameters$beta          # Log mean count
+#>                    Y1
+#> (Intercept) 0.6931472
+fit@transformed_pars$lambda  # Mean count on the response scale
+#>      Y1
+#> [1,]  2
+#> [2,]  2
+#> [3,]  2
+#> [4,]  2
+fit@uncertainty$se           # Standard error on the coefficient scale
+#> beta[1,1] 
+#> 0.3535534 
+```

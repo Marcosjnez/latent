@@ -33,39 +33,15 @@ values to nclasses."></head><body>inst/pkgdown/includes/custom-head.html
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -280,7 +256,7 @@ common transition matrix.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>If <code>length(nclasses) == 1</code> and <code>adjustment = "none"</code>, an S4 object
+    <p>For a single directly fitted model, an S4 object
 of class <code>"llca"</code> with the following slots for both latent class and
 hidden Markov models:</p><dl><dt><code>version</code></dt>
 <dd><p>Version of the <span class="pkg">latent</span> package used to fit the model.</p></dd>
@@ -323,7 +299,7 @@ hidden Markov models:</p><dl><dt><code>version</code></dt>
 <dd><p>Additional information reserved for downstream methods.</p></dd>
 
 
-</dl><p>If <code>adjustment = "bk"</code> or <code>adjustment = "ml"</code>, the function returns
+</dl><p>When a structural model is fitted in stages, the function returns
 an S4 object of class <code>"multistage_llca"</code>, which inherits from both
 <code>"multistage"</code> and <code>"llca"</code>. The final-stage model is stored in the
 ordinary slots and the fitted model from the preceding stage is stored in the
@@ -410,67 +386,89 @@ model fit and post-estimation derivatives are evaluated using the observed-data
 likelihood.</p>
     </div>
     <div class="section level2">
-    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>None yet.</p>
+    <h2 id="model-and-likelihood">Model and likelihood<a class="anchor" aria-label="anchor" href="#model-and-likelihood"></a></h2>
+
+
+<p>In an ordinary latent class model, let \(\pi_{ik}\) be the prior
+probability of class \(k\) for case \(i\), and let \(b_{ik}\)
+be the density or probability of the observed responses in that class.
+The observed-data log likelihood with frequency weights \(w_i\) is
+$$\ell = \sum_i w_i \log \left(\sum_k \pi_{ik} b_{ik}\right).$$
+Under local independence, \(b_{ik}\) is the product of the
+class-specific item contributions. A residual-dependence block contributes
+its joint probability or density. For a Gaussian indicator the term is
+the normal density with the mean and variance of class \(k\). For a
+categorical indicator with observed category \(r\), it is the fitted
+probability of that category in class \(k\). The posterior probability of class
+\(k\) is \(\pi_{ik}b_{ik}/\sum_h\pi_{ih}b_{ih}\).
+With class-membership predictors \(x_i\) (including an intercept),
+\(\pi_{ik}\) is proportional to \(\exp(x_i^\top\beta_k)\), with
+\(\beta_1=0\) for the reference class.</p>
+<p>For a hidden Markov model, \(\pi\) is the distribution at the first
+visit. For a move from visit \(t\) to \(t+1\), write
+\(T_t(k,j)=P(Z_{t+1}=k\mid Z_t=j,x_t)\). Transition regression uses
+\(T_t(k,j)\propto\exp(x_t^\top\gamma_{jk})\), normalized over
+destinations \(k\) separately for each origin \(j\).
+Let \(b_t\) contain the emission probabilities or densities for one
+visit and let \(a_t\) be the joint likelihood of the observations through
+that visit and each current state. The forward recursion is
+$$a_1=\mathrm{diag}(b_1)\pi,\qquad
+a_{t+1}=\mathrm{diag}(b_{t+1})T_t a_t.$$
+Summing the last vector gives one trajectory's likelihood. The model
+adds its log likelihood once per trajectory, using its trajectory weight.
+The implementation rescales the recursion at each visit for stability.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="co"># Three-class model for categorical indicators</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">gss82</span>,</span></span>
-<span class="r-in"><span>  nclasses <span class="op">=</span> <span class="fl">3L</span>,</span></span>
-<span class="r-in"><span>  multinomial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PURPOSE"</span>, <span class="st">"ACCURACY"</span>, <span class="st">"UNDERSTA"</span>, <span class="st">"COOPERAT"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  penalties <span class="op">=</span> <span class="cn">TRUE</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">17</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PURPOSE"</span>, <span class="st">"ACCURACY"</span>, <span class="st">"UNDERSTA"</span>, <span class="st">"COOPERAT"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>rstarts <span class="op">=</span> <span class="fl">1L</span>, cores <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span><span class="va">gss82</span>, nclasses <span class="op">=</span> <span class="fl">2L</span>, multinomial <span class="op">=</span> <span class="va">items</span>, control <span class="op">=</span> <span class="va">control</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="getfit.llca.html">getfit</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"loglik"</span>, <span class="st">"BIC"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    loglik       BIC </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -3940.668  7977.600 </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"posterior"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   P(Class1|data) P(Class2|data)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     0.99565374    0.004346263</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     0.06243362    0.937566376</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     0.91032319    0.089676806</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     0.91032319    0.089676806</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     0.73321826    0.266781742</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.91032319    0.089676806</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">fit</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="getfit.llca.html">getfit</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Relate class membership to a predictor using a two- or three-step fit.</span></span></span>
+<span class="r-in"><span><span class="va">bk</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span><span class="va">gss82</span>, <span class="fl">2L</span>, multinomial <span class="op">=</span> <span class="va">items</span>, covariates <span class="op">=</span> <span class="st">"SEX"</span>,</span></span>
+<span class="r-in"><span>          adjustment <span class="op">=</span> <span class="st">"bk"</span>, control <span class="op">=</span> <span class="va">control</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ml</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span><span class="va">gss82</span>, <span class="fl">2L</span>, multinomial <span class="op">=</span> <span class="va">items</span>, covariates <span class="op">=</span> <span class="st">"SEX"</span>,</span></span>
+<span class="r-in"><span>          adjustment <span class="op">=</span> <span class="st">"ml"</span>, classification <span class="op">=</span> <span class="st">"prop"</span>, control <span class="op">=</span> <span class="va">control</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">bk</span>, <span class="st">"coefs"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Class1     Class2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)      0 -1.5256438</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SEX_FEMALE       0  0.1596553</span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">ml</span>, <span class="st">"classification_error"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        Assigned1  Assigned2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class1 0.9251812 0.07481883</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class2 0.3137138 0.68628618</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, what <span class="op">=</span> <span class="st">"coefs"</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, what <span class="op">=</span> <span class="st">"profile"</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, what <span class="op">=</span> <span class="st">"posterior"</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Class enumeration</span></span></span>
-<span class="r-in"><span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">gss82</span>,</span></span>
-<span class="r-in"><span>  nclasses <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span></span>
-<span class="r-in"><span>  multinomial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PURPOSE"</span>, <span class="st">"ACCURACY"</span>, <span class="st">"UNDERSTA"</span>, <span class="st">"COOPERAT"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  penalties <span class="op">=</span> <span class="cn">TRUE</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Latent class regression with Bakk--Kuha adjustment</span></span></span>
-<span class="r-in"><span><span class="va">fit_bk</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">empathy</span>,</span></span>
-<span class="r-in"><span>  nclasses <span class="op">=</span> <span class="fl">4L</span>,</span></span>
-<span class="r-in"><span>  gaussian <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ec1"</span>, <span class="st">"ec2"</span>, <span class="st">"ec3"</span>, <span class="st">"ec4"</span>, <span class="st">"ec5"</span>, <span class="st">"ec6"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sex"</span>, <span class="st">"pt1"</span>, <span class="st">"pt2"</span>, <span class="st">"pt3"</span>, <span class="st">"pt4"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>gaussian <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pt5"</span>, <span class="st">"pt6"</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  adjustment <span class="op">=</span> <span class="st">"bk"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Hidden Markov model for repeated measurements within subjects</span></span></span>
-<span class="r-in"><span><span class="va">fit_hmm</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="fu">datasets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/datasets/Indometh.html" class="external-link">Indometh</a></span>,</span></span>
-<span class="r-in"><span>  nclasses <span class="op">=</span> <span class="fl">2L</span>,</span></span>
-<span class="r-in"><span>  gaussian <span class="op">=</span> <span class="st">"conc"</span>,</span></span>
-<span class="r-in"><span>  time <span class="op">=</span> <span class="st">"time"</span>, id <span class="op">=</span> <span class="st">"Subject"</span>,</span></span>
-<span class="r-in"><span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>opt <span class="op">=</span> <span class="st">"em"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">smoothed</span> <span class="op">&lt;-</span> <span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit_hmm</span>, <span class="st">"smoothed"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">smoothed</span><span class="op">[[</span><span class="st">"1"</span><span class="op">]</span><span class="op">]</span> <span class="co"># Subject 1, with one row per observation time</span></span></span>
-<span class="r-in"><span><span class="va">moves</span> <span class="op">&lt;-</span> <span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit_hmm</span>, <span class="st">"posterior_transition"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">moves</span><span class="op">[[</span><span class="st">"1"</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"0.5"</span><span class="op">]</span><span class="op">]</span> <span class="co"># Subject 1, from 0.25 to 0.5 hours</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit_hmm</span>, <span class="st">"posterior_transition"</span>, polish <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Evaluate the transition matrix for a move starting at 2 hours</span></span></span>
-<span class="r-in"><span><span class="va">fit_time</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span><span class="fu">datasets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/datasets/Indometh.html" class="external-link">Indometh</a></span>, nclasses <span class="op">=</span> <span class="fl">2L</span>, gaussian <span class="op">=</span> <span class="st">"conc"</span>,</span></span>
-<span class="r-in"><span>                time <span class="op">=</span> <span class="st">"time"</span>, id <span class="op">=</span> <span class="st">"Subject"</span>, transition <span class="op">=</span> <span class="op">~</span> <span class="va">time</span>,</span></span>
-<span class="r-in"><span>                control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>opt <span class="op">=</span> <span class="st">"em"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit_time</span>, <span class="st">"transition"</span>, newdata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="co"># One transition per pair of successive visits within a subject.</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">17</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">hmm</span> <span class="op">&lt;-</span> <span class="fu">lca</span><span class="op">(</span><span class="fu">datasets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/datasets/Indometh.html" class="external-link">Indometh</a></span>, nclasses <span class="op">=</span> <span class="fl">2L</span>, gaussian <span class="op">=</span> <span class="st">"conc"</span>,</span></span>
+<span class="r-in"><span>           id <span class="op">=</span> <span class="st">"Subject"</span>, time <span class="op">=</span> <span class="st">"time"</span>, transition <span class="op">=</span> <span class="op">~</span> <span class="va">time</span>,</span></span>
+<span class="r-in"><span>           control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>opt <span class="op">=</span> <span class="st">"em"</span>, mopt <span class="op">=</span> <span class="st">"lbfgs"</span>, rstarts <span class="op">=</span> <span class="fl">1L</span>, cores <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">hmm</span>, <span class="st">"transition"</span>, newdata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           previous_state</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> next_state       Class1       Class2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Class1 8.384543e-22 2.047106e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Class2 1.000000e+00 1.000000e+00</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">hmm</span>, <span class="st">"smoothed"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[[</span><span class="st">"1"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            Class1       Class2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.25 1.000000e+00 1.571886e-29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.5  1.000000e+00 1.353692e-29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.75 1.000000e+00 7.583706e-17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    9.999995e-01 5.172543e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1.25 6.684167e-01 3.315833e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    8.310922e-07 9.999992e-01</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -139,6 +139,20 @@ present.
 For an `"llcalist"` object, the indices are collected in a named list
 with one element per fitted model.
 
+## Interpretation
+
+Let \\\ell\\ be the observed-data log likelihood, \\p\\ the number of
+free parameters and \\n\\ the fitted observation count. The criteria
+\\\mathrm{AIC}=-2\ell+2p\\ and \\\mathrm{BIC}=-2\ell+p\log n\\ favor
+smaller values when comparing models of the same observations. For
+ordinary latent class models the package reports ICL on a log-likelihood
+scale, \$\$\mathrm{ICL}=-\mathrm{BIC}+2\sum_i w_i\log(\max_k
+r\_{ik}),\$\$ Here \\r\_{ik}\\ is the fitted posterior probability.
+Larger ICL values are preferred under this sign convention.
+Entropy-based \\R^2\\ is one minus the weighted mean posterior entropy
+divided by the entropy of the average prior class proportions.
+Concentrated posteriors give values near one.
+
 ## References
 
 Akaike, H. (1974). A New Look at the Statistical Model Identification.
@@ -149,16 +163,19 @@ https://doi.org/10.1007/978-1-4612-1694-0_16
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit <- lca(data = gss82, nclasses = 3L,
-           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
-
-getfit(fit)
-getfit(fit, digits = NULL)
-
-fits <- lca(data = gss82, nclasses = 1:4,
-            multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"))
-
-getfit(fits)
-} # }
+set.seed(17)
+fits <- lca(gss82, nclasses = 1:2,
+           multinomial = c("PURPOSE", "ACCURACY", "UNDERSTA", "COOPERAT"),
+           control = list(rstarts = 1L, cores = 1L))
+#> [1] "Model nclasses=1"
+#> [1] "Model nclasses=2"
+lapply(getfit(fits), function(x) x[c("loglik", "AIC", "BIC", "ICL")])
+#> $`nclasses=1`
+#>    loglik       AIC       BIC       ICL 
+#> -4054.811  8121.622  8154.052 -8154.052 
+#> 
+#> $`nclasses=2`
+#>    loglik       AIC       BIC       ICL 
+#> -3940.668  7907.337  7977.600 -8261.349 
+#> 
 ```

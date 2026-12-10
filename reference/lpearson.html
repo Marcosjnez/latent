@@ -21,39 +21,15 @@ matrix from continuous data."></head><body>inst/pkgdown/includes/custom-head.htm
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -154,22 +130,55 @@ be supplied through <code>control$start</code>.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>lpearson()</code> computes the empirical covariance matrix directly rather
-than estimating it numerically. With <code>std.ov = TRUE</code>, the sample matrix
-is standardized before being stored in the fitted object.</p>
-<p>Standard asymptotic covariance matrices are computed under multivariate
-normality. With <code>VCOV = "robust"</code>, fourth-moment information from the
-observed data is used instead.</p>
+    <p>For a complete sample of size \(n&gt;1\), let \(X_c\) contain the data
+centered by column. The covariance estimates are
+$$S_{\rm normal}=X_c^\top X_c/n,\qquad
+      S_{\rm wishart}=X_c^\top X_c/(n-1).$$
+With pairwise deletion, each covariance uses the means and sample size
+from the rows observed on that pair. Complete-case deletion instead uses
+one common set of rows. A single input row is treated as an uncentered
+outer product with zero sampling uncertainty.</p>
+<p>For ordinary Pearson correlations use <code>std.ov = TRUE</code> and
+<code>likelihood = "wishart"</code>. The covariance entries are divided by the
+observed marginal standard deviations. With complete data, the
+<code>"normal"</code> convention also multiplies the standardized entries by
+\((n-1)/n\). With pairwise missing data the same multiplier uses the
+respective pair's sample size. Only off-diagonal entries are free on the
+standardized scale.</p>
+<p>Under multivariate normality the large-sample covariance of complete-data
+covariance estimates \(S_{ij}\) and \(S_{kl}\) is estimated by
+\((S_{ik}S_{jl}+S_{il}S_{jk})/n\). With pairwise missing data the
+divisor is adjusted for how many rows the pairs share. The correlation
+calculation also accounts for the estimated marginal variances.
+<code>VCOV = "robust"</code> uses the empirical variation of observation-level
+cross-products, allowing the fourth moments to differ from normal theory.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="lmean.html">lmean</a></code>, <code><a href="lmvnorm.html">lmvnorm</a></code>, <code><a href="lpoly.html">lpoly</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lpearson</span><span class="op">(</span>data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit_cor</span> <span class="op">&lt;-</span> <span class="fu">lpearson</span><span class="op">(</span>data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>                    std.ov <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="va">HolzingerSwineford1939</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lpearson</span><span class="op">(</span><span class="va">X</span>, likelihood <span class="op">=</span> <span class="st">"wishart"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">@</span><span class="va">transformed_pars</span><span class="op">$</span><span class="va">S</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           x1        x2        x3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x1 1.3628977 0.4087292 0.5818323</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x2 0.4087292 1.3863898 0.4525675</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x3 0.5818323 0.4525675 1.2791144</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">fit</span><span class="op">@</span><span class="va">transformed_pars</span><span class="op">$</span><span class="va">S</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">fit_cor</span> <span class="op">&lt;-</span> <span class="fu">lpearson</span><span class="op">(</span><span class="va">X</span>, std.ov <span class="op">=</span> <span class="cn">TRUE</span>, likelihood <span class="op">=</span> <span class="st">"wishart"</span>, VCOV <span class="op">=</span> <span class="st">"robust"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_cor</span><span class="op">@</span><span class="va">transformed_pars</span><span class="op">$</span><span class="va">S</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           x1        x2       x3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x1 1.0000000 0.2973455 0.440668</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x2 0.2973455 1.0000000 0.339849</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x3 0.4406680 0.3398490 1.000000</span>
+<span class="r-in"><span><span class="va">fit_cor</span><span class="op">@</span><span class="va">uncertainty</span><span class="op">$</span><span class="va">se</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     S[2,1]     S[3,1]     S[3,2] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.05441461 0.04541532 0.05404764 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

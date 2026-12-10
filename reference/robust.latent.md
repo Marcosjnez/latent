@@ -47,3 +47,18 @@ Direct robust likelihood scores are not yet available for ordinary
 [`information()`](https://marcosjnez.github.io/latent/reference/information.latent.md)
 both use the joint sampling covariance of the moments supplied to the
 estimator.
+
+In a score-based sandwich calculation, \\P\\ is the inverse derivative
+of the estimating gradient, and \\B\\ estimates its sampling covariance
+on the same scale. Then \\V=PBP^\top\\. For sample correlations the
+Pearson method obtains the covariance directly from the joint variation
+of the observed moments.
+
+## Examples
+
+``` r
+fit <- lpearson(data = iris[1:3], VCOV = "robust")
+robust(fit)$se
+#>     S[1,1]     S[2,1]     S[3,1]     S[2,2]     S[3,2]     S[3,3] 
+#> 0.06642093 0.02596362 0.10880331 0.02275524 0.05997410 0.19650374 
+```

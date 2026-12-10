@@ -146,11 +146,10 @@ horizontal-axis limits so their estimates can be compared directly.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
 forestplot(parm = c(0.2, -0.1, 0.5),
-           lower = c(0.05, -0.3, 0.2),
-           upper = c(0.35, 0.1, 0.8),
+           lower = c(0.05, -0.3, 0.2), upper = c(0.35, 0.1, 0.8),
            group = c("Class 1", "Class 1", "Class 2"),
            labels = c("Age", "Sex", "Age"))
-} # }
+
+
 ```

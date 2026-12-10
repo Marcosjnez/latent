@@ -150,31 +150,43 @@ se() can compute SEs later.
 
 ## Details
 
-Write Sigma = Lambda Phi Lambda' + Theta, where Phi is latent_cov,
-including structural regressions when present. Scores are alpha + B'(y -
-mu). The full residual covariance Theta is retained. With exogenous
-predictors, the latent mean adds \\(I-B\_{struct})^{-1}\Gamma x\\. The
-observed mean adds this same offset multiplied by the loading matrix.
-With `meanstructure = FALSE`, ML centers predictors on their fitted
-group means. Conditional ULS and DWLS use the first-stage regression
-intercepts at zero predictor values. Predictors retain their original
-units when responses are standardized.
+Let \\\Lambda\\ be the loadings, \\\Phi\\ the total latent covariance
+and \\\Theta\\ the residual covariance, so that
+\\\Sigma=\Lambda\Phi\Lambda^\top+\Theta\\. Given indicator and factor
+means \\\mu_y\\ and \\\mu\_\eta\\, a matrix of scoring weights \\W\\
+yields the prediction \$\$\widehat{\eta}=\mu\_\eta+W^\top(y-\mu_y).\$\$
+With missing indicators, the loadings, indicator covariance and residual
+covariance are restricted to the indicators observed for that person.
+With exogenous predictors, the latent mean adds
+\\(I-B\_{struct})^{-1}\Gamma x\\. The observed mean adds this same
+offset multiplied by the loading matrix. With `meanstructure = FALSE`,
+ML centers predictors on their fitted group means. Conditional ULS and
+DWLS use the first-stage regression intercepts at zero predictor values.
+Predictors retain their original units when responses are standardized.
 
-Regression minimizes mean squared prediction error without a covariance
-constraint. Green minimizes its trace subject to B' Sigma B = Phi.
-tenBerge is the determinant-optimal covariance-preserving version given
-in the SAM workshop. Both preserve the fitted covariance in the
-population model; the covariance of a finite sample of scores generally
-differs. For orthonormal factors these methods coincide with
-Anderson-Rubin scores. Bartlett is conditionally unbiased generalized
-least squares; Harman is conditionally unbiased ordinary least squares.
+Regression uses \\W=\Sigma^{-1}\Lambda\Phi\\ and minimizes mean squared
+linear prediction error. Bartlett uses
+\\W=\Sigma^{-1}\Lambda(\Lambda^\top\Sigma^{-1}\Lambda)^{-1}\\. Harman
+uses \\W=\Lambda(\Lambda^\top\Lambda)^{-1}\\. In the latter two cases
+\\W^\top\Lambda=I\\, yielding conditionally unbiased scores. Green and
+ten Berge preserve the model factor covariance, \\W^\top\Sigma W=\Phi\\.
+Green minimizes the trace of the prediction-error covariance subject to
+this constraint. The two rules coincide for orthonormal factors. The
+empirical covariance of a finite sample of predicted scores can differ
+from \\\Phi\\. To construct these weights, write \\\Sigma=LL^\top\\ for
+its lower Cholesky factorization and let \\H\\ be the symmetric square
+root of \\\Phi\\. For ten Berge take the thin singular value
+decomposition of \\L^{-1}\Lambda H\\. For Green replace \\H\\ in this
+decomposition by \\\Phi H\\. If \\U\\ and \\V\\ are the left and right
+singular vectors, both rules then give \\W=L^{-\top}UV^\top H\\.
 
-For every method, the reported prediction-error covariance is E = (B'
-Lambda - I) Phi (B' Lambda - I)' + B' Theta B. The score SEs are
-sqrt(diag(E)), with no division by sample size. Under Gaussian
-regression scoring E is also the posterior factor covariance. For Green
-and tenBerge it is marginal prediction MSE, not an individual posterior
-covariance or a parameter-estimation standard error.
+For every method, put \\D=W^\top\Lambda-I\\. The model-based
+prediction-error covariance and standard errors are \$\$E=D\Phi
+D^\top+W^\top\Theta W,\qquad \mathrm{SE}\_j=\sqrt{E\_{jj}}.\$\$ They
+describe error in predicting a person's factor scores with model
+parameters held fixed. Under Gaussian regression scoring, \\E\\ also
+equals the posterior covariance of the factors given the observed
+responses.
 
 Only one small covariance matrix is stored per group/missingness
 pattern. No covariance matrix of dimension (number of people times
@@ -192,31 +204,34 @@ equivalent to scoring the model's underlying continuous responses.
 ## References
 
 Green (1969). Best linear composites with a specified structure.
-https://doi.org/10.1007/BF02289359
+[doi:10.1007/BF02289359](https://doi.org/10.1007/BF02289359)
 
 Krijnen, Wansbeek, and ten Berge (1996). Best linear predictors for
-factor scores. https://doi.org/10.1080/03610929608831883
+factor scores.
+[doi:10.1080/03610929608831883](https://doi.org/10.1080/03610929608831883)
 
 ten Berge, Krijnen, Wansbeek, and Shapiro (1999). Some new results on
 correlation-preserving factor scores prediction methods.
-https://doi.org/10.1016/S0024-3795(97)10007-6
+[doi:10.1016/S0024-3795(97)10007-6](https://doi.org/10.1016/S0024-3795%2897%2910007-6)
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-library(latent)
-fit <- lcfa(HolzingerSwineford1939,
-            model = 'visual =~ x1 + x2 + x3
-                     textual =~ x4 + x5 + x6
-                     speed =~ x7 + x8 + x9')
-fs <- latscores(fit, method = "Green")
-fs@parameters$scores
-fs@uncertainty$se
-latInspect(fs, "scores")               # Display order and signs.
-se(fs)$table_se                        # Native order and signs.
-vcov(fs, person = 1)                   # Small error covariance for person 1.
-fs_new <- latscores(fit, data = HolzingerSwineford1939[1:5, ],
-                    method = "regression")
-} # }
+fit <- lcfa(data = HolzingerSwineford1939,
+            model = "visual =~ x1 + x2 + x3 + x4", se = FALSE)
+people <- HolzingerSwineford1939[1:4, ]
+people$x1[2] <- NA
+fs <- latscores(fit, data = people, method = "regression")
+latInspect(fs, "scores", sort = FALSE)
+#>       visual
+#> 1 -0.9815272
+#> 2 -0.5146421
+#> 3 -0.6049488
+#> 4  0.4701472
+vcov(fs, person = 1)  # Prediction-error variance using all four indicators
+#>           visual
+#> visual 0.2379736
+vcov(fs, person = 2)  # Prediction-error variance with x1 missing
+#>           visual
+#> visual 0.4338424
 ```

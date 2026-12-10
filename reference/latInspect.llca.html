@@ -25,39 +25,15 @@ fitted &quot;llca&quot; objects."></head><body>inst/pkgdown/includes/custom-head
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item dropdown">
+      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lca_article.html">The Latent Class model</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_article.html">The Confirmatory Factor model</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_article.html">The Exploratory Factor model</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Latent Class Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Confirmatory Factor Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Exploratory Factor Analysis</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-estimators" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Estimators</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-estimators"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Likelihoods</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Loss functions</a></li>
-    <li><a class="dropdown-item" href="../articles/efa_tutorial.html">Regularization/Penalties</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-transformations" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Transformations</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-transformations"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-manifolds" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Manifolds</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-manifolds"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">Vectors</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Matrices</a></li>
-  </ul></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-optimizers" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Optimizers</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-optimizers"><li><a class="dropdown-item" href="../articles/lca_tutorial.html">First-order</a></li>
-    <li><a class="dropdown-item" href="../articles/lca_tutorial.html">Second-order</a></li>
-    <li><a class="dropdown-item" href="../articles/cfa_tutorial.html">Step-size selection</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
+    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
+    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
+    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -192,14 +168,19 @@ values and aliases include:</p><dl><dt><code>"profile"</code></dt>
     classification-error matrices. Rows represent latent classes and
     columns represent assigned classes.</p></dd>
 
-  <dt><code>"classification_error"</code>, <code>"classification_error_se"</code>,
-    <code>"classification_error_vcov"</code></dt>
-<dd><p>For an ML-adjusted fit, the
-    measurement-stage correction used in the structural model, its
-    standard errors, or its covariance matrix. Rows of the correction
-    represent latent classes and columns represent assigned classes.
-    Sorting uses the measurement-stage class order on both axes. The
-    covariance follows the column order of the vectorized correction.</p></dd>
+  <dt><code>"classification_error"</code></dt>
+<dd><p>The measurement-stage correction
+    used in an ML-adjusted fit. Rows represent latent classes and columns
+    represent assigned classes. Sorting uses the measurement-stage class
+    order on both axes.</p></dd>
+
+  <dt><code>"classification_error_se"</code></dt>
+<dd><p>Standard errors for the cells
+    of the correction matrix.</p></dd>
+
+  <dt><code>"classification_error_vcov"</code></dt>
+<dd><p>Joint covariance of the
+    correction cells, ordered by stacking the columns of the matrix.</p></dd>
 
   <dt><code>"convergence"</code></dt>
 <dd><p>Optimizer convergence information.</p></dd>
@@ -332,10 +313,36 @@ in their first rows and log-probability parameters in their following rows;
 only the probability rows are returned in response profiles.</p>
     </div>
     <div class="section level2">
-    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>None yet.</p>
+    <h2 id="reading-an-hmm-trajectory">Reading an HMM trajectory<a class="anchor" aria-label="anchor" href="#reading-an-hmm-trajectory"></a></h2>
+
+
+<p>For a state \(k\), <code>"forward"</code> returns
+\(P(Z_t=k\mid y_{1:t})\). Its product with the scaled backward
+likelihood gives <code>"smoothed"</code>, \(P(Z_t=k\mid y_{1:T})\).
+Both vectors sum to one. The entries of a <code>"backward"</code> vector
+need not sum to one. A matrix from <code>"posterior_transition"</code>
+contains \(P(Z_t=k,Z_{t-1}=j\mid y_{1:T})\) in row \(k\),
+column \(j\). Its row sums give the smoothed probabilities at the
+destination visit, and its column sums give those at the departure
+visit. In a fitted <code>"transition"</code> matrix each column instead sums
+to one, since the originating state is given.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">17</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lca.html">lca</a></span><span class="op">(</span><span class="fu">datasets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/datasets/Indometh.html" class="external-link">Indometh</a></span>, nclasses <span class="op">=</span> <span class="fl">2L</span>, gaussian <span class="op">=</span> <span class="st">"conc"</span>,</span></span>
+<span class="r-in"><span>           id <span class="op">=</span> <span class="st">"Subject"</span>, time <span class="op">=</span> <span class="st">"time"</span>,</span></span>
+<span class="r-in"><span>           control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>rstarts <span class="op">=</span> <span class="fl">1L</span>, cores <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">smooth</span> <span class="op">&lt;-</span> <span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"smoothed"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[[</span><span class="st">"1"</span><span class="op">]</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">moves</span> <span class="op">&lt;-</span> <span class="fu"><a href="latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"posterior_transition"</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[[</span><span class="st">"1"</span><span class="op">]</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>smoothed <span class="op">=</span> <span class="va">smooth</span><span class="op">[</span><span class="fl">2</span>, <span class="op">]</span>, from_transition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">moves</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           smoothed from_transition</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class1 1.00000e+00     1.00000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class2 8.71516e-12     8.71516e-12</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
