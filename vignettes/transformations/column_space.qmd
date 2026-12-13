@@ -2,14 +2,58 @@
 title: "Linear predictors in a column space"
 ---
 
-With a fixed $n\times p$ design matrix $X$ and a $p\times q$ coefficient matrix $B$, `transform` forms the $n\times q$ matrix $Y=XB$. Each column contains predictions for one response.
+Let $X$ be a fixed $n\times p$ design matrix and $B$ a $p\times q$ coefficient matrix.
 
-## Direction and gradient
+## transform
 
-`dtransform` gives $\dot Y=X\dot B$. For an incoming $n\times q$ gradient $G$, `update_grad` adds $X^\top G$ to the coefficient gradient. `update_dgrad` adds $X^\top\dot G$. In column-major coordinates `jacobian` forms $I_q\otimes X$, also returned by `outcomes`.
+$$
+Y = XB.
+$$
 
-## Constraints on the predictions
+Each column of the $n\times q$ matrix $Y$ contains predictions for one response.
 
-Let the columns of $N$ form an orthonormal basis for the null space of $X^\top$. Then $N^\top Y=0$. `dconstraints` supplies one linear constraint for each basis column and response. Its gradient places that basis column in the corresponding output block. Every constraint Hessian is zero. When $X$ spans all of $\mathbb R^n$, there are no such constraints.
+## update_grad
+
+$$
+B_{\mathrm{in}} = X^\top G.
+$$
+
+For an incoming $n\times q$ gradient $G$, add $B_{\mathrm{in}}$ to the coefficient gradient.
+
+## dtransforms
+
+$$
+\dot Y = X\dot B.
+$$
+
+## update_dgrad
+
+$$
+\dot B_{\mathrm{in}} = X^\top\dot G.
+$$
+
+The design matrix is fixed, so the directional gradient depends only on the change in $G$.
+
+## jacobian
+
+$$
+J = I_q\otimes X.
+$$
+
+Stacking the columns of $B$ gives one block of $X$ per response in this Jacobian. `outcomes` returns the matrix.
+
+## dconstraints
+
+Let the columns $n_k$ of $N$ form an orthonormal basis for the null space of $X^\top$. Then $N^\top Y=0$. Each basis column and response gives one linear constraint,
+
+$$
+\begin{aligned}
+c_{kj}(Y) &= n_k^\top Y_{\cdot j}=0,\\
+\nabla_Y c_{kj} &= n_k e_j^\top,\\
+\nabla^2_{\operatorname{vec}(Y)} c_{kj} &= 0.
+\end{aligned}
+$$
+
+Here $e_j$ selects response $j$. When $X$ spans all of $\mathbb R^n$, there are no such constraints.
 
 Implementation in `src/transformations/column_space.h`.

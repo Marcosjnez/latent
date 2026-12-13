@@ -1,0 +1,37 @@
+/* Keep wide equations scrollable without moving the surrounding text. */
+main .math.display {
+  display: block;
+  overflow-x: auto;
+  padding-block: 0.3rem;
+}
+
+main .math.display mjx-container[display="true"] {
+  width: max-content;
+  margin: 0.45rem auto;
+}
+
+/* Keep the screen reader copy inside the width of the typeset expression. */
+main .math.inline mjx-assistive-mml {
+  max-width: 100%;
+}
+
+.template-quarto main h2 {
+  font-size: 1.5rem;
+}
+
+.template-quarto .page-header code,
+aside .developers {
+  overflow-wrap: anywhere;
+}
+
+/* Leave room for all six sections and the search box on smaller laptops. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  #navbar .nav-link {
+    font-size: 0.875rem;
+    padding-inline: 0.35rem;
+  }
+
+  #navbar input[type="search"] {
+    width: 8rem;
+  }
+}

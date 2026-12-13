@@ -5,31 +5,84 @@ format: html
 
 The Wolfe search looks for a step that lowers the loss sufficiently and moves far enough along the proposed direction for the slope to become less negative. This second property is particularly useful for [L-BFGS](../algorithm/lbfgs.qmd), which updates its curvature information from successive parameters and gradients. Select it with `step = "wolfe"`.
 
-## The two tests
+## Trial point
 
-Let $\theta$ be the current point, $d$ a descent direction and $r_0$ the current manifold gradient. At length $\alpha$, evaluate $\theta_\alpha=R_\theta(\alpha d)$ using the retraction, then write $r_\alpha$ for the manifold gradient there. The code uses $s_0=d^\top r_0$ and $s_\alpha=d^\top r_\alpha$. Both dot products use the original direction in the stored coordinates. In Euclidean space $s_\alpha$ is the derivative of $F(\theta+\alpha d)$ with respect to $\alpha$.
-
-The ordinary acceptance tests are
+Let $\theta$ be the current point, $d$ a descent direction and $r_0$ the current manifold gradient. At length $\alpha$, evaluate the retraction and write $r_\alpha$ for the manifold gradient at the trial point.
 
 $$
-F(\theta_\alpha)-F(\theta)\ \leq\ c_1\alpha s_0,
-\qquad
-s_\alpha\ \geq\ c_2 s_0 .
+\begin{aligned}
+\theta_\alpha&=R_\theta(\alpha d), \\
+s_0&=d^\top r_0,\qquad s_\alpha=d^\top r_\alpha.
+\end{aligned}
 $$
 
-The first inequality is the [Armijo decrease condition](armijo.qmd). The second is the **weak Wolfe curvature condition**. For example, if $s_0=-3$ and `c2 = 0.5`, a trial slope of $-2$ is still too negative. A slope of $-1$ meets the curvature condition. In this routine `c2` controls the slope threshold.
+Both dot products use the original direction in the stored coordinates. In Euclidean space $s_\alpha$ is the derivative of $F(\theta+\alpha d)$ with respect to $\alpha$.
+
+## Sufficient decrease
+
+The first test is the [Armijo decrease condition](armijo.qmd).
+
+$$
+F(\theta_\alpha)-F(\theta)\le c_1\alpha s_0.
+$$
+
+## Curvature
+
+The second test is the **weak Wolfe curvature condition**. In this routine `c2` controls the slope threshold.
+
+$$
+s_\alpha\ge c_2 s_0.
+$$
+
+For example, if $s_0=-3$ and `c2 = 0.5`, a trial slope of $-2$ is still too negative. A slope of $-1$ meets the curvature condition.
 
 ## Bracketing the step
 
-Each search starts at $\alpha=1/\max(1,\lVert d\rVert_\infty)$. Its lower bound starts at zero and the upper bound is initially open.
+The lower bound $L$ starts at zero and the upper bound $U$ is initially open. The first length is
+
+$$
+\alpha_0=\frac{1}{\max(1,\lVert d\rVert_\infty)}.
+$$
 
 1. If the loss is nonfinite, or fails the decrease test beyond the roundoff tolerance below, set the upper bound to the trial length.
 2. Otherwise compute the trial gradient. A nonfinite slope gives an upper bound. If the slope is still too negative, set the lower bound to the trial length.
-3. When both tests pass, keep this trial. To try another length with a finite upper bound, bisect the interval. With an open upper bound, multiply the length by `ss_fac`.
+3. When both tests pass, keep this trial. To try another length with a finite upper bound, bisect the interval. With an open upper bound, multiply the length by $\gamma$, set by `ss_fac`.
 
-Near a stationary point, the predicted decrease can be comparable to the rounding error in the loss. Let $\delta=8\epsilon_{\mathrm{mach}}\max(1,|F(\theta)|)$. If $|c_1\alpha s_0|\leq\delta$ and the loss change is at most $\delta$, the search evaluates the slope even if strict sufficient decrease failed. In this case it accepts a curvature-satisfying trial only if the gradient norm also falls. Otherwise the trial sets the upper bound.
+$$
+\alpha_{\mathrm{next}}=
+\begin{cases}
+(L+U)/2,& U<\infty, \\
+\gamma\alpha,& U=\infty.
+\end{cases}
+$$
 
-The search stops after `step_maxit` trials or when the next length falls below `step_eps`. Its fallback is the lowest-loss trial saved while the sufficient-decrease test held, the objective strictly improved and the finite slope was still too negative. If no such trial was saved, it selects length zero. The loss is recomputed at the selected point.
+## Roundoff
+
+Near a stationary point, the predicted decrease can be comparable to the rounding error in the loss. The search evaluates the slope even if sufficient decrease failed, provided that
+
+$$
+\begin{aligned}
+\delta&=8\epsilon_{\mathrm{mach}}\max(1,\lvert F(\theta)\rvert), \\
+\lvert c_1\alpha s_0\rvert&\le\delta, \\
+F(\theta_\alpha)-F(\theta)&\le\delta.
+\end{aligned}
+$$
+
+In this case a trial satisfying the curvature test is accepted only if $\lVert r_\alpha\rVert_2<\lVert r_0\rVert_2$. Otherwise that trial sets the upper bound.
+
+## update
+
+The search stops after `step_maxit` trials or when the next length falls below `step_eps`. Its fallback is the lowest-loss trial saved while the sufficient-decrease test held, the objective strictly improved and the finite slope was still too negative. If no such trial was saved, it selects length zero. For the selected length $\alpha_*$,
+
+$$
+\theta_{\mathrm{new}}=
+\begin{cases}
+R_\theta(\alpha_*d),&\alpha_*>0, \\
+\theta,&\alpha_*=0.
+\end{cases}
+$$
+
+The loss is recomputed at the selected point after a fallback.
 
 ## A search that lengthens the step
 

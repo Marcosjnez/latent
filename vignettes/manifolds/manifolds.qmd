@@ -17,16 +17,81 @@ A manifold specifies what may vary freely at the current point. A covariance bui
 | [Partially oblique](poblq.qmd) | Selected diagonal or off-diagonal entries of the Gram matrix are fixed. |
 | [Partially oblique blocks](poblq_blocks.qmd) | Unit-length columns can correlate within specified blocks. Different blocks span mutually perpendicular subspaces. |
 
-## The common methods
+## param
 
-`param` reads the current block and prepares the quantities its other methods use. At a feasible point $\theta$, `proj` takes the ordinary loss gradient and returns the tangent vector that represents the same derivative in the block's metric. `hess` receives a tangent direction $u$, the ordinary gradient $g$ and its change $Hu$. It returns the change in the manifold gradient with the block's geometric correction. The formulas for these two operations depend on the metric. On a sphere, for example, the same $Hu$ produces a different tangent Hessian depending on the normal component of $g$.
+The registry in `src/manifolds/manifolds.h` selects a geometry for each block of parameters. Let $S_i$ select the coordinates of block $i$ from the full parameter vector $\theta$. Each block prepares the quantities its other methods use.
 
-`retr` maps a trial point back to the constraint set. `tangent_basis` supplies columns spanning the independent allowable changes. `dconstraints` supplies first and second derivatives of explicit equality constraints when applicable. `outcomes` exposes the block's diagnostic quantities. The per-geometry pages spell out the operations and any additional setup or projection routines.
+$$
+\begin{aligned}
+\theta_i &= S_i\theta, & u_i &= S_i u, \\
+\theta_i &\in \mathcal M_i, & u_i &\in T_{\theta_i}\mathcal M_i.
+\end{aligned}
+$$
 
-## Product of manifolds
+The product manifold allows any direction $u$ whose blocks are tangent to their respective manifolds.
 
-The registry in `src/manifolds/manifolds.h` instantiates one geometry for each configured block. For blocks $\theta_1,\ldots,\theta_m$, a product direction $u$ consists of the corresponding tangent directions $u_1,\ldots,u_m$. At the product level, `param`, `proj`, `hess`, `retr` and `dconstraints` delegate to the component methods. The product clears its gradient or Hessian-action buffer before filling the blocks. Retraction also writes the updated free coordinates to their positions in the transformation workspace. `outcomes` collects the named results by block.
+## proj
 
-Local basis columns are embedded in the full coordinate layout, with zeros outside the associated block. The product concatenates these columns. For a unit vector $x$, the helper `tangent_complement` constructs a Householder reflection taking a coordinate vector to $x/\|x\|$. Removing that coordinate's column leaves an orthonormal basis for $x^\perp$. When the product has no configured blocks its basis routine returns the identity.
+Let $g=\nabla f(\theta)$ be the ordinary gradient of the loss. The manifold gradient $r_i$ represents the same differential in the metric of block $i$. For every tangent direction $u_i$,
 
-The product geometry constrains directions blockwise. A loss can still couple the blocks. For instance, the fitted covariance can depend on both a free loading and a constrained rotation matrix. The transformation and estimator passes compute that joint dependence before the manifold acts on each block. [Full fitting pipeline](../pipeline.qmd) · [Constrained covariance](../vcov.qmd#constraints-change-the-inverse).
+$$
+\langle r_i,u_i\rangle_{\theta_i}=(S_i g)^\top u_i.
+$$
+
+The product clears the gradient vector and writes each result into the corresponding coordinates. On a sphere this amounts to removing the radial part of the gradient. On the simplex the metric also changes its scale.
+
+## hess
+
+The loss can couple the blocks. For instance, a fitted covariance can depend on both a free loading and a constrained rotation matrix. The [fitting pipeline](../pipeline.qmd) first differentiates the ordinary gradient along the **full** direction $u$.
+
+$$
+\begin{aligned}
+\dot g &= Dg(\theta)[u], \\
+g_i &= S_i g, \qquad \dot g_i = S_i\dot g.
+\end{aligned}
+$$
+
+The product clears the Hessian result. Each block uses $g_i$, $\dot g_i$ and $u_i$ to apply its geometric correction. On the [unit sphere](unit.qmd#hess), for example, the result depends on the normal component of $g_i$ even when $\dot g_i$ is fixed.
+
+## retr
+
+Each block maps its trial point back to the constraint set. For retractions $R^{(i)}$, the updated coordinates satisfy
+
+$$
+S_i\theta_{\mathrm{new}}=R^{(i)}_{\theta_i}(u_i).
+$$
+
+The product also writes the updated free coordinates to their positions in the transformation workspace.
+
+## tangent_basis
+
+Let $B_i$ contain a local basis for the tangent space of block $i$. Embedding its columns in the full coordinate layout puts zeros outside the block. The product concatenates the resulting matrices.
+
+$$
+T=\begin{bmatrix}
+S_1^\top B_1 & \cdots & S_m^\top B_m
+\end{bmatrix}.
+$$
+
+When the product has no configured blocks, the routine returns the identity. For a unit vector $x$, the helper `tangent_complement` constructs a Householder reflection taking a coordinate vector to $x/\lVert x\rVert_2$. Removing that coordinate's column leaves an orthonormal basis for $x^\perp$.
+
+## dconstraints
+
+Each explicit equality $c_j(\theta_i)=0$ contributes first and second derivatives. In block coordinates these act on directions $u_i,v_i$ as
+
+$$
+\begin{aligned}
+Dc_j[u_i] &= \nabla c_j^\top u_i, \\
+D^2 c_j[u_i,v_i] &= u_i^\top \nabla^2 c_j\,v_i.
+\end{aligned}
+$$
+
+The implementation stores the derivatives at the corresponding transformed-parameter indices. See [Constrained covariance](../pipeline.qmd#constraints-change-the-inverse).
+
+## outcomes
+
+The product collects the named results by block. Each of the geometries above returns its embedded basis as `tangent_basis`.
+
+$$
+T_i=S_i^\top B_i.
+$$

@@ -2,24 +2,56 @@
 title: "The unregistered dbeta header"
 ---
 
-This header contains an unfinished class named `beta`. The transformation factory does not register it. The expression in the file is a Gaussian log density with a standard-deviation parameter. The name of the file can therefore be misleading when reading the source.
+This header contains an unfinished class named `beta`. The transformation factory does not register it. The expression in the file is a Gaussian log density with a standard-deviation parameter. The name of the file can therefore be misleading when reading the source. For case $i$, indicator $j$ and class $k$ let $r=y_{ij}-\mu_{jk}$, and write $\sigma=\sigma_{jk}>0$. The draft implements the value and reverse gradient only. The last three formulas describe the derivatives of the displayed value. Their corresponding methods have empty bodies.
 
-## Value and reverse derivative in the draft
+## transform
 
-For case $i$, indicator $j$ and class $k$ let $r=y_{ij}-\mu_{jk}$, and write $\sigma=\sigma_{jk}>0$. `transform` constructs one contribution per observed combination,
 $$
-\ell_{ijk}=-\tfrac12 r^2/\sigma^2-\log\sigma-\tfrac12\log(2\pi).
+\ell_{ijk} = -\frac{r^2}{2\sigma^2}-\log\sigma-\frac{1}{2}\log(2\pi).
 $$
-The draft initializes missing contributions to zero. For an incoming gradient $G$ over this array, `update_grad` sums over observed cases and adds
-$$
-\sum_i G_{ijk}\frac{r}{\sigma^2}
-\quad\text{and}\quad
-\sum_i G_{ijk}\frac{r^2-\sigma^2}{\sigma^3}
-$$
-to the gradients of $\mu_{jk}$ and $\sigma_{jk}$, respectively.
 
-## Remaining methods
+The draft constructs one contribution per observed combination and initializes missing contributions to zero.
 
-`dtransform`, `update_dgrad` and `jacobian` have empty bodies. The mathematical Jacobian row of the expression would contain the two scores above before weighting by $G_{ijk}$, but this header does not construct it. Its `outcomes` routine also refers to unfinished constraint quantities. The active univariate Gaussian transformation is described in the `normal` vignette.
+## update_grad
+
+$$
+\begin{aligned}
+a &= \frac{r}{\sigma^2},\qquad b=\frac{r^2-\sigma^2}{\sigma^3},\\
+(B_\mu,B_\sigma)_{jk} &= \sum_i G_{ijk}(a,b).
+\end{aligned}
+$$
+
+For an incoming gradient $G$ over this array, the sums include only cases with an observed response to indicator $j$.
+
+## dtransforms
+
+$$
+\dot\ell_{ijk} = a\dot\mu_{jk}+b\dot\sigma_{jk}.
+$$
+
+The draft does not compute this direction.
+
+## update_dgrad
+
+$$
+\begin{aligned}
+\dot a &= -\frac{\dot\mu_{jk}}{\sigma^2}-\frac{2r\dot\sigma_{jk}}{\sigma^3},\\
+\dot b &= -\frac{2r\dot\mu_{jk}}{\sigma^3}
+          +\frac{\sigma^2-3r^2}{\sigma^4}\dot\sigma_{jk},\\
+(\dot B_\mu,\dot B_\sigma)_{jk}
+ &= \sum_i\left\{\dot G_{ijk}(a,b)+G_{ijk}(\dot a,\dot b)\right\}.
+\end{aligned}
+$$
+
+This directional gradient is also absent from the draft.
+
+## jacobian
+
+$$
+\frac{\partial\ell_{ijk}}{\partial(\mu_{jk},\sigma_{jk})}
+= \begin{bmatrix} a & b \end{bmatrix}.
+$$
+
+For each observed combination the Jacobian row would contain the two scores before weighting by $G_{ijk}$. The header does not construct this matrix. Its `outcomes` routine also refers to unfinished constraint quantities. The active univariate Gaussian transformation is described in the [normal vignette](normal.qmd).
 
 Implementation in `src/transformations/dbeta.h`.

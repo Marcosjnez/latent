@@ -23,6 +23,7 @@ variables:
       \definecolor{bookteal}{HTML}{205B60}
       \definecolor{bookink}{HTML}{233141}
       \KOMAoptions{headings=small}
+      \DeclareTOCStyleEntry[pagenumberwidth=2em]{chapter}{chapter}
       \setcounter{secnumdepth}{1}
       \setlength{\emergencystretch}{3em}
       % Allow long function and file names to wrap at an underscore.

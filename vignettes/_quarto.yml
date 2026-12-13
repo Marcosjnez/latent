@@ -2,7 +2,6 @@ project:
   type: website
   render:
     - pipeline.qmd
-    - vcov.qmd
     - manifolds/*.qmd
     - transformations/*.qmd
     - estimators/*.qmd
@@ -13,21 +12,21 @@ project:
 
 format:
   html:
-    html-math-method: mathml
+    html-math-method: mathjax
 
 website:
   title: "The mathematics of latent"
   navbar:
     left:
-      - text: "Fitting pipeline"
+      - text: "Package Index"
+        href: https://marcosjnez.github.io/latent/reference/index.html
+      - text: "Fitting Pipeline"
         href: pipeline.qmd
-      - text: "Standard errors"
-        href: vcov.qmd
       - text: "Manifolds"
         href: manifolds/manifolds.qmd
       - text: "Transformations"
         href: transformations/transformations.qmd
       - text: "Estimators"
         href: estimators/estimators.qmd
-      - text: "Optimization"
+      - text: "Optimization Methods"
         href: optimization/optimization.qmd

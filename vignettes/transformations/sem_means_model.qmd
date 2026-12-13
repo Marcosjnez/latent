@@ -2,26 +2,50 @@
 title: "Model-implied means in a factor model"
 ---
 
-Let $\nu$ contain $p$ observed intercepts, let $\Lambda$ be the $p\times q$ loading matrix and let $\alpha$ contain $q$ latent means. `transform` gives the observed means $m=\nu+\Lambda\alpha$.
+Let $\nu$ contain $p$ observed intercepts, let $\Lambda$ be the $p\times q$ loading matrix and let $\alpha$ contain $q$ latent means.
 
-## Direction and gradient
+## transform
 
-Each input can change. `dtransform` computes
 $$
-\dot m=\dot\nu+\dot\Lambda\alpha+\Lambda\dot\alpha.
-$$
-For an incoming gradient $g$ at $m$, `update_grad` adds
-$$
-b_\nu=g,\qquad B_\Lambda=g\alpha^\top,\qquad b_\alpha=\Lambda^\top g.
-$$
-`update_dgrad` adds
-$$
-\dot b_\nu=\dot g,\quad \dot B_\Lambda=\dot g\alpha^\top+g\dot\alpha^\top,\quad
-\dot b_\alpha=\dot\Lambda^\top g+\Lambda^\top\dot g.
+m = \nu+\Lambda\alpha.
 $$
 
-## Jacobian
+The observed means combine the intercepts with the contribution from the latent means.
 
-With column-major coordinates for the loading matrix, `jacobian` returns $[\,I_p\quad\alpha^\top\otimes I_p\quad\Lambda\,]$. `outcomes` exposes the fitted `meanshat` and the Jacobian.
+## update_grad
+
+$$
+\begin{aligned}
+b_\nu &= g,\\
+B_\Lambda &= g\alpha^\top,\\
+b_\alpha &= \Lambda^\top g.
+\end{aligned}
+$$
+
+The incoming gradient $g$ at $m$ contributes to the gradients of the intercepts, loadings and latent means.
+
+## dtransforms
+
+$$
+\dot m = \dot\nu+\dot\Lambda\alpha+\Lambda\dot\alpha.
+$$
+
+## update_dgrad
+
+$$
+\begin{aligned}
+\dot b_\nu &= \dot g,\\
+\dot B_\Lambda &= \dot g\alpha^\top+g\dot\alpha^\top,\\
+\dot b_\alpha &= \dot\Lambda^\top g+\Lambda^\top\dot g.
+\end{aligned}
+$$
+
+## jacobian
+
+$$
+J = \begin{bmatrix} I_p & \alpha^\top\otimes I_p & \Lambda \end{bmatrix}.
+$$
+
+The loading matrix uses column-major coordinates. `outcomes` exposes the fitted `meanshat` and the Jacobian.
 
 Implementation in `src/transformations/sem_means_model.h`.

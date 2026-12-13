@@ -2,23 +2,46 @@
 title: "Linear least squares"
 ---
 
-`src/estimators/lreg/lreg.h`
+For a fixed design matrix $X$ and response vector $y$, the coefficients $\beta$ minimize the residual sum of squares.
 
-Given a fixed design matrix $X$, response vector $y$, and coefficient vector $\beta$, `param` reads the coefficients and calculates $r=y-X\beta$. `F` adds the residual sum of squares
+## param
 
-$$
-F=r^\top r .
-$$
-
-There is no factor of $1/2$ or division by the number of cases. This convention explains the factor of two in its derivatives.
-
-## Gradient and directional gradient
-
-A coefficient direction $v$ changes the residual by $-Xv$. The `G` and `dG` methods therefore implement
+The residual vector at the current coefficients is
 
 $$
-g_\beta=-2X^\top r,\qquad
+r=y-X\beta.
+$$
+
+## F
+
+$$
+F=r^\top r.
+$$
+
+There is no factor of $1/2$ or division by the number of cases. This convention explains the factor of two in the derivatives.
+
+## G
+
+$$
+g_\beta=-2X^\top r.
+$$
+
+At a solution, the columns of $X$ are orthogonal to the residual vector.
+
+## dG
+
+A coefficient direction $v$ changes the residual by $-Xv$. The Hessian action requires only matrix–vector products.
+
+$$
 \dot g_\beta=2X^\top(Xv).
 $$
 
-The second expression gives the effect of the Hessian on $v$ through matrix–vector products. Near a solution, the columns of $X$ are orthogonal to the residual vector. `outcomes` reports the fitted residual sum of squares.
+## outcomes
+
+The reported scalar is the fitted residual sum of squares.
+
+$$
+\mathrm{RSS}=\sum_i r_i^2.
+$$
+
+Source file `src/estimators/lreg/lreg.h`. [Estimator reference](estimators.qmd).

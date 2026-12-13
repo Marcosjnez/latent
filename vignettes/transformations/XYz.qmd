@@ -2,29 +2,49 @@
 title: "Two matrices applied to a vector"
 ---
 
-For $X$ of size $p\times q$, $Y$ of size $q\times r$, and a vector $z$ of length $r$, `transform` forms $y=X(Yz)$. Introduce the intermediate vector $w=Yz$. Then `dtransform` computes
+Let $X$ be a $p\times q$ matrix, $Y$ a $q\times r$ matrix, and $z$ a vector of length $r$. Introduce the intermediate vector $w$ to apply the two matrices in turn.
+
+## transform
+
 $$
-\dot w=\dot Yz+Y\dot z,\qquad \dot y=\dot Xw+X\dot w.
+w = Yz,\qquad y = Xw.
 $$
 
-## Sending the gradient back
+## update_grad
 
-Let $g$ be the incoming gradient and $b=X^\top g$. `update_grad` adds
 $$
-B_X=gw^\top,\qquad B_Y=bz^\top,\qquad b_z=Y^\top b.
-$$
-Write $\dot b=\dot X^\top g+X^\top\dot g$. `update_dgrad` adds
-$$
-\dot B_X=\dot g w^\top+g\dot w^\top,\quad
-\dot B_Y=\dot b z^\top+b\dot z^\top,\quad
-\dot b_z=\dot Y^\top b+Y^\top\dot b.
+\begin{aligned}
+B_X &= gw^\top,\\
+B_Y &= bz^\top,\\
+b_z &= Y^\top b.
+\end{aligned}
 $$
 
-## Jacobian
+Here $g$ is the incoming gradient at $y$ and $b=X^\top g$ is the gradient at $w$.
 
-With both matrices stacked by columns and inputs in the order $X,Y,z$, `jacobian` and its `outcomes` entry give
+## dtransforms
+
 $$
-J=[\,w^\top\otimes I_p\quad z^\top\otimes X\quad XY\,].
+\dot w = \dot Yz+Y\dot z,\qquad \dot y = \dot Xw+X\dot w.
 $$
+
+## update_dgrad
+
+$$
+\begin{aligned}
+\dot b &= \dot X^\top g+X^\top\dot g,\\
+\dot B_X &= \dot g w^\top+g\dot w^\top,\\
+\dot B_Y &= \dot b z^\top+b\dot z^\top,\\
+\dot b_z &= \dot Y^\top b+Y^\top\dot b.
+\end{aligned}
+$$
+
+## jacobian
+
+$$
+J = \begin{bmatrix} w^\top\otimes I_p & z^\top\otimes X & XY \end{bmatrix}.
+$$
+
+Both matrices are stacked by columns, with inputs in the order $X,Y,z$. `outcomes` exposes this matrix.
 
 Implementation in `src/transformations/XYz.h`.

@@ -3,40 +3,82 @@ title: "Probabilities on the simplex"
 format: html
 ---
 
-An interior probability vector $p$ has positive entries and $\mathbf 1^\mathsf T p=1$. A tangent vector $u$ redistributes probability, so $\mathbf 1^\mathsf T u=0$. A vector such as $(0.02,-0.02,0)^\mathsf T$ transfers two percentage points between categories.
+An interior probability vector $p$ has positive entries and $\mathbf 1^\top p=1$. A tangent vector $u$ redistributes probability, so $\mathbf 1^\top u=0$. A vector such as $(0.02,-0.02,0)^\top$ transfers two percentage points between categories.
 
-## Gradient under the probability metric
+## param
 
-`choose_simplex` selects the entries and `param` reads $p$. The metric weights displacements by inverse probability,
+`choose_simplex` selects the $m$ probabilities. Let $S$ select these entries from the vector of $n$ free parameters $\theta$. The metric weights displacements by inverse probability.
 
 $$
-\langle u,v\rangle_p=u^\mathsf T\operatorname{diag}(1/p)v .
+\begin{aligned}
+p &= S\theta, \\
+\langle u,v\rangle_p &= u^\top\operatorname{diag}(1/p)\,v.
+\end{aligned}
 $$
 
-Let $g$ be the ordinary coordinate gradient. `proj` returns the tangent vector that represents the differential under this metric,
+## proj
+
+Let $g$ be the ordinary coordinate gradient. The tangent vector representing the differential under this metric is
 
 $$
 \operatorname{grad} f(p)
-  =\left(\operatorname{diag}(p)-pp^\mathsf T\right)g .
+  =\bigl(\operatorname{diag}(p)-pp^\top\bigr)g.
 $$
 
-## Directional curvature
+## hess
 
-For a tangent direction $u$ write $\dot g=Dg(p)[u]$. With $\odot$ denoting entrywise multiplication, `hess` computes
+For a tangent direction $u$ write $\dot g=Dg(p)[u]$. With $\odot$ denoting entrywise multiplication, the covariant derivative of the simplex gradient is
 
 $$
+\begin{aligned}
 \operatorname{Hess} f(p)[u]
-= p\odot\dot g+\tfrac12u\odot g
--p\left(p^\mathsf T\dot g+\tfrac12u^\mathsf T g\right)
--\tfrac12(p^\mathsf Tg)u .
+&=p\odot\dot g+\tfrac12 u\odot g \\
+&\quad -p\bigl(p^\top\dot g+\tfrac12 u^\top g\bigr) \\
+&\quad -\tfrac12(p^\top g)u.
+\end{aligned}
 $$
 
-This is the covariant derivative of the simplex gradient for the stated metric. Its entries sum to zero, so it again describes a redistribution of probability.
+Its entries sum to zero, so it again describes a redistribution of probability.
 
-## Feasible steps and output
+## retr
 
-For the proposed $y=p+u$, `retr` clips entries below machine epsilon $\epsilon$ and renormalizes. With $a_i=\max(y_i,\epsilon)$ it returns $a/(\mathbf1^\mathsf T a)$.
+The retraction clips entries of the trial vector $y=p+u$ below machine epsilon $\epsilon$ and renormalizes.
 
-`dconstraints` uses $c(p)=\mathbf1^\mathsf T p-1$, whose gradient is $\mathbf1$ and whose Hessian is zero. `tangent_basis` constructs $m-1$ Euclidean-orthonormal contrasts for $m$ categories. Column $j$ has $j$ initial ones, followed by $-j$ and then zeros, all divided by $\sqrt{j(j+1)}$. These contrasts span the zero-sum subspace. `outcomes` places them at the corresponding rows of the full coordinate vector under `tangent_basis`.
+$$
+a_i=\max(y_i,\epsilon),\qquad R_p(u)=\frac{a}{\mathbf 1^\top a}.
+$$
+
+## tangent_basis
+
+The $m-1$ Euclidean-orthonormal contrasts span the zero-sum subspace. Column $j$ has $j$ initial ones, followed by $-j$ and then zeros, before normalization.
+
+$$
+B_{ij}=\frac{1}{\sqrt{j(j+1)}}
+\begin{cases}
+1, & i\le j, \\
+-j, & i=j+1, \\
+0, & i>j+1.
+\end{cases}
+$$
+
+## dconstraints
+
+The sum constraint is linear. Its Hessian is zero.
+
+$$
+\begin{aligned}
+c(p)&=\mathbf 1^\top p-1, \\
+\nabla c(p)&=\mathbf 1, \\
+\nabla^2 c(p)&=0.
+\end{aligned}
+$$
+
+## outcomes
+
+The matrix returned as `tangent_basis` has one row per free parameter. The rows outside this block are zero.
+
+$$
+T = S^\top B, \qquad T\in\mathbb R^{n\times (m-1)}.
+$$
 
 Source file `src/manifolds/simplex.h`.

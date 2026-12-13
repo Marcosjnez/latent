@@ -1,12 +1,11 @@
 -- Read each vignette separately so repeated headings such as "Jacobian" keep
 -- distinct destinations in the book. Each chapter overview gives its reading order.
 local chapters = {
-  {"pipeline.qmd", "The fitting pipeline"},
+  {"pipeline.qmd", "Fitting Pipeline"},
   {"manifolds/manifolds.qmd", "Manifolds"},
   {"transformations/transformations.qmd", "Transformations"},
   {"estimators/estimators.qmd", "Estimators"},
-  {"optimization/optimization.qmd", "Optimization methods"},
-  {"vcov.qmd", "Variance–covariance matrices and standard errors"}
+  {"optimization/optimization.qmd", "Optimization methods"}
 }
 
 local function anchor(file)
@@ -85,7 +84,9 @@ function Reader(sources)
       local heading = assert(doc.meta.title, "Missing title: " .. file)
       if file == index then
         contents:insert(pandoc.Header(1, title, anchor(file)))
-        contents:insert(pandoc.Para(pandoc.Emph(heading)))
+        if pandoc.utils.stringify(heading) ~= title then
+          contents:insert(pandoc.Para(pandoc.Emph(heading)))
+        end
       else
         contents:insert(pandoc.Header(2, heading, anchor(file)))
       end

@@ -3,34 +3,54 @@ url: https://marcosjnez.github.io/latent/
 home:
   title: An R package for Latent Class and Factor Analysis Models
   sidebar:
-    structure: [links, license, community, citation, authors, dev]
+    structure: [links, license, community, citation, developers, dev]
+    components:
+      developers:
+        title: Developers
+        text: |
+          **Marcos Jiménez** (maintainer)<br>
+          Department of Sociology, Vrije Universiteit Amsterdam<br>
+          [ORCID 0000-0003-4029-6144](https://orcid.org/0000-0003-4029-6144)<br>
+          <m.j.jimenezhenriquez@vu.nl>
+
+          **Mauricio Garnier-Villarreal**<br>
+          Department of Sociology, Vrije Universiteit Amsterdam<br>
+          [ORCID 0000-0002-2951-6647](https://orcid.org/0000-0002-2951-6647)<br>
+          <m.garniervillarreal@vu.nl>
+
+          **Vithor R. Franco**<br>
+          Department of Psychology, Universidade São Francisco<br>
+          [ORCID 0000-0002-8929-3238](https://orcid.org/0000-0002-8929-3238)<br>
+          <vithorfranco@gmail.com>
   description: >
     Fit measurement models with discrete or continuous latent variables.
 
 template:
   bootstrap: 5
-  includes:
-    in_header:
-      - inst/pkgdown/includes/custom-head.html
-  assets:
-    - pkgdown/extra.css
+  math-rendering: mathjax
 
 navbar:
   structure:
-    left: [home, reference, articles]
+    left: [reference, pipeline, manifolds, transformations, estimators, optimization]
   components:
-    articles:
-      text: Articles
-      menu:
-        - text: Fitting pipeline
-          href: articles/pipeline.html
-        - text: Manifolds
-          href: articles/manifolds/manifolds.html
-        - text: Transformations
-          href: articles/transformations/transformations.html
-        - text: Estimators
-          href: articles/estimators/estimators.html
-        - text: Optimization methods
-          href: articles/optimization/optimization.html
-        - text: Standard errors
-          href: articles/vcov.html
+    reference:
+      text: Package Index
+      href: reference/index.html
+    pipeline:
+      text: Fitting Pipeline
+      href: articles/pipeline.html
+    manifolds:
+      text: Manifolds
+      href: articles/manifolds/manifolds.html
+    transformations:
+      text: Transformations
+      href: articles/transformations/transformations.html
+    estimators:
+      text: Estimators
+      href: articles/estimators/estimators.html
+    optimization:
+      text: Optimization Methods
+      href: articles/optimization/optimization.html
+
+redirects:
+  - [articles/vcov.html, "articles/pipeline.html#standard-errors"]

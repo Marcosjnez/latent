@@ -4,22 +4,55 @@ title: "Crawford–Ferguson rotation"
 
 A loading can compete with other factors for the same item, or with other items for the same factor. The coefficient $k$ controls the relative weight given to these two kinds of complexity.
 
-Let $\Lambda$ have $p$ rows (items) and $q$ columns (factors). Write $\odot$ for entrywise multiplication, $S=\Lambda\odot\Lambda$ for squared loadings and $N_m=\mathbf1_m\mathbf1_m^\top-I_m$. The linear map
-$$
-K(S)=(1-k)S N_q+k N_p S
-$$
-adds the competing squared loadings. For example, $(SN_q)_{ij}$ sums the other squared loadings in row $i$. `param` forms $S$ and both sums without materializing either $N$.
+## param
 
-With the Frobenius inner product $\langle A,B\rangle=\operatorname{tr}(A^\top B)$, the routines evaluate
+Let $\Lambda$ have $p$ rows (items) and $q$ columns (factors). Write $\odot$ for entrywise multiplication. The code computes the competing squared loadings using row and column sums.
+
 $$
 \begin{aligned}
-\texttt{F}:\quad f &= \tfrac14\langle S,K(S)\rangle,\\
-\texttt{G}:\quad G &= \Lambda\odot K(S),\\
-\texttt{dG}:\quad \dot G &= U\odot K(S)+\Lambda\odot K(2\Lambda\odot U).
+S&=\Lambda\odot\Lambda,\\
+N_m&=\mathbf{1}_m\mathbf{1}_m^\top-I_m,\\
+K(S)&=(1-k)S N_q+k N_p S.
 \end{aligned}
 $$
-Here $U$ is the perturbation of the loadings. The factor of four in the loss accounts for the symmetric pair counts and the derivative of a squared loading.
 
-`outcomes` records the loss and a second scalar equal to zero. The gradient and its directional derivative accumulate in column-major order.
+For example, $(SN_q)_{ij}$ sums the other squared loadings in row $i$. Neither $N_q$ nor $N_p$ needs to be formed.
 
-Source: `src/estimators/rotation/cf.h`. [Estimator reference](estimators.qmd).
+## F
+
+With the Frobenius inner product $\langle A,B\rangle=\operatorname{tr}(A^\top B)$, the criterion is
+
+$$
+f=\frac{1}{4}\langle S,K(S)\rangle.
+$$
+
+The factor of four in the loss accounts for the symmetric pair counts and the derivative of a squared loading.
+
+## G
+
+$$
+G=\Lambda\odot K(S).
+$$
+
+## dG
+
+For a loading direction $U$, differentiate both factors.
+
+$$
+\begin{aligned}
+\dot S&=2\Lambda\odot U,\\
+\dot G&=U\odot K(S)+\Lambda\odot K(\dot S).
+\end{aligned}
+$$
+
+## outcomes
+
+The two reported scalars are the loss and a zero placeholder.
+
+$$
+(f,\,0).
+$$
+
+The gradient and its directional derivative accumulate in column-major order.
+
+Source file `src/estimators/rotation/cf.h`. [Estimator reference](estimators.qmd).

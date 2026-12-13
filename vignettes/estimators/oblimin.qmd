@@ -4,24 +4,56 @@ title: "Oblimin rotation"
 
 Oblimin measures overlap between squared loadings within an item. Its parameter $\gamma$ also adjusts this overlap using the average across items.
 
-Let $\Lambda$ be the $p\times q$ loading matrix, $S=\Lambda\odot\Lambda$, and $\odot$ denote entrywise multiplication. Define
-$$
-N=\mathbf1_q\mathbf1_q^\top-I_q,\qquad
-C_\gamma=I_p-\tfrac{\gamma}{p}\mathbf1_p\mathbf1_p^\top,\qquad
-K(S)=C_\gamma S N .
-$$
-Multiplying by $N$ sums the other factors. Multiplying by $C_\gamma$ subtracts a fraction $\gamma$ of each column mean. `other_factors` applies these two operations using row and column sums. `param` stores $S$ and $K(S)$.
+## param
 
-With $\langle A,B\rangle=\operatorname{tr}(A^\top B)$, the objective, its gradient, and the change in gradient for a loading direction $U$ are
+Let $\Lambda$ be the $p\times q$ loading matrix and $\odot$ denote entrywise multiplication. The code stores $S$ and $K(S)$.
+
 $$
 \begin{aligned}
-f &= \tfrac14\langle S,K(S)\rangle &&(\texttt{F}),\\
-G &= \Lambda\odot K(S) &&(\texttt{G}),\\
-\dot G &= U\odot K(S)+\Lambda\odot K(2\Lambda\odot U) &&(\texttt{dG}).
+S&=\Lambda\odot\Lambda,\\
+N&=\mathbf{1}_q\mathbf{1}_q^\top-I_q,\\
+C_\gamma&=I_p-\frac{\gamma}{p}\mathbf{1}_p\mathbf{1}_p^\top,\\
+K(S)&=C_\gamma S N.
 \end{aligned}
 $$
+
+Multiplying by $N$ sums the other factors. Multiplying by $C_\gamma$ subtracts a fraction $\gamma$ of each column mean. `other_factors` applies these two operations using row and column sums.
+
+## F
+
+With the Frobenius inner product $\langle A,B\rangle=\operatorname{tr}(A^\top B)$, the criterion is
+
+$$
+f=\frac{1}{4}\langle S,K(S)\rangle.
+$$
+
 When $\gamma=0$, only the within-item overlap contributes.
 
-`outcomes` records the loss and a second scalar equal to zero. The gradient and its directional derivative accumulate in column-major order.
+## G
 
-Source: `src/estimators/rotation/oblimin.h`. [Estimator reference](estimators.qmd).
+$$
+G=\Lambda\odot K(S).
+$$
+
+## dG
+
+For a loading direction $U$, differentiate both factors.
+
+$$
+\begin{aligned}
+\dot S&=2\Lambda\odot U,\\
+\dot G&=U\odot K(S)+\Lambda\odot K(\dot S).
+\end{aligned}
+$$
+
+## outcomes
+
+The two reported scalars are the loss and a zero placeholder.
+
+$$
+(f,\,0).
+$$
+
+The gradient and its directional derivative accumulate in column-major order.
+
+Source file `src/estimators/rotation/oblimin.h`. [Estimator reference](estimators.qmd).
