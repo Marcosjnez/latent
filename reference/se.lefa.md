@@ -66,7 +66,7 @@ fit <- lefa(data = HolzingerSwineford1939[paste0("x", 1:6)],
             control.rotation = list(se_method = "KKT", rstarts = 1L))
 head(se(fit)$se)
 #> lambda_rotated[1,1] lambda_rotated[2,1] lambda_rotated[3,1] lambda_rotated[4,1] 
-#>          0.08076285          0.07223683          0.07151816          0.03735424 
+#>          0.08076258          0.07223686          0.07151764          0.03735424 
 #> lambda_rotated[5,1] lambda_rotated[6,1] 
-#>          0.02604860          0.03888498 
+#>          0.02604863          0.03888499 
 ```

@@ -283,18 +283,18 @@ fit <- lefa(data = items, nfactors = 2L, rotation = "oblimin",
 latInspect(fit, "lambda")         # Rotated loadings
 #> $lambda_rotated
 #>             F2          F1
-#> x1  0.22860676  0.54512666
-#> x2  0.05205066  0.44252507
-#> x3 -0.07171208  0.76481407
-#> x4  0.83198223  0.03997546
-#> x5  0.89771251 -0.08814764
-#> x6  0.80363207  0.08446918
+#> x1  0.22860600  0.54512788
+#> x2  0.05205003  0.44252512
+#> x3 -0.07171246  0.76481342
+#> x4  0.83198156  0.03997553
+#> x5  0.89771224 -0.08814757
+#> x6  0.80363188  0.08446915
 #> 
 latInspect(fit, "psi")            # Correlation between rotated factors
 #> $psi_rotated
-#>          F2       F1
-#> F2 1.000000 0.302267
-#> F1 0.302267 1.000000
+#>           F2        F1
+#> F2 1.0000000 0.3022671
+#> F1 0.3022671 1.0000000
 #> 
 getfit(fit)[c("chisq", "dof")]    # Fit of the extracted model
 #> chisq   dof 
