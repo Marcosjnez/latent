@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Linear least squares • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Linear least squares">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Linear least squares">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Linear least squares</h1>
 
 
 
@@ -75,20 +72,38 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Linear least squares</h1></header><p><code>src/estimators/lreg/lreg.h</code></p>
-<p>Given a fixed design matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>, response vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, and coefficient vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>, <code>param</code> reads the coefficients and calculates <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>y</mi><mo>−</mo><mi>X</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">r=y-X\beta</annotation></semantics></math>. <code>F</code> adds the residual sum of squares</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><msup><mi>r</mi><mi>⊤</mi></msup><mi>r</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
-F=r^\top r .
-</annotation></semantics></math></p>
-<p>There is no factor of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math> or division by the number of cases. This convention explains the factor of two in its derivatives.</p>
-<section class="section level3"><h3 id="gradient-and-directional-gradient">Gradient and directional gradient<a class="anchor" aria-label="anchor" href="#gradient-and-directional-gradient"></a>
-</h3>
-<p>A coefficient direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> changes the residual by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>X</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">-Xv</annotation></semantics></math>. The <code>G</code> and <code>dG</code> methods therefore implement</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>β</mi></msub><mo>=</mo><mi>−</mi><mn>2</mn><msup><mi>X</mi><mi>⊤</mi></msup><mi>r</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>g</mi><mo accent="true">̇</mo></mover><mi>β</mi></msub><mo>=</mo><mn>2</mn><msup><mi>X</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-g_\beta=-2X^\top r,\qquad
+    <p>For a fixed design matrix <span class="math inline">\(X\)</span> and response vector <span class="math inline">\(y\)</span>, the coefficients <span class="math inline">\(\beta\)</span> minimize the residual sum of squares.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p>The residual vector at the current coefficients is</p>
+<p><span class="math display">\[
+r=y-X\beta.
+\]</span></p>
+</section><section class="section level2"><h2 id="f">F<a class="anchor" aria-label="anchor" href="#f"></a>
+</h2>
+<p><span class="math display">\[
+F=r^\top r.
+\]</span></p>
+<p>There is no factor of <span class="math inline">\(1/2\)</span> or division by the number of cases. This convention explains the factor of two in the derivatives.</p>
+</section><section class="section level2"><h2 id="g">G<a class="anchor" aria-label="anchor" href="#g"></a>
+</h2>
+<p><span class="math display">\[
+g_\beta=-2X^\top r.
+\]</span></p>
+<p>At a solution, the columns of <span class="math inline">\(X\)</span> are orthogonal to the residual vector.</p>
+</section><section class="section level2"><h2 id="dg">dG<a class="anchor" aria-label="anchor" href="#dg"></a>
+</h2>
+<p>A coefficient direction <span class="math inline">\(v\)</span> changes the residual by <span class="math inline">\(-Xv\)</span>. The Hessian action requires only matrix–vector products.</p>
+<p><span class="math display">\[
 \dot g_\beta=2X^\top(Xv).
-</annotation></semantics></math></p>
-<p>The second expression gives the effect of the Hessian on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> through matrix–vector products. Near a solution, the columns of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> are orthogonal to the residual vector. <code>outcomes</code> reports the fitted residual sum of squares.</p>
+\]</span></p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The reported scalar is the fitted residual sum of squares.</p>
+<p><span class="math display">\[
+\mathrm{RSS}=\sum_i r_i^2.
+\]</span></p>
+<p>Source file <code>src/estimators/lreg/lreg.h</code>. <a href="../estimators/estimators.html">Estimator reference</a>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -236,7 +251,8 @@ g_\beta=-2X^\top r,\qquad
       }
     }
   });
-  </script></main>
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 
@@ -255,6 +271,5 @@ g_\beta=-2X^\top r,\qquad
 
 
 
-  
-</body>
+  </body>
 </html>

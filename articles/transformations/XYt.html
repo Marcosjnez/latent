@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Product with a transposed right factor • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Product with a transposed right factor">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Product with a transposed right factor">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Product with a transposed right factor</h1>
 
 
 
@@ -75,26 +72,41 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Product with a transposed right factor</h1></header><p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p\times q</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>×</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">q\times q</annotation></semantics></math>. <code>transform</code> computes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mi>X</mi><msup><mi>Y</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">Z=XY^\top</annotation></semantics></math>. A dot denotes the direction in which each input moves. The product rule gives the <code>dtransform</code> result <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Z</mi><mo accent="true">̇</mo></mover><mo>=</mo><mover><mi>X</mi><mo accent="true">̇</mo></mover><msup><mi>Y</mi><mi>⊤</mi></msup><mo>+</mo><mi>X</mi><msup><mover><mi>Y</mi><mo accent="true">̇</mo></mover><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot Z=\dot X Y^\top+X\dot Y^\top.
-</annotation></semantics></math></p>
-<section class="section level3"><h3 id="sending-the-gradient-back">Sending the gradient back<a class="anchor" aria-label="anchor" href="#sending-the-gradient-back"></a>
-</h3>
-<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> be the incoming matrix of derivatives with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>. Under the Frobenius inner product, <code>update_grad</code> adds the following contributions to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>X</mi></msub><mo>=</mo><mi>G</mi><mi>Y</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>B</mi><mi>Y</mi></msub><mo>=</mo><msup><mi>G</mi><mi>⊤</mi></msup><mi>X</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
-B_X=GY,\qquad B_Y=G^\top X.
-</annotation></semantics></math></p>
-<p>Both the factors and the incoming gradient can change along a direction. <code>update_dgrad</code> adds <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mover><mi>B</mi><mo accent="true">̇</mo></mover><mi>X</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mover><mi>G</mi><mo accent="true">̇</mo></mover><mi>Y</mi><mo>+</mo><mi>G</mi><mover><mi>Y</mi><mo accent="true">̇</mo></mover><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mover><mi>B</mi><mo accent="true">̇</mo></mover><mi>Y</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mover><mi>G</mi><mo accent="true">̇</mo></mover><mi>⊤</mi></msup><mi>X</mi><mo>+</mo><msup><mi>G</mi><mi>⊤</mi></msup><mover><mi>X</mi><mo accent="true">̇</mo></mover><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+    <p>Here <span class="math inline">\(X\)</span> is <span class="math inline">\(p\times q\)</span> and <span class="math inline">\(Y\)</span> is <span class="math inline">\(q\times q\)</span>. A dot denotes the direction in which each input moves.</p>
+<section class="section level2"><h2 id="transform">transform<a class="anchor" aria-label="anchor" href="#transform"></a>
+</h2>
+<p><span class="math display">\[
+Z = XY^\top.
+\]</span></p>
+</section><section class="section level2"><h2 id="update_grad">update_grad<a class="anchor" aria-label="anchor" href="#update_grad"></a>
+</h2>
+<p><span class="math display">\[
 \begin{aligned}
-\dot B_X&amp;=\dot GY+G\dot Y,\\
-\dot B_Y&amp;=\dot G^\top X+G^\top\dot X.
+B_X &amp;= GY,\\
+B_Y &amp;= G^\top X.
 \end{aligned}
-</annotation></semantics></math></p>
-</section><section class="section level3"><h3 id="jacobian">Jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
-</h3>
-<p>Matrices are stacked by columns. <code>jacobian</code> forms the matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> specified by <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">vec</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>X</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi mathvariant="normal">vec</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>Y</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">vec</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>Z</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
-J\begin{bmatrix}\operatorname{vec}(\dot X)\\ \operatorname{vec}(\dot Y)\end{bmatrix}
-=\operatorname{vec}(\dot Z),
-</annotation></semantics></math> with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Z</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot Z</annotation></semantics></math> given above. <code>outcomes</code> exposes this matrix. Equivalently, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>Y</mi><mo>⊗</mo><msub><mi>I</mi><mi>p</mi></msub><mspace width="1.0em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>q</mi></msub><mo>⊗</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mi>K</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">J=[\,Y\otimes I_p\quad (I_q\otimes X)K\,]</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mrow><mi mathvariant="normal">vec</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">vec</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>Y</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">K\operatorname{vec}(Y)=\operatorname{vec}(Y^\top)</annotation></semantics></math>.</p>
+\]</span></p>
+<p>Let <span class="math inline">\(G\)</span> be the incoming matrix of derivatives with respect to <span class="math inline">\(Z\)</span>. Under the Frobenius inner product, <span class="math inline">\(B_X\)</span> and <span class="math inline">\(B_Y\)</span> are the contributions to the two input gradients.</p>
+</section><section class="section level2"><h2 id="dtransforms">dtransforms<a class="anchor" aria-label="anchor" href="#dtransforms"></a>
+</h2>
+<p><span class="math display">\[
+\dot Z = \dot X Y^\top+X\dot Y^\top.
+\]</span></p>
+</section><section class="section level2"><h2 id="update_dgrad">update_dgrad<a class="anchor" aria-label="anchor" href="#update_dgrad"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+\dot B_X &amp;= \dot GY+G\dot Y,\\
+\dot B_Y &amp;= \dot G^\top X+G^\top\dot X.
+\end{aligned}
+\]</span></p>
+<p>Both the factors and the incoming gradient can change along a direction.</p>
+</section><section class="section level2"><h2 id="jacobian">jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
+</h2>
+<p><span class="math display">\[
+J = \begin{bmatrix} Y\otimes I_p &amp; (I_q\otimes X)K \end{bmatrix}.
+\]</span></p>
+<p>Stack the columns of <span class="math inline">\(X\)</span> followed by those of <span class="math inline">\(Y\)</span>. The permutation matrix <span class="math inline">\(K\)</span> satisfies <span class="math inline">\(K\operatorname{vec}(Y)=\operatorname{vec}(Y^\top)\)</span>. <code>outcomes</code> exposes this matrix <span class="math inline">\(J\)</span>.</p>
 <p>Implementation in <code>src/transformations/XYt.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -263,6 +275,5 @@ J\begin{bmatrix}\operatorname{vec}(\dot X)\\ \operatorname{vec}(\dot Y)\end{bmat
 
 
 
-  
-</body>
+  </body>
 </html>

@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Orthonormal matrix columns • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Orthonormal matrix columns">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Orthonormal matrix columns">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Orthonormal matrix columns</h1>
 
 
 
@@ -75,31 +72,68 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Orthonormal matrix columns</h1></header><p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> have <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> rows and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> orthonormal columns, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p\ge q</annotation></semantics></math>. Its Gram matrix satisfies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>X</mi><mo>=</mo><msub><mi>I</mi><mi>q</mi></msub></mrow><annotation encoding="application/x-tex">X^\mathsf T X=I_q</annotation></semantics></math>. This is the Stiefel manifold with the ambient Frobenius inner product. Differentiating the defining equality shows that a tangent matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> satisfies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>U</mi><mo>+</mo><msup><mi>U</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X^\mathsf T U+U^\mathsf T X=0</annotation></semantics></math>.</p>
-<section class="section level3"><h3 id="projection-and-hessian">Projection and Hessian<a class="anchor" aria-label="anchor" href="#projection-and-hessian"></a>
-</h3>
-<p><code>choose_orth</code> supplies the indices and dimensions. <code>param</code> reshapes the selected coordinates into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> in column order. Writing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">sym</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>+</mo><msup><mi>B</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\operatorname{sym}(B)=(B+B^\mathsf T)/2</annotation></semantics></math>, the orthogonal projection of any matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math> onto the tangent space is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>Z</mi><mo>−</mo><mi>X</mi><mrow><mi mathvariant="normal">sym</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-P_X(Z)= Z-X\operatorname{sym}(X^\mathsf T Z).
-</annotation></semantics></math></p>
-<p>For ambient gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> and directional change <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>G</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>D</mi><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\dot G=DG(X)[U]</annotation></semantics></math>, <code>proj</code> and <code>hess</code> compute</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">grad</mi><mo>⁡</mo></mrow><mi>f</mi><mo>=</mo><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>f</mi><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi>P</mi><mi>X</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mover><mi>G</mi><mo accent="true">̇</mo></mover><mo>−</mo><mi>U</mi><mrow><mi mathvariant="normal">sym</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\operatorname{grad}f=P_X(G),\qquad
-\operatorname{Hess}f[U]
-=P_X\bigl(\dot G-U\operatorname{sym}(X^\mathsf T G)\bigr).
-</annotation></semantics></math></p>
-<p>The correction inside the projection accounts for the rotation of the tangent space along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>.</p>
-</section><section class="section level3"><h3 id="feasible-steps">Feasible steps<a class="anchor" aria-label="anchor" href="#feasible-steps"></a>
-</h3>
-<p>For a full-column-rank trial matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><mo>+</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">Y=X+U</annotation></semantics></math>, <code>retract</code> takes a thin QR factorization <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>Q</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">Y=QR</annotation></semantics></math>, choosing the signs so that the diagonal of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> is positive. <code>retr</code> writes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> back into the optimizer. <code>orth</code> applies the same operation to a supplied matrix. <code>rorth</code> applies it to a matrix of independent standard normal entries.</p>
-</section><section class="section level3"><h3 id="constraints-and-tangent-coordinates">Constraints and tangent coordinates<a class="anchor" aria-label="anchor" href="#constraints-and-tangent-coordinates"></a>
-</h3>
-<p><code>dconstraints</code> uses one copy of each entry on or below the diagonal of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>X</mi><mo>−</mo><msub><mi>I</mi><mi>q</mi></msub></mrow><annotation encoding="application/x-tex">C(X)=X^\mathsf T X-I_q</annotation></semantics></math>. The same entries of the following matrices give their first and second derivatives,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>C</mi><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>U</mi><mo>+</mo><msup><mi>U</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>X</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>D</mi><mn>2</mn></msup><mi>C</mi><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msup><mi>U</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>V</mi><mo>+</mo><msup><mi>V</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>U</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
-DC[U]=X^\mathsf T U+U^\mathsf T X,\qquad
-D^2C[U,V]=U^\mathsf T V+V^\mathsf T U.
-</annotation></semantics></math></p>
-<p>A tangent direction has the form <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi mathvariant="normal">Ω</mi><mo>+</mo><msub><mi>X</mi><mo>⟂</mo></msub><mi>K</mi></mrow><annotation encoding="application/x-tex">X\Omega+X_\perp K</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="normal">Ω</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mo>=</mo><mi>−</mi><mi mathvariant="normal">Ω</mi></mrow><annotation encoding="application/x-tex">\Omega^\mathsf T=-\Omega</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mo>⟂</mo></msub><annotation encoding="application/x-tex">X_\perp</annotation></semantics></math> is an orthonormal basis for the complement of the column space. <code>tangent_basis</code> takes one normalized skew-symmetric coordinate at a time for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> and one matrix unit at a time for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>. This gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>q</mi><mo>−</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">pq-q(q+1)/2</annotation></semantics></math> orthonormal columns. <code>outcomes</code> embeds them in the full coordinate vector under <code>tangent_basis</code>.</p>
+    <p>Let <span class="math inline">\(X\)</span> have <span class="math inline">\(p\)</span> rows and <span class="math inline">\(q\)</span> orthonormal columns, with <span class="math inline">\(p\ge q\)</span>. Its Gram matrix satisfies <span class="math inline">\(X^\top X=I_q\)</span>. This is the Stiefel manifold with the ambient Frobenius inner product.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p><code>choose_orth</code> supplies the indices and dimensions. Let <span class="math inline">\(S\)</span> select the block from the vector of <span class="math inline">\(n\)</span> free parameters <span class="math inline">\(\theta\)</span>. Reading these coordinates in column order gives <span class="math inline">\(X\)</span>. Differentiating the defining equality gives the condition for a tangent matrix <span class="math inline">\(U\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\operatorname{vec}(X)&amp;=S\theta, \\
+X^\top U+U^\top X&amp;=0.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="proj">proj<a class="anchor" aria-label="anchor" href="#proj"></a>
+</h2>
+<p>Write <span class="math inline">\(\operatorname{sym}(M)=(M+M^\top)/2\)</span>. The orthogonal projection removes the normal component of the ambient gradient <span class="math inline">\(G\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+P_X(Z)&amp;= Z-X\operatorname{sym}(X^\top Z), \\
+\operatorname{grad} f(X)&amp;=P_X(G).
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="hess">hess<a class="anchor" aria-label="anchor" href="#hess"></a>
+</h2>
+<p>The correction inside the projection accounts for the rotation of the tangent space along <span class="math inline">\(U\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot G&amp;=DG(X)[U], \\
+A&amp;=\operatorname{sym}(X^\top G), \\
+\operatorname{Hess} f(X)[U]&amp;=P_X(\dot G-UA).
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="retr">retr<a class="anchor" aria-label="anchor" href="#retr"></a>
+</h2>
+<p>For a full-column-rank trial matrix <span class="math inline">\(Y=X+U\)</span>, <code>retract</code> takes a thin QR factorization. It chooses the signs so that the diagonal of <span class="math inline">\(R\)</span> is positive.</p>
+<p><span class="math display">\[
+Y=QR,\qquad R_{jj}&gt;0,\qquad R_X(U)=Q.
+\]</span></p>
+<p>The optimizer stores <span class="math inline">\(Q\)</span> in the selected coordinates. <code>orth</code> applies the same operation to a supplied matrix. <code>rorth</code> applies it to a matrix of independent standard normal entries.</p>
+</section><section class="section level2"><h2 id="tangent_basis">tangent_basis<a class="anchor" aria-label="anchor" href="#tangent_basis"></a>
+</h2>
+<p>Let <span class="math inline">\(X_\perp\)</span> be an orthonormal basis for the complement of the column space. A tangent direction has the form</p>
+<p><span class="math display">\[
+U=X\Omega+X_\perp K,\qquad \Omega^\top=-\Omega.
+\]</span></p>
+<p>For <span class="math inline">\(\Omega\)</span>, take one normalized skew-symmetric coordinate <span class="math inline">\((E_{ij}-E_{ji})/\sqrt{2}\)</span> at a time, with <span class="math inline">\(i&lt;j\)</span>. For <span class="math inline">\(K\)</span>, take one matrix unit at a time. Vectorizing the resulting directions gives the columns of the local basis <span class="math inline">\(B\)</span>. Its dimension is</p>
+<p><span class="math display">\[
+d=\frac{q(q-1)}{2}+(p-q)q=pq-\frac{q(q+1)}{2}.
+\]</span></p>
+</section><section class="section level2"><h2 id="dconstraints">dconstraints<a class="anchor" aria-label="anchor" href="#dconstraints"></a>
+</h2>
+<p>The method records one copy of each entry on or below the diagonal of <span class="math inline">\(C(X)\)</span> and the same entries of its derivatives.</p>
+<p><span class="math display">\[
+\begin{aligned}
+C(X)&amp;=X^\top X-I_q, \\
+DC(X)[U]&amp;=X^\top U+U^\top X, \\
+D^2C(X)[U,V]&amp;=U^\top V+V^\top U.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The matrix returned as <code>tangent_basis</code> has one row per free parameter. The rows outside this block are zero.</p>
+<p><span class="math display">\[
+T = S^\top B, \qquad T\in\mathbb R^{n\times d}.
+\]</span></p>
 <p>Source file <code>src/manifolds/orth.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -268,6 +302,5 @@ D^2C[U,V]=U^\mathsf T V+V^\mathsf T U.
 
 
 
-  
-</body>
+  </body>
 </html>

@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Identity • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Identity">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Identity">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Identity</h1>
 
 
 
@@ -75,15 +72,39 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Identity</h1></header><p><code>transform</code> copies the input vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> to an equally long output vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">y=x</annotation></semantics></math>. This can connect two sets of parameter indices while preserving their values.</p>
-<p>For an input direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot x</annotation></semantics></math>, <code>dtransform</code> copies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̇</mo></mover><mo>=</mo><mover><mi>x</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">\dot y=\dot x</annotation></semantics></math>. If the loss has output gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>, <code>update_grad</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> to the input gradient. <code>update_dgrad</code> adds the directional change <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>g</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot g</annotation></semantics></math> to the input directional gradient.</p>
-<p><code>jacobian</code> forms the identity matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mrow><mrow><mi mathvariant="normal">dim</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><annotation encoding="application/x-tex">I_{\dim(x)}</annotation></semantics></math>, which <code>outcomes</code> exposes as <code>jacobian</code>.</p>
+    <p>The identity connects two sets of parameter indices while preserving their values. Let <span class="math inline">\(x\)</span> be an input vector of length <span class="math inline">\(p\)</span>.</p>
+<section class="section level2"><h2 id="transform">transform<a class="anchor" aria-label="anchor" href="#transform"></a>
+</h2>
+<p><span class="math display">\[
+y = x.
+\]</span></p>
+<p>Each output copies the corresponding input.</p>
+</section><section class="section level2"><h2 id="update_grad">update_grad<a class="anchor" aria-label="anchor" href="#update_grad"></a>
+</h2>
+<p><span class="math display">\[
+b = g.
+\]</span></p>
+<p>The loss gradient <span class="math inline">\(g\)</span> at the output is added directly to the input gradient.</p>
+</section><section class="section level2"><h2 id="dtransforms">dtransforms<a class="anchor" aria-label="anchor" href="#dtransforms"></a>
+</h2>
+<p><span class="math display">\[
+\dot y = \dot x.
+\]</span></p>
+</section><section class="section level2"><h2 id="update_dgrad">update_dgrad<a class="anchor" aria-label="anchor" href="#update_dgrad"></a>
+</h2>
+<p><span class="math display">\[
+\dot b = \dot g.
+\]</span></p>
+<p>The derivative of the identity is constant, so only the incoming gradient can change.</p>
+</section><section class="section level2"><h2 id="jacobian">jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
+</h2>
+<p><span class="math display">\[
+J = I_p.
+\]</span></p>
+<p><code>outcomes</code> exposes this matrix as <code>jacobian</code>.</p>
 <p>Implementation in <code>src/transformations/identity.h</code>.</p>
 
-
-
-
-<script id="quarto-html-after-body" type="application/javascript">
+</section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -229,7 +250,8 @@
       }
     }
   });
-  </script></main>
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 
@@ -248,6 +270,5 @@
 
 
 
-  
-</body>
+  </body>
 </html>

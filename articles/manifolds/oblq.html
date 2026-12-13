@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Unit-length matrix columns • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Unit-length matrix columns">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Unit-length matrix columns">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Unit-length matrix columns</h1>
 
 
 
@@ -75,29 +72,60 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Unit-length matrix columns</h1></header><p>The oblique manifold contains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p\times q</annotation></semantics></math> matrices <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>q</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">X=[x_1,\ldots,x_q]</annotation></semantics></math> with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>x</mi><mi>j</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_j^\mathsf T x_j=1</annotation></semantics></math> for every column. Two distinct columns can have any inner product allowed by their lengths. For instance, their inner product can represent a correlation.</p>
-<section class="section level3"><h3 id="projection-and-hessian">Projection and Hessian<a class="anchor" aria-label="anchor" href="#projection-and-hessian"></a>
-</h3>
-<p><code>choose_oblq</code> specifies the coordinates and shape. <code>param</code> reshapes the selected coordinates into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> in column order. For a square matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D(M)</annotation></semantics></math> retain its diagonal and set its other entries to zero. A tangent matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> satisfies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>U</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">D(X^\mathsf T U)=0</annotation></semantics></math>. Projection removes the radial component from each column,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>Z</mi><mo>−</mo><mi>X</mi><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-P_X(Z)=Z-XD(X^\mathsf T Z).
-</annotation></semantics></math></p>
-<p>For ambient gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> and its directional derivative <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>G</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>D</mi><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\dot G=DG(X)[U]</annotation></semantics></math>, <code>proj</code> and <code>hess</code> compute</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">grad</mi><mo>⁡</mo></mrow><mi>f</mi><mo>=</mo><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>f</mi><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>G</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>U</mi><mi>D</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\operatorname{grad}f=P_X(G),\qquad
-\operatorname{Hess}f[U]
-=P_X(\dot G)-U D(X^\mathsf T G).
-</annotation></semantics></math></p>
-<p>These are the sphere formulas applied independently to each column. The inner product for matrix displacements is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>U</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{tr}(U^\mathsf T V)</annotation></semantics></math>.</p>
-</section><section class="section level3"><h3 id="returning-to-the-manifold">Returning to the manifold<a class="anchor" aria-label="anchor" href="#returning-to-the-manifold"></a>
-</h3>
-<p>For the trial matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><mo>+</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">Y=X+U</annotation></semantics></math>, <code>retr</code> divides each column <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>j</mi></msub><annotation encoding="application/x-tex">y_j</annotation></semantics></math> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">‖</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msub><annotation encoding="application/x-tex">\lVert y_j\rVert_2</annotation></semantics></math>. The standalone <code>oblq</code> routine uses the same normalization, and <code>roblq</code> starts from independent standard normal entries.</p>
-<p><code>dconstraints</code> represents one equality <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><msubsup><mi>x</mi><mi>j</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c_j=x_j^\mathsf T x_j-1</annotation></semantics></math> per column. For matrix directions <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>,</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U,V</annotation></semantics></math> with columns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>,</mo><msub><mi>v</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">u_j,v_j</annotation></semantics></math>,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><msub><mi>c</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>2</mn><msubsup><mi>x</mi><mi>j</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>u</mi><mi>j</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>D</mi><mn>2</mn></msup><msub><mi>c</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>2</mn><msubsup><mi>u</mi><mi>j</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>v</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
-Dc_j[U]=2x_j^\mathsf T u_j,\qquad
-D^2 c_j[U,V]=2u_j^\mathsf T v_j.
-</annotation></semantics></math></p>
-<p><code>tangent_basis</code> places a Householder basis for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>x</mi><mi>j</mi><mo>⟂</mo></msubsup><annotation encoding="application/x-tex">x_j^\perp</annotation></semantics></math> in each column block. Together the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(p-1)</annotation></semantics></math> columns are orthonormal in vectorized coordinates. <code>outcomes</code> returns this basis in the full parameter layout as <code>tangent_basis</code>.</p>
+    <p>The oblique manifold contains <span class="math inline">\(p\times q\)</span> matrices <span class="math inline">\(X=[x_1,\ldots,x_q]\)</span> with <span class="math inline">\(x_j^\top x_j=1\)</span> for every column. Two distinct columns can have any inner product allowed by their lengths. For instance, their inner product can represent a correlation.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p><code>choose_oblq</code> specifies the coordinates and shape. Let <span class="math inline">\(S\)</span> select the entries of this block from the vector of <span class="math inline">\(n\)</span> free parameters <span class="math inline">\(\theta\)</span>. The method reads the matrix in column order. For a square matrix <span class="math inline">\(M\)</span>, let <span class="math inline">\(D(M)\)</span> retain its diagonal and set its other entries to zero.</p>
+<p><span class="math display">\[
+\operatorname{vec}(X)=S\theta,\qquad D(X^\top X)=I_q.
+\]</span></p>
+</section><section class="section level2"><h2 id="proj">proj<a class="anchor" aria-label="anchor" href="#proj"></a>
+</h2>
+<p>A tangent matrix <span class="math inline">\(U\)</span> satisfies <span class="math inline">\(D(X^\top U)=0\)</span>. Under the Frobenius inner product <span class="math inline">\(\operatorname{tr}(U^\top V)\)</span>, the projection removes the radial component from each column of the ambient gradient <span class="math inline">\(G\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+P_X(Z)&amp;=Z-XD(X^\top Z), \\
+\operatorname{grad} f(X)&amp;=P_X(G).
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="hess">hess<a class="anchor" aria-label="anchor" href="#hess"></a>
+</h2>
+<p>The Hessian applies the <a href="../manifolds/unit.html#hess">sphere correction</a> independently to each column.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot G&amp;=DG(X)[U], \\
+\operatorname{Hess} f(X)[U]&amp;=P_X(\dot G)-U D(X^\top G).
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="retr">retr<a class="anchor" aria-label="anchor" href="#retr"></a>
+</h2>
+<p>For the trial matrix <span class="math inline">\(Y=X+U\)</span>, the retraction divides each nonzero column by its length.</p>
+<p><span class="math display">\[
+[R_X(U)]_j=\frac{y_j}{\lVert y_j\rVert_2}.
+\]</span></p>
+<p>The standalone <code>oblq</code> routine uses the same normalization, and <code>roblq</code> starts from independent standard normal entries.</p>
+</section><section class="section level2"><h2 id="tangent_basis">tangent_basis<a class="anchor" aria-label="anchor" href="#tangent_basis"></a>
+</h2>
+<p>Let <span class="math inline">\(B_j\)</span> be the Householder basis for <span class="math inline">\(x_j^\perp\)</span>. Placing these bases in separate column blocks gives <span class="math inline">\(q(p-1)\)</span> orthonormal directions in vectorized coordinates.</p>
+<p><span class="math display">\[
+B=\operatorname{blockdiag}(B_1,\ldots,B_q).
+\]</span></p>
+</section><section class="section level2"><h2 id="dconstraints">dconstraints<a class="anchor" aria-label="anchor" href="#dconstraints"></a>
+</h2>
+<p>There is one equality per column. For matrix directions <span class="math inline">\(U,V\)</span> with columns <span class="math inline">\(u_j,v_j\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+c_j(X)&amp;=x_j^\top x_j-1, \\
+Dc_j(X)[U]&amp;=2x_j^\top u_j, \\
+D^2 c_j(X)[U,V]&amp;=2u_j^\top v_j.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The matrix returned as <code>tangent_basis</code> has one row per free parameter. The rows outside this block are zero.</p>
+<p><span class="math display">\[
+T = S^\top B, \qquad T\in\mathbb R^{n\times q(p-1)}.
+\]</span></p>
 <p>Source file <code>src/manifolds/oblq.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -266,6 +294,5 @@ D^2 c_j[U,V]=2u_j^\mathsf T v_j.
 
 
 
-  
-</body>
+  </body>
 </html>

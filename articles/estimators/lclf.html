@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>A smooth approximation to absolute loadings • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="A smooth approximation to absolute loadings">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="A smooth approximation to absolute loadings">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">A smooth approximation to absolute loadings</h1>
 
 
 
@@ -75,27 +72,48 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">A smooth approximation to absolute loadings</h1></header><p>This criterion sums a penalty over the entries of the loading matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>. It favors small loadings. Near zero, a quadratic cap gives the penalty a continuous first derivative. For a threshold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\epsilon&gt;0</annotation></semantics></math> the factory chooses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>ϵ</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">a=\epsilon/2</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>ϵ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b=1/(2\epsilon)</annotation></semantics></math>.</p>
-<p><code>param</code> partitions the entries at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>λ</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">|\lambda|=\epsilon</annotation></semantics></math>. <code>F</code> evaluates <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>λ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f=\sum_{ij}\rho(\lambda_{ij})</annotation></semantics></math>, and <code>G</code> applies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ρ</mi><mo>′</mo></msup><annotation encoding="application/x-tex">\rho'</annotation></semantics></math> to each entry: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>ϵ</mi><mi>/</mi><mn>2</mn><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>ϵ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><mi>ϵ</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&gt;</mo><mi>ϵ</mi><mo>,</mo></mtd></mtr></mtable></mrow><mspace width="2.0em"></mspace><msup><mi>ρ</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>z</mi><mi>/</mi><mi>ϵ</mi><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>≤</mo><mi>ϵ</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mrow><mi mathvariant="normal">sign</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&gt;</mo><mi>ϵ</mi><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+    <p>This criterion sums a penalty over the entries of the loading matrix <span class="math inline">\(\Lambda\)</span>. It favors small loadings. Near zero, a quadratic cap gives the penalty a continuous first derivative.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p>For a threshold <span class="math inline">\(\epsilon&gt;0\)</span>, the factory chooses <span class="math inline">\(a=\epsilon/2\)</span> and <span class="math inline">\(b=1/(2\epsilon)\)</span>. The mask <span class="math inline">\(M\)</span> identifies entries of <span class="math inline">\(\Lambda\)</span> in the quadratic region.</p>
+<p><span class="math display">\[
+M_{ij}=\mathbf{1}\{|\lambda_{ij}|\leq\epsilon\}.
+\]</span></p>
+</section><section class="section level2"><h2 id="f">F<a class="anchor" aria-label="anchor" href="#f"></a>
+</h2>
+<p><span class="math display">\[
+f=\sum_{i,j}\rho(\lambda_{ij}),\qquad
 \rho(z)=\begin{cases}
-\epsilon/2+z^2/(2\epsilon),&amp;|z|\leq\epsilon,\\
-|z|,&amp;|z|&gt;\epsilon,
+a+bz^2,&amp;|z|\leq\epsilon,\\
+|z|,&amp;|z|&gt;\epsilon.
 \end{cases}
-\qquad
+\]</span></p>
+</section><section class="section level2"><h2 id="g">G<a class="anchor" aria-label="anchor" href="#g"></a>
+</h2>
+<p><span class="math display">\[
+G_{ij}=\rho'(\lambda_{ij}),\qquad
 \rho'(z)=\begin{cases}
 z/\epsilon,&amp;|z|\leq\epsilon,\\
-\operatorname{sign}(z),&amp;|z|&gt;\epsilon .
+\operatorname{sign}(z),&amp;|z|&gt;\epsilon.
 \end{cases}
-</annotation></semantics></math> Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> be the mask of entries in the quadratic region. For a loading direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>, <code>dG</code> contributes <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>G</mi><mo accent="true">̇</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mo>⊙</mo><mi>U</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>ϵ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot G=(M\odot U)/\epsilon .
-</annotation></semantics></math> The two branches agree in value and slope at the threshold. Their curvatures differ there, and the code uses the quadratic branch at equality.</p>
-<p><code>outcomes</code> records the loss and a second scalar equal to zero. The gradient and its directional derivative accumulate in column-major order.</p>
-<p>Source: <code>src/estimators/rotation/lclf.h</code>. <a href="../estimators/estimators.html">Estimator reference</a>.</p>
+\]</span></p>
+</section><section class="section level2"><h2 id="dg">dG<a class="anchor" aria-label="anchor" href="#dg"></a>
+</h2>
+<p>For a loading direction <span class="math inline">\(U\)</span>, the contribution is</p>
+<p><span class="math display">\[
+\dot G=\frac{M\odot U}{\epsilon}.
+\]</span></p>
+<p>The two branches agree in value and slope at the threshold. Their curvatures differ there, and the code uses the quadratic branch at equality.</p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The two reported scalars are the loss and a zero placeholder.</p>
+<p><span class="math display">\[
+(f,\,0).
+\]</span></p>
+<p>The gradient and its directional derivative accumulate in column-major order.</p>
+<p>Source file <code>src/estimators/rotation/lclf.h</code>. <a href="../estimators/estimators.html">Estimator reference</a>.</p>
 
-
-
-
-<script id="quarto-html-after-body" type="application/javascript">
+</section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -241,7 +259,8 @@ z/\epsilon,&amp;|z|\leq\epsilon,\\
       }
     }
   });
-  </script></main>
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 
@@ -260,6 +279,5 @@ z/\epsilon,&amp;|z|\leq\epsilon,\\
 
 
 
-  
-</body>
+  </body>
 </html>

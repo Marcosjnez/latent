@@ -4,20 +4,23 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>How latent evaluates and optimizes a model • latent</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Fitting Pipeline • latent</title>
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="site_libs/quarto-html/popper.min.js"></script><script src="site_libs/quarto-html/tippy.umd.min.js"></script><link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="How latent evaluates and optimizes a model">
+<!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Fitting Pipeline">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Package Index</a></li>
+<li class="active nav-item"><a class="nav-link" href="../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Fitting Pipeline</h1>
 
 
 
@@ -75,11 +72,11 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">How latent evaluates and optimizes a model</h1></header><p>A covariance model illustrates the division of work. The free parameters might be selected entries of a loading matrix and the lower triangle of a Cholesky factor. A transformation builds a covariance matrix from those entries. An estimator evaluates how well that matrix accounts for the data. A manifold specifies which changes to the free parameters are admissible. Changing the estimator can therefore change the statistical question while keeping the same covariance model and the same admissible parameters.</p>
-<p>This chapter follows one evaluation, one differentiation and one optimization step. Each component has a separate formula page in the <a href="./manifolds/manifolds.html">manifold</a>, <a href="./transformations/transformations.html">transformation</a> and <a href="./estimators/estimators.html">estimator</a> references. The companion <a href="./vcov.html">chapter on uncertainty</a> follows the same derivatives after estimation.</p>
-<section class="section level3"><h3 id="from-coordinates-to-a-scalar-loss">From coordinates to a scalar loss<a class="anchor" aria-label="anchor" href="#from-coordinates-to-a-scalar-loss"></a>
-</h3>
-<p>Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> for the parameters given to the optimizer. The model setup records where each parameter belongs, the fixed entries of each block, and the order in which the blocks must be evaluated. For example, a transformation that reads a covariance matrix must follow the transformation that constructs it. A fitted object retains both the estimation coordinates and the values computed from them.</p>
+    <p>A covariance model illustrates the division of work. The free parameters might be selected entries of a loading matrix and the lower triangle of a Cholesky factor. A transformation builds a covariance matrix from those entries. An estimator evaluates how well that matrix accounts for the data. A manifold specifies which changes to the free parameters are admissible. Changing the estimator can therefore change the statistical question while keeping the same covariance model and the same admissible parameters.</p>
+<p>This chapter follows one evaluation, one differentiation and one optimization step. Each component has a separate formula page in the <a href="./manifolds/manifolds.html">manifold</a>, <a href="./transformations/transformations.html">transformation</a>, <a href="./estimators/estimators.html">estimator</a> and <a href="./optimization/optimization.html">optimization</a> references. The section on <a href="#standard-errors">standard errors</a> shows how the same derivatives enter the sampling covariance after estimation.</p>
+<section class="section level2"><h2 id="from-coordinates-to-a-scalar-loss">From coordinates to a scalar loss<a class="anchor" aria-label="anchor" href="#from-coordinates-to-a-scalar-loss"></a>
+</h2>
+<p>Write <span class="math inline">\(\theta\)</span> for the parameters given to the optimizer. The model setup records where each parameter belongs, the fixed entries of each block, and the order in which the blocks must be evaluated. For example, a transformation that reads a covariance matrix must follow the transformation that constructs it. A fitted object retains both the estimation coordinates and the values computed from them.</p>
 <table class="table caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -93,7 +90,7 @@
 <tr class="odd">
 <td>Manifold <code>param</code>, <code>retr</code>
 </td>
-<td>Read each block of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> and make a trial point feasible when required.</td>
+<td>Read each block of <span class="math inline">\(\theta\)</span> and make a trial point feasible when required.</td>
 </tr>
 <tr class="even">
 <td>Transformation <code>transform</code>, in model order</td>
@@ -116,108 +113,137 @@
 </tbody>
 </table>
 <p>Each value pass starts with a fresh copy of the fixed and initial model entries. The code inserts the current free parameters into their designated positions and runs the transformations in order. A fixed variance therefore retains its supplied value. A model-implied variance is recomputed whenever its inputs change.</p>
-<p>Several estimators can participate in one fit. If their contributions are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>f</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">f_1,\ldots,f_m</annotation></semantics></math>, the optimizer minimizes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>f</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">F=\sum_j f_j</annotation></semantics></math>. The estimator driver resets the loss and derivative accumulators at the beginning of their respective passes. The same parameter can reach several terms, for example a fitted covariance in a discrepancy and a log-determinant penalty. Both contributions then enter its gradient. Model weights, signs and factors such as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math> belong to the individual criteria.</p>
-</section><section class="section level3"><h3 id="one-transformation-explains-the-gradient">One transformation explains the gradient<a class="anchor" aria-label="anchor" href="#one-transformation-explains-the-gradient"></a>
-</h3>
-<p>Consider one node <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>t</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y=t(x)</annotation></semantics></math>. Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> for its derivative at the current <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. To read the equations below, think of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> as a linear map that takes a small change in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> and predicts the resulting change in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>. For matrix arguments, the inner product is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">⟩</mo><mo>=</mo><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>A</mi><mi>⊤</mi></msup><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\langle A,B\rangle=\operatorname{tr}(A^\top B)</annotation></semantics></math>. In an explicit Jacobian the package stacks matrix columns.</p>
-<p>Suppose a later part of the model has already supplied <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, the derivative of the total loss with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>. A small change <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> changes the loss through this node by <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><mi>b</mi><mo>,</mo><mi>J</mi><mi>u</mi><mo stretchy="false" form="postfix">⟩</mo><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><msup><mi>J</mi><mi>⊤</mi></msup><mi>b</mi><mo>,</mo><mi>u</mi><mo stretchy="false" form="postfix">⟩</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+<p>Several estimators can participate in one fit. If the <span class="math inline">\(j\)</span>th estimator reads the model quantities <span class="math inline">\(z_j(\theta)\)</span>, the optimizer minimizes</p>
+<p><span class="math display">\[
+F(\theta)=\sum_{j=1}^m f_j\bigl(z_j(\theta)\bigr).
+\]</span></p>
+<p>The estimator driver resets the loss and derivative accumulators at the beginning of their respective passes. The same parameter can reach several terms, for example a fitted covariance in a discrepancy and a log-determinant penalty. Both contributions then enter its gradient. Model weights, signs and factors such as <span class="math inline">\(1/2\)</span> belong to the individual criteria.</p>
+</section><section class="section level2"><h2 id="one-transformation-explains-the-gradient">One transformation explains the gradient<a class="anchor" aria-label="anchor" href="#one-transformation-explains-the-gradient"></a>
+</h2>
+<p>Consider one node <span class="math inline">\(y=t(x)\)</span>. Write <span class="math inline">\(J\)</span> for its derivative at the current <span class="math inline">\(x\)</span>. To read the equations below, think of <span class="math inline">\(J\)</span> as a linear map that takes a small change in <span class="math inline">\(x\)</span> and predicts the resulting change in <span class="math inline">\(y\)</span>. For matrix arguments, the inner product is <span class="math inline">\(\langle A,B\rangle=\operatorname{tr}(A^\top B)\)</span>. In an explicit Jacobian the package stacks matrix columns.</p>
+<p>Suppose a later part of the model has already supplied <span class="math inline">\(b\)</span>, the derivative of the total loss with respect to <span class="math inline">\(y\)</span>. A small change <span class="math inline">\(u\)</span> in <span class="math inline">\(x\)</span> changes the loss through this node by</p>
+<p><span class="math display">\[
 \langle b,Ju\rangle=\langle J^\top b,u\rangle .
-</annotation></semantics></math> Thus <code>update_grad</code> <strong>adds</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>⊤</mi></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">J^\top b</annotation></semantics></math> to the derivative for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. A matrix-valued node can evaluate this expression using matrix products without constructing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>. Repeating the operation backwards through the ordered list gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><msub><mi>∇</mi><mi>θ</mi></msub><mi>F</mi></mrow><annotation encoding="application/x-tex">g=\nabla_\theta F</annotation></semantics></math>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> also enters a second node or an estimator directly, its derivative includes that contribution as well.</p>
-</section><section class="section level3"><h3 id="differentiating-the-gradient-in-one-direction">Differentiating the gradient in one direction<a class="anchor" aria-label="anchor" href="#differentiating-the-gradient-in-one-direction"></a>
-</h3>
-<p>Newton methods need the change in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> along a proposed direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>. Put a dot over a quantity to mean its derivative along that <strong>one</strong> direction. For example, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>θ</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">\dot\theta=u</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>H</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\dot g=H u</annotation></semantics></math> for the ordinary Hessian <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>.</p>
+\]</span></p>
+<p>Thus <code>update_grad</code> <strong>adds</strong> <span class="math inline">\(J^\top b\)</span> to the derivative for <span class="math inline">\(x\)</span>. A matrix-valued node can evaluate this expression using matrix products without constructing <span class="math inline">\(J\)</span>. Repeating the operation backwards through the ordered list gives <span class="math inline">\(g=\nabla_\theta F\)</span>. If <span class="math inline">\(x\)</span> also enters a second node or an estimator directly, its derivative includes that contribution as well.</p>
+</section><section class="section level2"><h2 id="differentiating-the-gradient-in-one-direction">Differentiating the gradient in one direction<a class="anchor" aria-label="anchor" href="#differentiating-the-gradient-in-one-direction"></a>
+</h2>
+<p>Newton methods need the change in <span class="math inline">\(g\)</span> along a proposed direction <span class="math inline">\(u\)</span>. Put a dot over a quantity to mean its derivative along that <strong>one</strong> direction. For example, <span class="math inline">\(\dot\theta=u\)</span> and <span class="math inline">\(\dot g=H u\)</span> for the ordinary Hessian <span class="math inline">\(H\)</span>.</p>
 <ol type="1">
-<li>Run the ordinary value and gradient passes at the point of interest. Their intermediate results are used again.</li>
-<li>Set the direction at every fixed coordinate to zero and seed the free coordinates with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>. Run <code>dtransform</code> forwards. Each node computes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>J</mi><mover><mi>x</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">\dot y=J\dot x</annotation></semantics></math>.</li>
-<li>Call estimator <code>dG</code>. Each active criterion differentiates its own gradient along the changes in <strong>all</strong> its inputs.</li>
-<li>Run <code>update_dgrad</code> backwards. The contribution at one node is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>a</mi><mo accent="true">̇</mo></mover><mo>+</mo><mo>=</mo><msup><mi>J</mi><mi>⊤</mi></msup><mover><mi>b</mi><mo accent="true">̇</mo></mover><mo>+</mo><msup><mover><mi>J</mi><mo accent="true">̇</mo></mover><mi>⊤</mi></msup><mi>b</mi><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>J</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>D</mi><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mover><mi>x</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot a \mathrel{+}= J^\top\dot b+\dot J^\top b,
-\qquad \dot J=DJ(x)[\dot x].
-</annotation></semantics></math> Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> is the gradient accumulator for the input. The first term carries a changing downstream gradient. The second captures the curvature of the transformation itself.</li>
-<li>Read <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>g</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot g</annotation></semantics></math> from the free coordinates. Applying this procedure to one coordinate direction after another supplies the columns of an explicit Hessian when one is requested.</li>
+<li><p>Run the ordinary value and gradient passes at the point of interest. Their intermediate results are used again.</p></li>
+<li><p>Set the direction at every fixed coordinate to zero and seed the free coordinates with <span class="math inline">\(u\)</span>. Run <code>dtransform</code> forwards. Each node computes <span class="math inline">\(\dot y=J\dot x\)</span>.</p></li>
+<li><p>Call estimator <code>dG</code>. Each active criterion differentiates its own gradient along the changes in <strong>all</strong> its inputs.</p></li>
+<li>
+<p>Run <code>update_dgrad</code> backwards. The contribution at one node is</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot J &amp;= DJ(x)[\dot x],\\
+\dot a &amp;\gets \dot a+J^\top\dot b+\dot J^\top b.
+\end{aligned}
+\]</span></p>
+<p>Here <span class="math inline">\(a\)</span> is the gradient accumulator for the input. The first term carries a changing downstream gradient. The second captures the curvature of the transformation itself.</p>
+</li>
+<li><p>Read <span class="math inline">\(\dot g\)</span> from the free coordinates. Applying this procedure to one coordinate direction after another supplies the columns of an explicit Hessian when one is requested.</p></li>
 </ol>
-<p>The implementation supplies these local derivative rules in C++. The automatic part is their composition across the specified model. This forward pass through the values and reverse pass through their derivatives also handles nonlinear transformations with several inputs, such as a matrix product in which both factors depend on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.</p>
-<section class="level3"><h4 id="a-one-parameter-calculation-you-can-check-by-hand">A one-parameter calculation you can check by hand<a class="anchor" aria-label="anchor" href="#a-one-parameter-calculation-you-can-check-by-hand"></a>
-</h4>
-<p>Take one Euclidean coordinate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v=\exp(a)</annotation></semantics></math>, and use the one-cell target criterion <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F=(v-y)^2/2</annotation></semantics></math>, with observed target <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> and unit weight. These are the <a href="./transformations/exponential.html">exponential transformation</a> and the <a href="./estimators/target.html">target estimator</a> in their scalar forms.</p>
+<p>The implementation supplies these local derivative rules in C++. The automatic part is their composition across the specified model. This forward pass through the values and reverse pass through their derivatives also handles nonlinear transformations with several inputs, such as a matrix product in which both factors depend on <span class="math inline">\(\theta\)</span>.</p>
+<section class="level3"><h3 id="a-one-parameter-calculation-you-can-check-by-hand">A one-parameter calculation you can check by hand<a class="anchor" aria-label="anchor" href="#a-one-parameter-calculation-you-can-check-by-hand"></a>
+</h3>
+<p>Take one Euclidean coordinate <span class="math inline">\(a\)</span>, set <span class="math inline">\(v=\exp(a)\)</span>, and use the one-cell target criterion <span class="math inline">\(F=(v-y)^2/2\)</span>, with observed target <span class="math inline">\(y\)</span> and unit weight. These are the <a href="./transformations/exponential.html">exponential transformation</a> and the <a href="./estimators/target.html">target estimator</a> in their scalar forms.</p>
 <table class="table caption-top">
 <thead><tr class="header">
 <th>Quantity</th>
-<th>At a general <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+<th>At a general <span class="math inline">\(a\)</span>
 </th>
-<th style="text-align: right;">At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a=0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">y=3</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u=1</annotation></semantics></math>
+<th style="text-align: right;">At <span class="math inline">\(a=0\)</span>, <span class="math inline">\(y=3\)</span>, <span class="math inline">\(u=1\)</span>
 </th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>Forward value and loss</td>
 <td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><msup><mi>e</mi><mi>a</mi></msup></mrow><annotation encoding="application/x-tex">v=e^a</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F=(v-y)^2/2</annotation></semantics></math>
+<span class="math inline">\(v=e^a\)</span>, <span class="math inline">\(F=(v-y)^2/2\)</span>
 </td>
 <td style="text-align: right;">
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">v=1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">F=2</annotation></semantics></math>
+<span class="math inline">\(v=1\)</span>, <span class="math inline">\(F=2\)</span>
 </td>
 </tr>
 <tr class="even">
 <td>Estimator gradient</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>v</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">b=v-y</annotation></semantics></math></td>
-<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td><span class="math inline">\(b=v-y\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2\)</span></td>
 </tr>
 <tr class="odd">
 <td>Free gradient</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mi>v</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">g=vb</annotation></semantics></math></td>
-<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></td>
+<td><span class="math inline">\(g=vb\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2\)</span></td>
 </tr>
 <tr class="even">
 <td>Forward direction</td>
 <td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>v</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>v</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\dot v=vu</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>b</mi><mo accent="true">̇</mo></mover><mo>=</mo><mover><mi>v</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">\dot b=\dot v</annotation></semantics></math>
+<span class="math inline">\(\dot v=vu\)</span>, <span class="math inline">\(\dot b=\dot v\)</span>
 </td>
 <td style="text-align: right;">
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+<span class="math inline">\(1\)</span>, <span class="math inline">\(1\)</span>
 </td>
 </tr>
 <tr class="odd">
 <td>Directional free gradient</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>v</mi><mover><mi>b</mi><mo accent="true">̇</mo></mover><mo>+</mo><mover><mi>v</mi><mo accent="true">̇</mo></mover><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">\dot g=v\dot b+\dot v\,b</annotation></semantics></math></td>
-<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>2</mn><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">1-2=-1</annotation></semantics></math></td>
+<td><span class="math inline">\(\dot g=v\dot b+\dot v\,b\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1-2=-1\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>Differentiating <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(a)</annotation></semantics></math> twice directly gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>v</mi><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F''(a)=v(2v-y)</annotation></semantics></math>, which agrees. Even a convex loss in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> can have negative curvature in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>. Omitting the derivative of the exponential’s Jacobian would give the wrong sign in this example.</p>
-</section><section class="level3"><h4 id="the-same-calculation-with-matrices">The same calculation with matrices<a class="anchor" aria-label="anchor" href="#the-same-calculation-with-matrices"></a>
-</h4>
-<p>In a factor model without structural regressions, consider <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi><mo>=</mo><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Ψ</mi><msup><mi mathvariant="normal">Λ</mi><mi>⊤</mi></msup><mo>+</mo><mi mathvariant="normal">Θ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+<p>Differentiating <span class="math inline">\(F(a)\)</span> twice directly gives <span class="math inline">\(F''(a)=v(2v-y)\)</span>, which agrees. Even a convex loss in <span class="math inline">\(v\)</span> can have negative curvature in <span class="math inline">\(a\)</span>. Omitting the derivative of the exponential’s Jacobian would give the wrong sign in this example.</p>
+</section><section class="level3"><h3 id="the-same-calculation-with-matrices">The same calculation with matrices<a class="anchor" aria-label="anchor" href="#the-same-calculation-with-matrices"></a>
+</h3>
+<p>In a factor model without structural regressions, consider</p>
+<p><span class="math display">\[
 \Sigma=\Lambda\Psi\Lambda^\top+\Theta .
-</annotation></semantics></math> Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math> contains loadings, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ψ</mi><annotation encoding="application/x-tex">\Psi</annotation></semantics></math> is the factor covariance, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math> is the residual covariance. If both covariance matrices are symmetric, a perturbation gives <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi mathvariant="normal">Σ</mi><mo accent="true">̇</mo></mover><mo>=</mo><mover><mi mathvariant="normal">Λ</mi><mo accent="true">̇</mo></mover><mi mathvariant="normal">Ψ</mi><msup><mi mathvariant="normal">Λ</mi><mi>⊤</mi></msup><mo>+</mo><mi mathvariant="normal">Λ</mi><mover><mi mathvariant="normal">Ψ</mi><mo accent="true">̇</mo></mover><msup><mi mathvariant="normal">Λ</mi><mi>⊤</mi></msup><mo>+</mo><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Ψ</mi><msup><mover><mi mathvariant="normal">Λ</mi><mo accent="true">̇</mo></mover><mi>⊤</mi></msup><mo>+</mo><mover><mi mathvariant="normal">Θ</mi><mo accent="true">̇</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot\Sigma=\dot\Lambda\Psi\Lambda^\top+
-\Lambda\dot\Psi\Lambda^\top+
-\Lambda\Psi\dot\Lambda^\top+\dot\Theta .
-</annotation></semantics></math> For a symmetric incoming covariance gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>, the reverse contributions are <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi mathvariant="normal">Λ</mi></msub><mo>=</mo><mn>2</mn><mi>S</mi><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Ψ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>G</mi><mi mathvariant="normal">Ψ</mi></msub><mo>=</mo><msup><mi mathvariant="normal">Λ</mi><mi>⊤</mi></msup><mi>S</mi><mi mathvariant="normal">Λ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>G</mi><mi mathvariant="normal">Θ</mi></msub><mo>=</mo><mi>S</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
-G_\Lambda=2S\Lambda\Psi,\qquad
-G_\Psi=\Lambda^\top S\Lambda,\qquad
-G_\Theta=S .
-</annotation></semantics></math> We can now read <code>update_dgrad</code> as ordinary product differentiation. If the incoming gradient changes by a symmetric <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>S</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot S</annotation></semantics></math>, the contribution to the change in the loading gradient is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>G</mi><mo accent="true">̇</mo></mover><mi mathvariant="normal">Λ</mi></msub><mo>=</mo><mn>2</mn><mover><mi>S</mi><mo accent="true">̇</mo></mover><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Ψ</mi><mo>+</mo><mn>2</mn><mi>S</mi><mover><mi mathvariant="normal">Λ</mi><mo accent="true">̇</mo></mover><mi mathvariant="normal">Ψ</mi><mo>+</mo><mn>2</mn><mi>S</mi><mi mathvariant="normal">Λ</mi><mover><mi mathvariant="normal">Ψ</mi><mo accent="true">̇</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\]</span></p>
+<p>Here <span class="math inline">\(\Lambda\)</span> contains loadings, <span class="math inline">\(\Psi\)</span> is the factor covariance, and <span class="math inline">\(\Theta\)</span> is the residual covariance. If both covariance matrices are symmetric, a perturbation gives</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot\Sigma &amp;= \dot\Lambda\Psi\Lambda^\top+\Lambda\dot\Psi\Lambda^\top\\
+           &amp;\quad +\Lambda\Psi\dot\Lambda^\top+\dot\Theta.
+\end{aligned}
+\]</span></p>
+<p>For a symmetric incoming covariance gradient <span class="math inline">\(S\)</span>, the reverse contributions are</p>
+<p><span class="math display">\[
+\begin{aligned}
+G_\Lambda &amp;= 2S\Lambda\Psi,\\
+G_\Psi &amp;= \Lambda^\top S\Lambda,\\
+G_\Theta &amp;= S.
+\end{aligned}
+\]</span></p>
+<p>We can now read <code>update_dgrad</code> as ordinary product differentiation. If the incoming gradient changes by a symmetric <span class="math inline">\(\dot S\)</span>, the contribution to the change in the loading gradient is</p>
+<p><span class="math display">\[
 \dot G_\Lambda
-=2\dot S\Lambda\Psi+2S\dot\Lambda\Psi+2S\Lambda\dot\Psi.
-</annotation></semantics></math> The first term comes from the changing estimator gradient. The other two come from the changing covariance transformation. All three are needed even though the optimizer only requested curvature along one direction.</p>
-<p>These are full-matrix gradients. If a single covariance fills two symmetric entries of an <strong>input</strong> matrix, its derivative is the sum of the two entry derivatives. Conversely, an <strong>output</strong> that writes the same storage coordinate twice contributes one stored value. The matrix-output helper keeps its last written entry when it reads a gradient back. Its incoming seed may consequently be asymmetric. The general loading formula in the header is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi mathvariant="normal">Λ</mi></msub><mo>=</mo><mi>S</mi><mi mathvariant="normal">Λ</mi><msup><mi mathvariant="normal">Ψ</mi><mi>⊤</mi></msup><mo>+</mo><msup><mi>S</mi><mi>⊤</mi></msup><mi mathvariant="normal">Λ</mi><mi mathvariant="normal">Ψ</mi></mrow><annotation encoding="application/x-tex">G_\Lambda=S\Lambda\Psi^\top+S^\top\Lambda\Psi</annotation></semantics></math>.</p>
-<p>Another reverse step can follow immediately. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Θ</mi><mo>=</mo><mi>L</mi><msup><mi>L</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\Theta=LL^\top</annotation></semantics></math>, the Gram product passes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo>+</mo><msup><mi>S</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">(S+S^\top)L</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>. The sparse Cholesky rule then propagates this gradient through the construction of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> to the free lower-triangular coordinates. This includes any row normalization or triangular completion required by the covariance model. <a href="./transformations/sem_cov_model.html">Structural covariance transformation</a> · <a href="./transformations/LLt.html">Sparse Cholesky transformation</a>.</p>
-</section></section><section class="section level3"><h3 id="from-ordinary-derivatives-to-manifold-derivatives">From ordinary derivatives to manifold derivatives<a class="anchor" aria-label="anchor" href="#from-ordinary-derivatives-to-manifold-derivatives"></a>
-</h3>
-<p>The previous passes can differentiate a function in its surrounding coordinates even when some directions are inadmissible. The tangent space describes feasible first-order changes at the current point. The Riemannian gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> satisfies <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><mi>r</mi><mo>,</mo><mi>u</mi><msub><mo stretchy="false" form="postfix">⟩</mo><mi>θ</mi></msub><mo>=</mo><msup><mi>g</mi><mi>⊤</mi></msup><mi>u</mi><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for every tangent direction </mtext><mspace width="0.333em"></mspace></mrow><mi>u</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+=2\bigl(\dot S\Lambda\Psi+S\dot\Lambda\Psi+S\Lambda\dot\Psi\bigr).
+\]</span></p>
+<p>The first term comes from the changing estimator gradient. The other two come from the changing covariance transformation. All three are needed even though the optimizer only requested curvature along one direction.</p>
+<p>These are full-matrix gradients. If a single covariance fills two symmetric entries of an <strong>input</strong> matrix, its derivative is the sum of the two entry derivatives. Conversely, an <strong>output</strong> that writes the same storage coordinate twice contributes one stored value. The matrix-output helper keeps its last written entry when it reads a gradient back. Its incoming seed may consequently be asymmetric. The general loading formula in the header is <span class="math inline">\(G_\Lambda=S\Lambda\Psi^\top+S^\top\Lambda\Psi\)</span>.</p>
+<p>Another reverse step can follow immediately. If <span class="math inline">\(\Theta=LL^\top\)</span>, the Gram product passes <span class="math inline">\((S+S^\top)L\)</span> to <span class="math inline">\(L\)</span>. The sparse Cholesky rule then propagates this gradient through the construction of <span class="math inline">\(L\)</span> to the free lower-triangular coordinates. This includes any row normalization or triangular completion required by the covariance model. <a href="./transformations/sem_cov_model.html">Structural covariance transformation</a> · <a href="./transformations/LLt.html">Sparse Cholesky transformation</a>.</p>
+</section></section><section class="section level2"><h2 id="from-ordinary-derivatives-to-manifold-derivatives">From ordinary derivatives to manifold derivatives<a class="anchor" aria-label="anchor" href="#from-ordinary-derivatives-to-manifold-derivatives"></a>
+</h2>
+<p>The previous passes can differentiate a function in its surrounding coordinates even when some directions are inadmissible. The tangent space describes feasible first-order changes at the current point. The Riemannian gradient <span class="math inline">\(r\)</span> satisfies</p>
+<p><span class="math display">\[
 \langle r,u\rangle_{\theta}=g^\top u
-\quad\text{for every tangent direction }u .
-</annotation></semantics></math> For Euclidean blocks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">r=g</annotation></semantics></math>. On an embedded manifold with the induced Euclidean metric, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> is the tangent projection of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>. Other metrics change this conversion. The <a href="./manifolds/simplex.html">simplex</a>, for example, weights the gradient by the current probabilities.</p>
-<p>On the <a href="./manifolds/unit.html">unit sphere</a>, a point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> satisfies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>⊤</mi></msup><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^\top x=1</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>⊤</mi></msup><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^\top u=0</annotation></semantics></math> for every tangent direction. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Π</mi><mi>x</mi></msub><mi>v</mi><mo>=</mo><mi>v</mi><mo>−</mo><mi>x</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mi>⊤</mi></msup><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Pi_x v=v-x(x^\top v)</annotation></semantics></math>, the manifold methods give <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mi mathvariant="normal">Π</mi><mi>x</mi></msub><mi>g</mi><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi mathvariant="normal">Π</mi><mi>x</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>H</mi><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mi>⊤</mi></msup><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mi>u</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>R</mi><mi>x</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>x</mi><mo>+</mo><mi>u</mi></mrow><mrow><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo>+</mo><mi>u</mi><mo stretchy="false" form="postfix">∥</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-r=\Pi_x g,\qquad
-\operatorname{Hess}F(x)[u]=\Pi_x(Hu)-(x^\top g)u,\qquad
-R_x(u)=\frac{x+u}{\|x+u\|}.
-</annotation></semantics></math> The second term in the Hessian accounts for the change in the tangent space as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> moves. Even at a constrained optimum, an ordinary gradient normal to the surface can contribute curvature. The retraction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>x</mi></msub><annotation encoding="application/x-tex">R_x</annotation></semantics></math> converts a trial move into a feasible point. Each geometry supplies its own formulas for these operations.</p>
-<p>For a product of blocks, the manifold code applies the local rules block by block. The ordinary <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">Hu</annotation></semantics></math> entering those rules was computed for the <strong>whole</strong> objective. Cross-block terms therefore survive when the objective couples parameters on different blocks.</p>
-<p>When tangent coordinates are requested, <code>get_rhess</code> assembles the basis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> and checks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mi>⊤</mi></msup><mi>T</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">T^\top T=I</annotation></semantics></math> in the stored Euclidean coordinates. It forms the column <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>j</mi></msub><mo>=</mo><msup><mi>T</mi><mi>⊤</mi></msup><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>F</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>T</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">K_j=T^\top\operatorname{Hess}F[T_j]</annotation></semantics></math> for each tangent direction and returns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>+</mo><msup><mi>K</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(K+K^\top)/2</annotation></semantics></math> as <code>h</code>. In particular, the simplex has a probability-dependent metric for its gradient and Hessian, while this final change of coordinates uses the Euclidean-orthonormal contrasts supplied by the simplex header.</p>
-</section><section class="section level3"><h3 id="what-the-optimizers-use">What the optimizers use<a class="anchor" aria-label="anchor" href="#what-the-optimizers-use"></a>
-</h3>
+\qquad (u\in T_\theta\mathcal M).
+\]</span></p>
+<p>Here <span class="math inline">\(T_\theta\mathcal M\)</span> is the tangent space at <span class="math inline">\(\theta\)</span>. For Euclidean blocks <span class="math inline">\(r=g\)</span>. On an embedded manifold with the induced Euclidean metric, <span class="math inline">\(r\)</span> is the tangent projection of <span class="math inline">\(g\)</span>. Other metrics change this conversion. The <a href="./manifolds/simplex.html">simplex</a>, for example, weights the gradient by the current probabilities.</p>
+<p>On the <a href="./manifolds/unit.html">unit sphere</a>, a point <span class="math inline">\(x\)</span> satisfies <span class="math inline">\(x^\top x=1\)</span>, so <span class="math inline">\(x^\top u=0\)</span> for every tangent direction. With <span class="math inline">\(\Pi_x v=v-x(x^\top v)\)</span>, the manifold methods give</p>
+<p><span class="math display">\[
+\begin{aligned}
+r &amp;= \Pi_x g,\\
+\operatorname{Hess}F(x)[u] &amp;= \Pi_x(Hu)-(x^\top g)u,\\
+R_x(u) &amp;= \frac{x+u}{\lVert x+u\rVert}.
+\end{aligned}
+\]</span></p>
+<p>The second term in the Hessian accounts for the change in the tangent space as <span class="math inline">\(x\)</span> moves. Even at a constrained optimum, an ordinary gradient normal to the surface can contribute curvature. The retraction <span class="math inline">\(R_x\)</span> converts a trial move into a feasible point. Each geometry supplies its own formulas for these operations.</p>
+<p>For a product of blocks, the manifold code applies the local rules block by block. The ordinary <span class="math inline">\(Hu\)</span> entering those rules was computed for the <strong>whole</strong> objective. Cross-block terms therefore survive when the objective couples parameters on different blocks.</p>
+<p>When tangent coordinates are requested, <code>get_rhess</code> assembles the basis <span class="math inline">\(T\)</span> and checks <span class="math inline">\(T^\top T=I\)</span> in the stored Euclidean coordinates. It forms the column <span class="math inline">\(K_j=T^\top\operatorname{Hess}F[T_j]\)</span> for each tangent direction and returns <span class="math inline">\((K+K^\top)/2\)</span> as <code>h</code>. In particular, the simplex has a probability-dependent metric for its gradient and Hessian, while this final change of coordinates uses the Euclidean-orthonormal contrasts supplied by the simplex header.</p>
+</section><section class="section level2"><h2 id="what-the-optimizers-use">What the optimizers use<a class="anchor" aria-label="anchor" href="#what-the-optimizers-use"></a>
+</h2>
 <p>The <a href="./optimization/optimization.html">optimization guide</a> follows a proposed direction through step selection and shows how to specify each method in a fit.</p>
 <table class="table caption-top">
 <colgroup>
@@ -247,14 +273,14 @@ R_x(u)=\frac{x+u}{\|x+u\|}.
 </tr>
 </tbody>
 </table>
-<p>For a line search, a proposed direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> and step length <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> give the trial point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_\theta(\alpha d)</annotation></semantics></math>. Armijo evaluates sufficient decrease. Wolfe also checks the slope at the proposed point. The trust-region method compares the actual loss decrease with the quadratic prediction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>d</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>+</mo><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>F</mi><mo stretchy="false" form="prefix">[</mo><mi>d</mi><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-d^\top(r+\operatorname{Hess}F[d]/2)</annotation></semantics></math>. These implementations use ordinary dot products in the stored parameter coordinates.</p>
-<p>For EM, the inner optimizer differentiates the expected complete-data loss with the responsibilities fixed. The outer loop monitors the relative change in the observed objective, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>F</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>−</mo><msub><mi>F</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="prefix">|</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>F</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">|F_{\mathrm{new}}-F_{\mathrm{old}}|/(1+|F_{\mathrm{old}}|)</annotation></semantics></math>, and computes the final observed-data gradient. At the parameter values used to calculate the responsibilities, the fixed-responsibility and observed-data gradients agree under the usual differentiation conditions. Their Hessians can differ because the observed posterior probabilities change with the parameters. After estimation, <code><a href="../reference/lca.html">lca()</a></code> stores <code>lca</code> or <code>lhmm</code> as the first criterion so subsequent Hessian calculations use the observed-data objective. <a href="./estimators/lcaEM.html">Latent class EM</a> · <a href="./estimators/lhmmEM.html">Hidden Markov EM</a> · <a href="./vcov.html">Information-based standard errors</a>.</p>
-</section><section class="section level3"><h3 id="finding-a-quantity-in-a-fitted-object">Finding a quantity in a fitted object<a class="anchor" aria-label="anchor" href="#finding-a-quantity-in-a-fitted-object"></a>
-</h3>
+<p>For a line search, a proposed direction <span class="math inline">\(d\)</span> and step length <span class="math inline">\(\alpha\)</span> give the trial point <span class="math inline">\(R_\theta(\alpha d)\)</span>. Armijo evaluates sufficient decrease. Wolfe also checks the slope at the proposed point. The trust-region method compares the actual loss decrease with the quadratic prediction <span class="math inline">\(-d^\top(r+\operatorname{Hess}F[d]/2)\)</span>. These implementations use ordinary dot products in the stored parameter coordinates.</p>
+<p>For EM, the inner optimizer differentiates the expected complete-data loss with the responsibilities fixed. The outer loop monitors the relative change in the observed objective, <span class="math inline">\(|F_{\mathrm{new}}-F_{\mathrm{old}}|/(1+|F_{\mathrm{old}}|)\)</span>, and computes the final observed-data gradient. At the parameter values used to calculate the responsibilities, the fixed-responsibility and observed-data gradients agree under the usual differentiation conditions. Their Hessians can differ because the observed posterior probabilities change with the parameters. After estimation, <code><a href="../reference/lca.html">lca()</a></code> stores <code>lca</code> or <code>lhmm</code> as the first criterion so subsequent Hessian calculations use the observed-data objective. <a href="./estimators/lcaEM.html">Latent class EM</a> · <a href="./estimators/lhmmEM.html">Hidden Markov EM</a> · <a href="#standard-errors">Information-based standard errors</a>.</p>
+</section><section class="section level2"><h2 id="finding-a-quantity-in-a-fitted-object">Finding a quantity in a fitted object<a class="anchor" aria-label="anchor" href="#finding-a-quantity-in-a-fitted-object"></a>
+</h2>
 <p><code>hessian(fit)</code> returns ordinary curvature in the free estimation coordinates. <code>latInspect(fit, "jacobian")</code> returns a square dependency Jacobian for the transformed-parameter workspace. Its diagonal is one. An off-diagonal entry combines the paths from a column quantity to a downstream row quantity. For the usual rectangular Jacobian of reported estimates with respect to fitted parameters, select both sets of labels and take the reported-output rows and free-input columns. A Jacobian describes the model mapping even when no loss term reads that output. A Hessian concerns a particular objective.</p>
 <p>The compiled entry points <code>get_grad</code>, <code>get_dgrad</code>, <code>get_hess</code> and <code>get_rhess</code> expose the intermediate stages internally. In the C++ workspace <code>grad</code> and <code>dgrad</code> include transformed coordinates, <code>g</code> and <code>dg</code> select the free coordinates, and <code>rg</code> and <code>dH</code> contain the manifold gradient and its Hessian action. The component references give the local formulas and identify any operations that a particular header leaves unimplemented.</p>
-<section class="level3"><h4 id="checking-a-fitted-cfa-model-in-r">Checking a fitted CFA model in R<a class="anchor" aria-label="anchor" href="#checking-a-fitted-cfa-model-in-r"></a>
-</h4>
+<section class="level3"><h3 id="checking-a-fitted-cfa-model-in-r">Checking a fitted CFA model in R<a class="anchor" aria-label="anchor" href="#checking-a-fitted-cfa-model-in-r"></a>
+</h3>
 <p>Fit a one-factor model with Cholesky coordinates for the variances. Pick the direction that increases every free coordinate at unit speed. The directional derivative routine returns the change in the gradient along that direction.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Marcosjnez/latent" class="external-link">latent</a></span><span class="op">)</span></span>
@@ -267,7 +293,195 @@ R_x(u)=\frac{x+u}{\|x+u\|}.
 <span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">H</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">direction</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/latent-internal.html">get_dgrad</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">u</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">H</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">u</span> <span class="op">-</span> <span class="va">direction</span><span class="op">$</span><span class="va">dg</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The maximum difference in this example was below <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>14</mn></mrow></msup><annotation encoding="application/x-tex">10^{-14}</annotation></semantics></math>. Both routes reach the same vector. A Newton–CG iteration can use the directional route without constructing the full <code>H</code>. The <a href="./vcov.html#a-residual-variance-in-the-cfa-example">uncertainty example</a> uses this same fit to obtain a standard error for a residual variance.</p>
+<p>The maximum difference in this example was below <span class="math inline">\(10^{-14}\)</span>. Both routes reach the same vector. A Newton–CG iteration can use the directional route without constructing the full <code>H</code>. The <a href="#a-residual-variance-in-the-cfa-example">uncertainty example</a> uses this same fit to obtain a standard error for a residual variance.</p>
+</section></section><section class="section level2"><h2 id="standard-errors">Standard errors<a class="anchor" aria-label="anchor" href="#standard-errors"></a>
+</h2>
+<p>Consider a reported parameter such as a correlation. Even if it is computed from three estimated covariances, a fitted model needs only one joint sampling covariance for those inputs. The derivative of the correlation tells us how to propagate that covariance. The same principle applies when the inputs are estimates from an earlier fit. The extra work in that case is to determine how the <strong>new estimates themselves</strong> change when the earlier ones change.</p>
+<section class="level3"><h3 id="what-is-stored">What is stored<a class="anchor" aria-label="anchor" href="#what-is-stored"></a>
+</h3>
+<p>When standard errors are requested at fitting time, <code>fit@uncertainty</code> contains <code>vcov</code> and <code>se</code> on the reported scale, together with the matrices <code>H</code>, <code>B</code> and <code>C</code> when the inference method supplies them. A component without a role for a method can be <code>NULL</code>. A saved joint covariance, or a separately needed covariance on the original estimation scale, is kept as inference metadata for later stages. Tables and dependency Jacobians can be requested separately.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"vcov"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"se"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"parameter_table"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"table_se"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"jacobian"</span><span class="op">)</span></span></code></pre></div>
+<p><code>parameter_table</code> is unambiguous for a latent class fit, where <code>"table"</code> has a separate response-pattern meaning. <code>vcov(fit)</code> retrieves the reported covariance. A specific selection of model labels can be requested with <code>parameters</code>. These quantities describe repeated-sample variation of the estimates. For example, uncertainty about a fitted transition probability is different from the probability of a subject’s next latent state.</p>
+</section><section class="level3"><h3 id="start-in-the-coordinates-that-were-estimated">Start in the coordinates that were estimated<a class="anchor" aria-label="anchor" href="#start-in-the-coordinates-that-were-estimated"></a>
+</h3>
+<p>Let <span class="math inline">\(\theta\)</span> be the vector of free parameters and <span class="math inline">\(H\)</span> the derivative of the estimating gradient with respect to <span class="math inline">\(\theta\)</span>. For a regular, unconstrained likelihood fit, with the <strong>summed negative log likelihood</strong> as the objective, the observed-information covariance is <span class="math inline">\(V_\theta=H^{-1}\)</span>. A discrepancy optimized on a different scale needs the appropriate information calculation. For ordinary continuous CFA the information routine replaces <code>cfa_fml</code> by <code>cfa_ml</code>. For the conditional likelihood with observed predictors, it applies the pattern weight <span class="math inline">\(n_{\mathrm{pattern}}/2\)</span> to the discrepancy. After latent class or HMM estimation by EM, the fitted model records the observed-data estimator for derivatives. Inverting the curvature of an EM M step would condition on its frozen responsibilities.</p>
+<p>More generally, write <span class="math inline">\(P\)</span> for the inverse curvature operator used on the free coordinates. If <span class="math inline">\(B\)</span> measures the sampling variation of the estimating gradient <strong>on the same scale</strong>, the sandwich covariance is</p>
+<p><span class="math display">\[
+V_\theta=P B P^\top .
+\]</span></p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Fit or method</th>
+<th>Where the sampling variation comes from</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Ordinary likelihood information</td>
+<td>The fitted log likelihood supplies its curvature. A separate <span class="math inline">\(B\)</span> is unnecessary.</td>
+</tr>
+<tr class="even">
+<td>Robust cross-sectional latent class model</td>
+<td>One gradient <span class="math inline">\(s_r\)</span> per distinct response pattern, with frequency <span class="math inline">\(w_r\)</span>. The implementation uses <span class="math inline">\(B=\frac{N}{N-1}\sum_r w_r s_r s_r^\top\)</span>. Penalties enter <span class="math inline">\(H\)</span> but are kept out of the case scores.</td>
+</tr>
+<tr class="odd">
+<td>Means and Pearson moments</td>
+<td>With complete observations, the mean covariance is the sample covariance divided by <span class="math inline">\(N\)</span>. Pearson moments use normal-theory covariance or an empirical fourth-moment covariance for robust inference. Pairwise estimation accounts for the overlap of observed cases where implemented.</td>
+</tr>
+<tr class="even">
+<td>Polychoric correlations and thresholds</td>
+<td>The one-step fit uses a composite-likelihood sandwich. With an average loss, unweighted person scores <span class="math inline">\(s_i\)</span> in free coordinates give <span class="math inline">\(B=\sum_i s_i s_i^\top/N^2\)</span>. The two-step fit propagates the threshold and pair estimators jointly.</td>
+</tr>
+<tr class="odd">
+<td>Other source statistics</td>
+<td>The saturated Gaussian moment fit uses its likelihood Hessian. The standalone Yule estimator supplies a diagonal matrix of pairwise sampling variances. It provides no estimated covariances between different pairs.</td>
+</tr>
+<tr class="even">
+<td>Conditional ULS or DWLS with observed predictors</td>
+<td>The joint sampling covariance of the observed moments supplies <span class="math inline">\(B\)</span>. Even with unit fitting weights, the moments can be correlated and can have different variances.</td>
+</tr>
+</tbody>
+</table>
+<section class="level4"><h4 id="conditional-least-squares">Conditional least squares<a class="anchor" aria-label="anchor" href="#conditional-least-squares"></a>
+</h4>
+<p>For group <span class="math inline">\(g\)</span>, let <span class="math inline">\(D_g\)</span> be the derivative of the fitted moments with respect to the free parameters, <span class="math inline">\(W_g\)</span> the diagonal fitting weights, and <span class="math inline">\(\Omega_g\)</span> the supplied asymptotic covariance of the sample moments (called <code>NACOV</code>). Set <span class="math inline">\(J_g=W_gD_g\)</span>. The expected curvature and the middle matrix that <code>latent</code> returns are</p>
+<p><span class="math display">\[
+\begin{aligned}
+H_{\mathrm{exp}} &amp;= \sum_g a_gD_g^\top J_g,\\
+B &amp;= \frac{1}{n_*}\sum_g b_gJ_g^\top\Omega_gJ_g.
+\end{aligned}
+\]</span></p>
+<p>Write <span class="math inline">\(f_g=n_g/N\)</span> for the group’s fraction of the <span class="math inline">\(N\)</span> observations. For conditional continuous or polychoric moments, <span class="math inline">\(a_g=b_g=f_g\)</span> and <span class="math inline">\(n_*=N-G\)</span> for <span class="math inline">\(G\)</span> groups. For conditional Yule moments, <span class="math inline">\(a_g\)</span> is the group’s objective weight, <span class="math inline">\((n_g-1)/N\)</span>, <span class="math inline">\(b_g=a_g^2/f_g\)</span>, and <span class="math inline">\(n_*=N\)</span>. In particular, even in a single group the Yule weight appears once in <span class="math inline">\(H_{\mathrm{exp}}\)</span> and twice in <span class="math inline">\(B\)</span>. The factors cancel in the unpenalized expected-curvature sandwich.</p>
+<p>An observed-information request or an added penalty can replace the expected curvature by the fitted objective Hessian. Conditional ULS/DWLS uses the moment sandwich for both information and robust requests. The moment covariance itself reflects the assumptions used when it was constructed. For example, continuous pairwise estimation under conditional normality gives zero cross-covariance between the regression and residual-covariance statistics. Its robust path estimates this block from person-level contributions. The ordinary CFA likelihood has no direct robust score routine, and the temporal latent class path has no implemented trajectory-score sandwich. The latter supports inference from the observed likelihood.</p>
+</section><section class="level4"><h4 id="constraints-change-the-inverse">Constraints change the inverse<a class="anchor" aria-label="anchor" href="#constraints-change-the-inverse"></a>
+</h4>
+<p>Uncertainty must respect the locally admissible parameter directions. The fitting control <code>se_method</code> determines how the package constructs <span class="math inline">\(P\)</span>.</p>
+<section class="level5"><h5 id="hessian">Hessian<a class="anchor" aria-label="anchor" href="#hessian"></a>
+</h5>
+<p>When the choice of free coordinates already accounts for the constraints, as with a covariance built from a Cholesky factor, invert the free-coordinate Hessian.</p>
+<p><span class="math display">\[
+P=H^{-1}.
+\]</span></p>
+</section><section class="level5"><h5 id="kkt">KKT<a class="anchor" aria-label="anchor" href="#kkt"></a>
+</h5>
+<p>Let <span class="math inline">\(A\)</span> have the active constraint gradients as its columns. Estimate the multipliers from <span class="math inline">\(g+A\lambda=0\)</span> and form the Hessian of the Lagrangian. The upper left block of the inverse gives <span class="math inline">\(P\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+H_L &amp;= H+\sum_j\lambda_j\nabla^2 c_j,\\[4pt]
+\begin{bmatrix} P &amp; * \\ * &amp; * \end{bmatrix}
+&amp;= \begin{bmatrix} H_L &amp; A \\ A^\top &amp; 0 \end{bmatrix}^{-1}.
+\end{aligned}
+\]</span></p>
+<p>The code uses its numerical inverse routine and drops constraints with zero gradient columns.</p>
+</section><section class="level5"><h5 id="rh">RH<a class="anchor" aria-label="anchor" href="#rh"></a>
+</h5>
+<p>Assemble the tangent-basis columns <span class="math inline">\(T\)</span>, compute the matrix <span class="math inline">\(H_T\)</span> of the <a href="#from-ordinary-derivatives-to-manifold-derivatives">manifold Hessian</a> on those directions, and lift its inverse back to the original coordinates.</p>
+<p><span class="math display">\[
+P=T H_T^{-1}T^\top.
+\]</span></p>
+<p>A direction excluded by the constraints has no free tangent variation.</p>
+</section></section></section><section class="level3"><h3 id="propagate-covariance-through-a-transformation">Propagate covariance through a transformation<a class="anchor" aria-label="anchor" href="#propagate-covariance-through-a-transformation"></a>
+</h3>
+<p>Suppose <span class="math inline">\(y=t(x)\)</span> and its local Jacobian is <span class="math inline">\(J\)</span>. To first order, <span class="math inline">\(\hat y-y\simeq J(\hat x-x)\)</span>. For any previously available quantity <span class="math inline">\(z\)</span>, the two covariance blocks are</p>
+<p><span class="math display">\[
+\begin{aligned}
+V_{yy} &amp;= J V_{xx}J^\top,\\
+V_{yz} &amp;= J V_{xz}.
+\end{aligned}
+\]</span></p>
+<p>The second formula is essential. If two outputs later meet in the same transformation, their covariance contributes to the result. The ordinary <code>vcov(fit, v, parameters = ...)</code> path seeds the free coordinates with <code>v</code> and applies both formulas in dependency order. A staged fit can instead select the required rows of the cumulative Jacobian and apply them to its cached joint covariance. Both calculations implement the same first-order delta method.</p>
+<p>For a concrete example, suppose a reported quantity is a product <span class="math inline">\(q=ab\)</span>. Then</p>
+<p><span class="math display">\[
+\operatorname{Var}(\hat q)\simeq
+b^2 V_{aa}+a^2 V_{bb}+2ab V_{ab}.
+\]</span></p>
+<p>Taking <span class="math inline">\(a=2\)</span>, <span class="math inline">\(b=3\)</span>, <span class="math inline">\(V_{aa}=0.04\)</span>, <span class="math inline">\(V_{bb}=0.09\)</span> and <span class="math inline">\(V_{ab}=0.03\)</span> gives variance <span class="math inline">\(1.08\)</span> and standard error <span class="math inline">\(1.039\)</span>. Dropping the covariance gives <span class="math inline">\(0.72\)</span> and <span class="math inline">\(0.849\)</span>. The same cross term appears whether <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> originated in one fit or in different stages. Standard errors are the square roots of the final diagonal. The R routine sets negligible negative diagonal entries from roundoff to zero and warns about materially negative ones.</p>
+<section class="level4"><h4 id="a-residual-variance-in-the-cfa-example">A residual variance in the CFA example<a class="anchor" aria-label="anchor" href="#a-residual-variance-in-the-cfa-example"></a>
+</h4>
+<p>For the <a href="#checking-a-fitted-cfa-model-in-r">one-factor fit above</a>, suppose we want the standard error of the residual variance of <code>x1</code>. Its label is in the first diagonal entry of <code>theta</code>. The free coordinates include the log pivot used to construct that variance. Extract one Jacobian row to translate uncertainty between the two scales.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">variance</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">@</span><span class="va">modelInfo</span><span class="op">$</span><span class="va">trans</span><span class="op">$</span><span class="va">theta</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span></span>
+<span><span class="va">inputs</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">@</span><span class="va">modelInfo</span><span class="op">$</span><span class="va">parameters_labels</span></span>
+<span><span class="va">J</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/jacobian.html">jacobian</a></span><span class="op">(</span><span class="va">fit</span>, parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">variance</span>, <span class="va">inputs</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">J</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">J</span><span class="op">[</span><span class="va">variance</span>, <span class="va">inputs</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">V</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/information.latent.html">information</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">VCOV</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="va">J</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">V</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">J</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/latInspect.html">latInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"se"</span>, parameters <span class="op">=</span> <span class="va">variance</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>Both calculations give <strong>0.1459</strong> for this residual variance’s standard error. The first uses the free-coordinate covariance and an explicit derivative. The second asks for the reported parameter directly.</p>
+</section></section><section class="level3"><h3 id="when-a-later-step-depends-on-estimates-from-an-earlier-step">When a later step depends on estimates from an earlier step<a class="anchor" aria-label="anchor" href="#when-a-later-step-depends-on-estimates-from-an-earlier-step"></a>
+</h3>
+<p>Let <span class="math inline">\(\alpha\)</span> collect the earlier coordinates, with joint covariance <span class="math inline">\(A\)</span>. Let <span class="math inline">\(\beta\)</span> collect the new ones. During the second fit the value of <span class="math inline">\(\hat\alpha\)</span> is fixed, but it would vary in a new sample. To see the effect on <span class="math inline">\(\hat\beta\)</span>, write the second fit’s stationarity equation as <span class="math inline">\(g_\beta(\alpha,\beta)=0\)</span>. Differentiating gives</p>
+<p><span class="math display">\[
+\begin{aligned}
+H\,d\beta+C^\top d\alpha &amp;= 0,\\
+H &amp;= \frac{\partial g_\beta}{\partial\beta},\\
+C^\top &amp;= \frac{\partial g_\beta}{\partial\alpha}.
+\end{aligned}
+\]</span></p>
+<p>Thus the local sensitivity of the new fit is <span class="math inline">\(K=-P C^\top\)</span>. In package notation <strong>rows of <code>C</code> belong to the previous estimates and columns belong to the current ones</strong>. The unrestricted model used for differentiation contains both sets of labels, so the cross-Hessian comes from the same derivatives described in the <a href="#differentiating-the-gradient-in-one-direction">gradient calculation</a>. The earlier parameter values remain at their estimates during this evaluation.</p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Construction</th>
+<th>Current covariance <span class="math inline">\(V_{\beta\beta}\)</span>
+</th>
+<th>Cross-covariance <span class="math inline">\(V_{\alpha\beta}\)</span>
+</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Deterministic <code>multistep</code>
+</td>
+<td><span class="math inline">\(K A K^\top\)</span></td>
+<td><span class="math inline">\(A K^\top\)</span></td>
+</tr>
+<tr class="even">
+<td>Ordinary stochastic <code>multistage</code> recursion</td>
+<td><span class="math inline">\(V_{\mathrm{conditional}}+K A K^\top\)</span></td>
+<td><span class="math inline">\(A K^\top\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>A deterministic step is an optimization whose data inputs, for this purpose, are the earlier estimated statistics. For example, a rotation selected from fitted loadings inherits uncertainty from the original solution. A stochastic stage additionally estimates parameters from observations. Its conditional covariance is the variation assigned to that fit with the earlier estimates held fixed. For sensitivity <span class="math inline">\(K\)</span>, the code uses the inverse curvature of the actual fitting objective. It reuses the conditional inverse only when the two objectives coincide. The ordinary recursion adds the conditional covariance without a separate empirical covariance between the conditional innovation and the parent estimates. Where a joint person-level influence calculation is implemented, as in the ML adjustment below, that dependence can be included directly.</p>
+<p>In these ordinary staged objects, <code>B</code> means <span class="math inline">\(C^\top A C\)</span>, the part of the current estimating-gradient covariance propagated from previous estimates. This differs from the empirical score covariance also called <code>B</code> in a one-stage sandwich. The result retained for the next stage is the joint block</p>
+<p><span class="math display">\[
+\begin{pmatrix}
+A &amp; A K^\top\\
+K A &amp; V_{\beta\beta}
+\end{pmatrix}.
+\]</span></p>
+<p>If only some previous coordinates appear in the new objective, only their rows enter <span class="math inline">\(C\)</span>. The package still carries the covariances linking them to other retained coordinates. This allows a third stage to use an earlier estimate again. A compatible stored joint block is reused. For multiple source fits, blocks are matched by parameter label and overlapping supplied entries must agree. Disjoint blocks with no supplied cross-covariance enter the assembly with zero cross-block entries. A joint source block is needed to represent dependence between such sources.</p>
+<p>As a sign check, consider a deterministic step minimizing <span class="math inline">\((\beta-2\alpha)^2/2\)</span>. Here <span class="math inline">\(H=1\)</span>, <span class="math inline">\(C=-2\)</span> and <span class="math inline">\(K=2\)</span>. An earlier variance of <span class="math inline">\(0.04\)</span> yields variance <span class="math inline">\(0.16\)</span> for <span class="math inline">\(\hat\beta\)</span> and covariance <span class="math inline">\(0.08\)</span> between the two estimates. A conditional variance of <span class="math inline">\(0.09\)</span> from a stochastic stage under the ordinary recursion would bring the current variance to <span class="math inline">\(0.25\)</span>.</p>
+</section><section class="level3"><h3 id="classification-error-adjustment-with-shared-participants">Classification-error adjustment with shared participants<a class="anchor" aria-label="anchor" href="#classification-error-adjustment-with-shared-participants"></a>
+</h3>
+<p>With <code>lca(..., adjustment = "ml")</code>, each participant can contribute to the measurement fit, to estimated classification probabilities, and to the structural fit. The implementation uses their <strong>joint person-level contributions</strong>. Both requested inference types use this calculation.</p>
+<p>Let <span class="math inline">\(p_{rk}\)</span> be the fitted posterior probability of class <span class="math inline">\(k\)</span> for response pattern <span class="math inline">\(r\)</span>. Let <span class="math inline">\(a_{rj}\)</span> be its weight for assignment to class <span class="math inline">\(j\)</span>. For proportional assignment <span class="math inline">\(a_{rj}=p_{rj}\)</span>, and for modal assignment it is the indicator of the winning class. With pattern frequencies <span class="math inline">\(w_r\)</span>, the classification matrix has entries</p>
+<p><span class="math display">\[
+D_{kj}=\frac{\sum_r w_r p_{rk}a_{rj}}{\sum_r w_r p_{rk}} .
+\]</span></p>
+<p>Thus a row is conditional on the true latent class and a column identifies the assigned class. To see the direct effect of frequency variation, set <span class="math inline">\(m_k=\sum_r w_r p_{rk}\)</span>. Holding the fitted posteriors fixed, the change in <span class="math inline">\(D_{kj}\)</span> per additional observation of pattern <span class="math inline">\(r\)</span> is <span class="math inline">\(p_{rk}(a_{rj}-D_{kj})/m_k\)</span>. The graph also supplies the change in <span class="math inline">\(D\)</span> through the fitted measurement parameters. The structural fit uses reference logits <span class="math inline">\(\log D_{kj}-\log D_{k1}\)</span> for <span class="math inline">\(j&gt;1\)</span>. For proportional assignment, the posterior also determines the fractional structural likelihood weights, so their derivatives enter the cross-stage sensitivity. Fractional contributions are first added within each person.</p>
+<p>Write <span class="math inline">\(L\)</span> for the matrix of person-level influences on the earlier estimates and classification logits, and <span class="math inline">\(S\)</span> for the matrix of direct structural log-likelihood scores. With the same cross-derivative convention as above, the implementation computes</p>
+<p><span class="math display">\[
+\begin{aligned}
+S_{\mathrm{eff}} &amp;= S-L C,\\
+U &amp;= \begin{bmatrix} L &amp; S_{\mathrm{eff}}P \end{bmatrix}.
+\end{aligned}
+\]</span></p>
+<p>Each row <span class="math inline">\(U_i\)</span> is the influence per additional observation, so it already carries the estimation-scale normalization. With frequency weights <span class="math inline">\(w_i\)</span> and weighted mean <span class="math inline">\(\bar U\)</span>, the joint covariance is <span class="math inline">\(\sum_i w_i(U_i-\bar U)^\top(U_i-\bar U)\)</span>. The off-diagonal blocks include contributions from the same participants in both fits. With modal assignment the derivative holds each observed pattern’s winner fixed. This is a local derivative for discrete indicators with unique winners and an approximation for continuous or mixed indicators. At a tie, the implementation chooses the first maximizing class and differentiates that branch. The assignment rule need not be differentiable there. Use <code>latInspect(fit, "classification_error_se")</code> to inspect cell standard errors or <code>latInspect(fit, "classification_error_vcov")</code> for their joint covariance. <a href="./transformations/classification_error.html">Classification-error transformation</a>.</p>
+<p>The main implementation points are <code>R/uncertainty.R</code> for storage and retrieval, <code>R/information_latent.R</code> and <code>R/robust_llca.R</code> for direct covariance, <code>R/covariance_utils.R</code> for constrained inversion, and <code>R/se_multistage.R</code>, <code>R/se_multistep.R</code> and <code>R/ml_adjustment_uncertainty.R</code> for propagation between fits.</p>
 
 </section></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -435,6 +649,5 @@ R_x(u)=\frac{x+u}{\|x+u\|}.
 
 
 
-  
-</body>
+  </body>
 </html>

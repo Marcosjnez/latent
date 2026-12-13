@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Categorical indicator log probabilities • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Categorical indicator log probabilities">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Categorical indicator log probabilities">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Categorical indicator log probabilities</h1>
 
 
 
@@ -75,22 +72,40 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Categorical indicator log probabilities</h1></header><p>For indicator <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>j</mi></msub><annotation encoding="application/x-tex">P_j</annotation></semantics></math> have response categories in rows and classes in columns. Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>j</mi></msub><annotation encoding="application/x-tex">M_j</annotation></semantics></math> be the case-by-category indicator matrix for the observed responses. A missing response has a row of zeros. The following matrix equations express the implementation’s direct lookups by observed category.</p>
-<section class="section level3"><h3 id="value-and-direction">Value and direction<a class="anchor" aria-label="anchor" href="#value-and-direction"></a>
-</h3>
-<p>With running case-by-class log densities <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>0</mn></msub><annotation encoding="application/x-tex">L_0</annotation></semantics></math>, <code>transform</code> gives <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><msub><mi>L</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>M</mi><mi>j</mi></msub><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>P</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
-L=L_0+\sum_j M_j\log P_j.
-</annotation></semantics></math> Logarithms and divisions here act entry by entry. Each observed item adds the log probability of its response category in each class. For positive probabilities <code>dtransform</code> gives <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>L</mi><mo accent="true">̇</mo></mover><mo>=</mo><msub><mover><mi>L</mi><mo accent="true">̇</mo></mover><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>M</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>P</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mi>/</mi><msub><mi>P</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot L=\dot L_0+\sum_j M_j(\dot P_j/P_j).
-</annotation></semantics></math> The value routine uses a truncated logarithm. The derivative routines use reciprocals of the probabilities.</p>
-</section><section class="section level3"><h3 id="gradient-and-jacobian">Gradient and Jacobian<a class="anchor" aria-label="anchor" href="#gradient-and-jacobian"></a>
-</h3>
-<p>For the incoming gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>, <code>update_grad</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>j</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msubsup><mi>M</mi><mi>j</mi><mi>⊤</mi></msubsup><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>P</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">B_j=(M_j^\top G)/P_j</annotation></semantics></math> to the gradient of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>j</mi></msub><annotation encoding="application/x-tex">P_j</annotation></semantics></math>. <code>update_dgrad</code> adds <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>B</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msubsup><mi>M</mi><mi>j</mi><mi>⊤</mi></msubsup><mover><mi>G</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>P</mi><mi>j</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msubsup><mi>M</mi><mi>j</mi><mi>⊤</mi></msubsup><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo>⊙</mo><msub><mover><mi>P</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mi>/</mi><msubsup><mi>P</mi><mi>j</mi><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot B_j=(M_j^\top\dot G)/P_j-(M_j^\top G)\odot\dot P_j/P_j^2.
-</annotation></semantics></math> The running log density has the identity derivative. The incoming gradient remains on the shared accumulator coordinates.</p>
-<p>The block of <code>jacobian</code> for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">vec</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{vec}(P_j)</annotation></semantics></math> is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>K</mi></msub><mo>⊗</mo><msub><mi>M</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">Diag</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mrow><mi mathvariant="normal">vec</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
-(I_K\otimes M_j)\operatorname{Diag}(1/\operatorname{vec}(P_j)),
-</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> is the number of classes. The blocks follow item order and are followed by the identity for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>0</mn></msub><annotation encoding="application/x-tex">L_0</annotation></semantics></math>. <code>outcomes</code> exposes the matrix.</p>
+    <p>For indicator <span class="math inline">\(j\)</span>, let <span class="math inline">\(P_j\)</span> have response categories in rows and classes in columns. Let <span class="math inline">\(M_j\)</span> be the case-by-category indicator matrix for the observed responses. A missing response has a row of zeros. The following matrix equations express the implementation’s direct lookups by observed category. Write <span class="math inline">\(L_0\)</span> for the running case-by-class log densities. Logarithms and divisions here act entry by entry.</p>
+<section class="section level2"><h2 id="transform">transform<a class="anchor" aria-label="anchor" href="#transform"></a>
+</h2>
+<p><span class="math display">\[
+L = L_0+\sum_j M_j\log P_j.
+\]</span></p>
+<p>Each observed item adds the log probability of its response category in each class. The value routine uses a truncated logarithm. The derivative routines use reciprocals of the probabilities and require positive probabilities for the observed categories.</p>
+</section><section class="section level2"><h2 id="update_grad">update_grad<a class="anchor" aria-label="anchor" href="#update_grad"></a>
+</h2>
+<p><span class="math display">\[
+B_j = \frac{M_j^\top G}{P_j}.
+\]</span></p>
+<p>For the incoming gradient <span class="math inline">\(G\)</span> at <span class="math inline">\(L\)</span>, add <span class="math inline">\(B_j\)</span> to the gradient of <span class="math inline">\(P_j\)</span>. The running log density has the identity derivative. The incoming gradient remains on the shared accumulator coordinates.</p>
+</section><section class="section level2"><h2 id="dtransforms">dtransforms<a class="anchor" aria-label="anchor" href="#dtransforms"></a>
+</h2>
+<p><span class="math display">\[
+\dot L = \dot L_0+\sum_j M_j\left(\frac{\dot P_j}{P_j}\right).
+\]</span></p>
+</section><section class="section level2"><h2 id="update_dgrad">update_dgrad<a class="anchor" aria-label="anchor" href="#update_dgrad"></a>
+</h2>
+<p><span class="math display">\[
+\dot B_j = \frac{M_j^\top\dot G}{P_j}
+-\frac{(M_j^\top G)\odot\dot P_j}{P_j^2}.
+\]</span></p>
+</section><section class="section level2"><h2 id="jacobian">jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+J_{P_j} &amp;= (I_K\otimes M_j)
+\operatorname{Diag}\left(\frac{1}{\operatorname{vec}(P_j)}\right),\\
+J_{L_0} &amp;= I_{nK}.
+\end{aligned}
+\]</span></p>
+<p>Here <span class="math inline">\(K\)</span> is the number of classes and <span class="math inline">\(n\)</span> is the number of cases. The probability blocks follow item order and are followed by the identity for <span class="math inline">\(L_0\)</span>. <code>outcomes</code> exposes the matrix.</p>
 <p>Implementation in <code>src/transformations/multinomial.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -259,6 +274,5 @@ L=L_0+\sum_j M_j\log P_j.
 
 
 
-  
-</body>
+  </body>
 </html>

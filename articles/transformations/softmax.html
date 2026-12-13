@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Softmax probabilities • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Softmax probabilities">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Softmax probabilities">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Softmax probabilities</h1>
 
 
 
@@ -75,20 +72,50 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Softmax probabilities</h1></header><p>A vector of logits <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> describes one probability distribution. In <code>transform</code>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-p_i=\frac{\exp(x_i)}{\sum_j\exp(x_j)}.
-</annotation></semantics></math> Adding a common constant to every logit leaves the probabilities unchanged. The value routine uses this property to subtract the largest logit before exponentiation.</p>
-<section class="section level3"><h3 id="direction-and-gradient">Direction and gradient<a class="anchor" aria-label="anchor" href="#direction-and-gradient"></a>
-</h3>
-<p>Set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mi mathvariant="normal">Diag</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>p</mi><msup><mi>p</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">J=\operatorname{Diag}(p)-pp^\top</annotation></semantics></math>. For a direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot x</annotation></semantics></math>, <code>dtransform</code> computes <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>J</mi><mover><mi>x</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>p</mi><mo>⊙</mo><mo stretchy="false" form="prefix">(</mo><mover><mi>x</mi><mo accent="true">̇</mo></mover><mo>−</mo><mn mathvariant="bold">𝟏</mn><mspace width="0.167em"></mspace><msup><mi>p</mi><mi>⊤</mi></msup><mover><mi>x</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot p=J\dot x=p\odot(\dot x-\mathbf1\,p^\top\dot x).
-</annotation></semantics></math> For an incoming gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>, <code>update_grad</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">Jg</annotation></semantics></math> to the input, using the same weighted-centering formula. Because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> is symmetric, this also equals <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>⊤</mi></msup><mi>g</mi></mrow><annotation encoding="application/x-tex">J^\top g</annotation></semantics></math>.</p>
-<p><code>update_dgrad</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>+</mo><mover><mi>J</mi><mo accent="true">̇</mo></mover><mi>g</mi></mrow><annotation encoding="application/x-tex">J\dot g+\dot Jg</annotation></semantics></math>, where <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>J</mi><mo accent="true">̇</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">Diag</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mover><mi>p</mi><mo accent="true">̇</mo></mover><msup><mi>p</mi><mi>⊤</mi></msup><mo>−</mo><mi>p</mi><msup><mover><mi>p</mi><mo accent="true">̇</mo></mover><mi>⊤</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot J=\operatorname{Diag}(\dot p)-\dot p p^\top-p\dot p^\top.
-</annotation></semantics></math><code>jacobian</code> forms <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> explicitly. The directional and reverse routines use vector products.</p>
-</section><section class="section level3"><h3 id="constraint">Constraint<a class="anchor" aria-label="anchor" href="#constraint"></a>
-</h3>
-<p>The probabilities satisfy <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn mathvariant="bold">𝟏</mn><mi>⊤</mi></msup><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mathbf1^\top p=1</annotation></semantics></math>. In output coordinates <code>dconstraints</code> supplies the gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn mathvariant="bold">𝟏</mn><annotation encoding="application/x-tex">\mathbf1</annotation></semantics></math> and the zero Hessian. <code>outcomes</code> returns <code>constraints_deriv</code> and <code>jacobian</code>.</p>
+    <p>A vector of logits <span class="math inline">\(x\)</span> describes one probability distribution.</p>
+<section class="section level2"><h2 id="transform">transform<a class="anchor" aria-label="anchor" href="#transform"></a>
+</h2>
+<p><span class="math display">\[
+p_i = \frac{\exp(x_i)}{\sum_j\exp(x_j)}.
+\]</span></p>
+<p>Adding a common constant to every logit leaves the probabilities unchanged. The value routine uses this property to subtract the largest logit before exponentiation.</p>
+</section><section class="section level2"><h2 id="update_grad">update_grad<a class="anchor" aria-label="anchor" href="#update_grad"></a>
+</h2>
+<p><span class="math display">\[
+b = p\odot(g-\mathbf{1}\,p^\top g).
+\]</span></p>
+<p>Each logit receives the incoming gradient <span class="math inline">\(g\)</span> centered around its probability-weighted mean and multiplied by its probability.</p>
+</section><section class="section level2"><h2 id="dtransforms">dtransforms<a class="anchor" aria-label="anchor" href="#dtransforms"></a>
+</h2>
+<p><span class="math display">\[
+\dot p = p\odot(\dot x-\mathbf{1}\,p^\top\dot x).
+\]</span></p>
+<p>The forward and reverse operations use the same weighted centering because the Jacobian <span class="math inline">\(J\)</span> is symmetric.</p>
+</section><section class="section level2"><h2 id="update_dgrad">update_dgrad<a class="anchor" aria-label="anchor" href="#update_dgrad"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+\dot J &amp;= \operatorname{Diag}(\dot p)-\dot p p^\top-p\dot p^\top,\\
+\dot b &amp;= J\dot g+\dot Jg.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="jacobian">jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
+</h2>
+<p><span class="math display">\[
+J = \operatorname{Diag}(p)-pp^\top.
+\]</span></p>
+<p>The Jacobian is formed explicitly here. The directional and reverse routines use vector products.</p>
+</section><section class="section level2"><h2 id="dconstraints">dconstraints<a class="anchor" aria-label="anchor" href="#dconstraints"></a>
+</h2>
+<p>The probabilities sum to one. In output coordinates the constraint and its derivatives are</p>
+<p><span class="math display">\[
+\begin{aligned}
+c(p)&amp;=\mathbf{1}^\top p-1=0,\\
+\nabla c(p)&amp;=\mathbf{1},\\
+\nabla^2 c(p)&amp;=0.
+\end{aligned}
+\]</span></p>
+<p><code>outcomes</code> returns <code>constraints_deriv</code> and <code>jacobian</code>.</p>
 <p>Implementation in <code>src/transformations/softmax.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -257,6 +284,5 @@ p_i=\frac{\exp(x_i)}{\sum_j\exp(x_j)}.
 
 
 
-  
-</body>
+  </body>
 </html>

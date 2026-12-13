@@ -3,35 +3,48 @@
 # Exponential likelihood in rate coordinates
 
 This unregistered estimator prototype pairs each nonnegative observation
-$`y`$ with a positive rate $`\lambda`$. An exponential waiting time has
-expectation $`1/\lambda`$, so a larger rate implies a shorter expected
+\\y\\ with a positive rate \\\lambda\\. An exponential waiting time has
+expectation \\1/\lambda\\, so a larger rate implies a shorter expected
 wait.
 
-### Loss and derivatives
+### param
 
 `choose_exponential_loglik` takes the observation matrix and selected
-parameter indices. `param` reshapes the selected rates to match the
-data. `log_exponential` and `dlog_exponential_lambda` give the cell log
-density and its rate score,
+parameter indices. The rates are reshaped to match the data. For each
+cell `log_exponential` gives
 
-``` math
-\ell(\lambda)=\log\lambda-\lambda y,\qquad
-s_\lambda=\frac{1}{\lambda}-y .
-```
+\\ \ell(\lambda)=\log\lambda-\lambda y. \\
 
-`F` adds $`-\sum\ell`$ and `outcomes` stores the unscaled sum
-$`\sum\ell`$. The loss gradient used by `G` and its mathematical
-directional change along $`\dot\lambda`$ are
+### F
 
-``` math
-g_\lambda=y-\lambda^{-1},\qquad
-\dot g_\lambda=\lambda^{-2}\dot\lambda .
-```
+\\ F=-\sum\_{i,j}\ell\_{ij}. \\
 
-The mathematical local Hessian is diagonal when every cell has its own
-rate. The prototype supplies the gradient but omits `dG` and exports no
-information or observation-level score matrix. The rate matrix is filled
-by columns in `param`. `G` packs its derivatives by rows, which can
-permute the derivatives when both matrix dimensions exceed one.
+### G
 
-Source file `src/estimators/loglik/exponential_loglik.h`.
+The rate score from `dlog_exponential_lambda` and the loss gradient are
+
+\\ s\_\lambda=\frac{1}{\lambda}-y,\qquad g\_\lambda=y-\frac{1}{\lambda}.
+\\
+
+`param` fills each block in column order and `G` packs its derivatives
+in row order, which can permute derivatives of matrix-shaped inputs.
+
+### dG
+
+This method is missing from the prototype. The mathematical directional
+change along \\\dot\lambda\\ is
+
+\\ \dot g\_\lambda=\frac{\dot\lambda}{\lambda^2}. \\
+
+The local Hessian is diagonal when every cell has its own rate.
+
+### outcomes
+
+The single scalar is the unscaled log likelihood across cells.
+
+\\ \sum\_{i,j}\ell\_{ij}=-F. \\
+
+The prototype exports no observation-level scores or information matrix.
+
+Source file `src/estimators/loglik/exponential_loglik.h`. [Estimator
+reference](https://marcosjnez.github.io/latent/articles/estimators/estimators.md).

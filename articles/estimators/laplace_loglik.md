@@ -3,44 +3,55 @@
 # Laplace likelihood for location and scale
 
 The Laplace density produces an absolute-deviation loss for its
-location. This unregistered prototype uses a free location $`\mu`$ and a
-positive scale $`s`$ for each observation $`y`$.
+location. This unregistered prototype uses a free location \\\mu\\ and a
+positive scale \\s\\ for each observation \\y\\.
 
-### Loss and gradient
+### param
 
 `choose_laplace_loglik` supplies the selected coordinates and data
-matrix. `param` reads the location block followed by the scale block.
-With residual $`r=y-\mu`$, `log_laplace` and the score helpers
-`dlog_laplace_mu` and `dlog_laplace_sigma` give
+matrix. Read the location block followed by the scale block. With
+residual \\r\\, `log_laplace` gives the cell log density
 
-``` math
-\ell=-\log(2s)-|r|/s,\qquad
-s_\mu=\operatorname{sign}(r)/s,\qquad
-s_s=-1/s+|r|/s^2 .
-```
+\\ r=y-\mu,\qquad \ell=-\log(2s)-\frac{\|r\|}{s}. \\
 
-`F` sums $`-\ell`$ and `G` uses the local gradient
-$`g=-(s_\mu,s_s)^\mathsf T`$. At $`r=0`$ the location derivative has a
-kink. The source chooses zero from the subgradient interval
-$`[-1/s,1/s]`$. `outcomes` stores the sum of the signed log densities
-$`\sum\ell`$.
+### F
 
-### Curvature away from the kink
+\\ F=-\sum\_{i,j}\ell\_{ij}. \\
 
-When $`r\ne0`$, the observed Hessian of the cell loss and its
-directional gradient along $`h=(\dot\mu,\dot s)^\mathsf T`$ are
+### G
 
-``` math
-H=\begin{pmatrix}
-0 & \operatorname{sign}(r)/s^2\\
-\operatorname{sign}(r)/s^2 & -1/s^2+2|r|/s^3
-\end{pmatrix},\qquad \dot g=Hh .
-```
+The helpers `dlog_laplace_mu` and `dlog_laplace_sigma` supply the
+scores. Negating the scores gives the local loss gradient.
+
+\\ \begin{aligned} s\_\mu&=\frac{\operatorname{sign}(r)}{s},\\
+s_s&=-\frac{1}{s}+\frac{\|r\|}{s^2},\\ g&=-(s\_\mu,s_s)^\top.
+\end{aligned} \\
+
+At \\r=0\\ the location loss has a kink. The source chooses zero from
+the subgradient interval \\\[-1/s,1/s\]\\. `param` fills each block in
+column order and `G` packs its derivatives in row order, which can
+permute derivatives of matrix-shaped inputs.
+
+### dG
+
+This method is missing from the prototype. When \\r\ne0\\, the observed
+Hessian of the cell loss and its directional gradient along
+\\h=(\dot\mu,\dot s)^\top\\ are
+
+\\ \begin{aligned} H&=\begin{pmatrix} 0 & \operatorname{sign}(r)/s^2\\
+\operatorname{sign}(r)/s^2 & -1/s^2+2\|r\|/s^3 \end{pmatrix},\\\[4pt\]
+\dot g&=Hh. \end{aligned} \\
 
 The zero in the upper left reflects the piecewise-linear location loss.
-A classical joint Hessian does not exist at $`r=0`$. The prototype omits
-`dG` and exports no score or information matrix. `param` fills the two
-input matrices by columns, whereas `G` packs each block by rows, which
-matters for multidimensional data matrices.
+A classical joint Hessian does not exist at \\r=0\\.
 
-Source file `src/estimators/loglik/laplace_loglik.h`.
+### outcomes
+
+The single scalar is the unscaled log likelihood across cells.
+
+\\ \sum\_{i,j}\ell\_{ij}=-F. \\
+
+The prototype exports no observation-level scores or information matrix.
+
+Source file `src/estimators/loglik/laplace_loglik.h`. [Estimator
+reference](https://marcosjnez.github.io/latent/articles/estimators/estimators.md).

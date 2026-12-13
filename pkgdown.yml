@@ -84,7 +84,6 @@ articles:
   manifolds/unit: manifolds/unit.html
   estimators/varimax: estimators/varimax.html
   estimators/varimin: estimators/varimin.html
-  vcov: vcov.html
   estimators/weibull_loglik: estimators/weibull_loglik.html
   optimization/step_size/wolfe: optimization/step_size/wolfe.html
   estimators/xtarget: estimators/xtarget.html
@@ -94,7 +93,7 @@ articles:
   transformations/XYt: transformations/XYt.html
   transformations/XYXt: transformations/XYXt.html
   transformations/XYz: transformations/XYz.html
-last_built: 2026-12-10T11:30Z
+last_built: 2026-12-13T03:52Z
 urls:
   reference: https://marcosjnez.github.io/latent/reference
   article: https://marcosjnez.github.io/latent/articles

@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Target rotation of loadings • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Target rotation of loadings">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Target rotation of loadings">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Target rotation of loadings</h1>
 
 
 
@@ -75,21 +72,40 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Target rotation of loadings</h1></header><p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math> be the loading matrix, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> a target of the same size, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> a matrix of weights. A zero weight leaves its loading free to take any value as far as this criterion is concerned. <code>param</code> stores the weighted residual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mi>W</mi><mo>⊙</mo><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mo>−</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E=W\odot(\Lambda-T)</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⊙</mi><annotation encoding="application/x-tex">\odot</annotation></semantics></math> is entrywise multiplication.</p>
-<p>The criterion and its derivatives have a particularly simple form: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="monospace">𝙵</mtext><mo>:</mo><mspace width="1.0em"></mspace><mi>f</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="postfix">∥</mo><mi>E</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mi>F</mi><mn>2</mn></msubsup><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="monospace">𝙶</mtext><mo>:</mo><mspace width="1.0em"></mspace><mi>G</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>W</mi><mo>⊙</mo><mi>E</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="monospace">𝚍𝙶</mtext><mo>:</mo><mspace width="1.0em"></mspace><mover><mi>G</mi><mo accent="true">̇</mo></mover></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>⊙</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>⊙</mo><mi>U</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
-\begin{aligned}
-\texttt{F}:\quad f&amp;=\tfrac12\|E\|_F^2,\\
-\texttt{G}:\quad G&amp;=W\odot E,\\
-\texttt{dG}:\quad \dot G&amp;=(W\odot W)\odot U .
-\end{aligned}
-</annotation></semantics></math> Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> perturbs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Λ</mi><annotation encoding="application/x-tex">\Lambda</annotation></semantics></math>, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> held fixed. A weight of two multiplies the corresponding squared error and curvature by four. In loading coordinates the curvature is diagonal; a rotation transformation can couple the coordinates later in the gradient sweep.</p>
-<p><code>outcomes</code> records the loss and a second scalar equal to zero. The gradient and its directional derivative accumulate in column-major order.</p>
-<p>Source: <code>src/estimators/rotation/target.h</code>. <a href="../estimators/estimators.html">Estimator reference</a>.</p>
+    <p>Let <span class="math inline">\(\Lambda\)</span> be the loading matrix, <span class="math inline">\(T\)</span> a target of the same size, and <span class="math inline">\(W\)</span> a matrix of weights. A zero weight leaves its loading free to take any value as far as this criterion is concerned.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p>The weighted residual uses entrywise multiplication <span class="math inline">\(\odot\)</span>.</p>
+<p><span class="math display">\[
+E=W\odot(\Lambda-T).
+\]</span></p>
+</section><section class="section level2"><h2 id="f">F<a class="anchor" aria-label="anchor" href="#f"></a>
+</h2>
+<p><span class="math display">\[
+f=\frac{1}{2}\|E\|_F^2.
+\]</span></p>
+</section><section class="section level2"><h2 id="g">G<a class="anchor" aria-label="anchor" href="#g"></a>
+</h2>
+<p><span class="math display">\[
+G=W\odot E.
+\]</span></p>
+</section><section class="section level2"><h2 id="dg">dG<a class="anchor" aria-label="anchor" href="#dg"></a>
+</h2>
+<p>For a perturbation <span class="math inline">\(U\)</span> of <span class="math inline">\(\Lambda\)</span>, with <span class="math inline">\(T\)</span> and <span class="math inline">\(W\)</span> held fixed,</p>
+<p><span class="math display">\[
+\dot G=(W\odot W)\odot U.
+\]</span></p>
+<p>A weight of two multiplies the corresponding squared error and curvature by four. In loading coordinates the curvature is diagonal. A rotation transformation can couple the coordinates later in the gradient sweep.</p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The two reported scalars are the loss and a zero placeholder.</p>
+<p><span class="math display">\[
+(f,\,0).
+\]</span></p>
+<p>The gradient and its directional derivative accumulate in column-major order.</p>
+<p>Source file <code>src/estimators/rotation/target.h</code>. <a href="../estimators/estimators.html">Estimator reference</a>.</p>
 
-
-
-
-<script id="quarto-html-after-body" type="application/javascript">
+</section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -235,7 +251,8 @@
       }
     }
   });
-  </script></main>
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 
@@ -254,6 +271,5 @@
 
 
 
-  
-</body>
+  </body>
 </html>

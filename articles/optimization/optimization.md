@@ -35,31 +35,36 @@ rotation separately. For an EM fit with
 
 ### Directions
 
-Write $`F`$ for the current loss and $`r`$ for its manifold gradient.
-Gradient descent proposes $`d=-r`$. L-BFGS proposes $`d=-Br`$, where
-$`B`$ is its inverse-curvature approximation. Newton–CG instead builds a
-direction by approximately minimizing
+Write \\F\\ for the current loss and \\r\\ for its manifold gradient.
+Gradient descent uses the negative gradient. L-BFGS scales that
+direction by its inverse-curvature approximation \\B\\.
 
-``` math
-m(d)=F+r^\top d+\tfrac12 d^\top H[d].
-```
+\\ \begin{aligned} d\_{\mathrm{GD}}&=-r, \\
+d\_{\mathrm{L\text{-}BFGS}}&=-Br. \end{aligned} \\
 
-Here $`H[d]`$ is the manifold Hessian applied to one direction. The
+Newton–CG builds a direction by approximately minimizing a local
+quadratic model.
+
+\\ m(d)=F+r^\top d+\tfrac12 d^\top H\[d\]. \\
+
+Here \\H\[d\]\\ is the manifold Hessian applied to one direction. The
 optimizer evaluates the dot products in the stored parameter
 coordinates. The [truncated conjugate-gradient
 solver](https://marcosjnez.github.io/latent/articles/optimization/direction/tcg.md)
 constructs the Newton move using these products. In trust-region mode it
-limits the move to a ball of radius $`\Delta`$. In line-search mode it
+limits the move to a ball of radius \\\Delta\\. In line-search mode it
 returns a direction whose length the line search can adjust. Gradient
 descent and L-BFGS construct their directions inside their own algorithm
 routines.
 
 ### Step size
 
-A line search tests a step length $`\alpha`$ along the proposed
-direction $`d`$. On an unconstrained block the trial point is
-$`\theta+\alpha d`$. On a constrained block the manifold’s retraction
+A line search tests a step length \\\alpha\\ along the proposed
+direction \\d\\. On an unconstrained block the trial point is
+\\\theta+\alpha d\\. On a constrained block the manifold’s retraction
 turns the trial move into a feasible point.
+
+\\ \theta\_{\mathrm{trial}}=R\_\theta(\alpha d). \\
 
 - [Armijo
   backtracking](https://marcosjnez.github.io/latent/articles/optimization/step_size/armijo.md)
@@ -88,9 +93,12 @@ evaluations.
 Suppose three untreated subjects have visit counts 1, 2 and 3, and three
 treated subjects have counts 5, 6 and 7. A Poisson regression with a
 treatment indicator must reproduce the group means, 2 and 6. With a log
-link that gives an intercept of $`\log 2`$ and a treatment coefficient
-of $`\log(6/2)=\log 3`$. This lets us check two optimizers against a
-known solution.
+link the coefficients satisfy
+
+\\ \begin{aligned} \beta_0&=\log 2, \\ \beta_1&=\log(6/2)=\log 3.
+\end{aligned} \\
+
+This lets us check two optimizers against a known solution.
 
 ``` r
 
@@ -116,11 +124,14 @@ approximately 2 and 3, respectively.
 
 `fit@Optim$f` is the final objective and `fit@Optim$convergence` records
 whether the selected run met its algorithm’s stopping rule.
-`fit@Optim$iterations` counts outer iterations. For gradient descent,
-L-BFGS and Newton–CG, `ng` is the Euclidean norm of the stored
-manifold-gradient vector. For EM it stores the final relative change in
-the observed objective. The vector `rg` contains the final manifold
-gradient, including for EM.
+`fit@Optim$iterations` counts outer iterations. The vector `rg` contains
+the final manifold gradient \\r\\, including for EM. The scalar `ng`
+depends on the optimizer.
+
+\\ \texttt{ng}= \begin{cases} \dfrac{\lvert
+F\_{\mathrm{new}}-F\_{\mathrm{old}}\rvert} {1+\lvert
+F\_{\mathrm{old}}\rvert}, & \text{EM}, \\\[6pt\] \lVert r\rVert_2, &
+\text{otherwise}. \end{cases} \\
 
 When several starts are used, each has its own model state. The usual
 fitting path returns the start with the smallest finite objective.

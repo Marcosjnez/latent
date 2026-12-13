@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Truncated conjugate gradients • latent</title>
-<script src="../../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../../deps/search-1.0.0/fuse.min.js"></script><script src="../../../deps/search-1.0.0/mark.min.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../../pkgdown.js"></script><meta property="og:title" content="Truncated conjugate gradients">
+<!-- pkgdown --><script src="../../../pkgdown.js"></script><link href="../../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Truncated conjugate gradients">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Truncated conjugate gradients</h1>
 
 
 
@@ -75,37 +72,76 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Truncated conjugate gradients</h1></header><p>At each <a href="../../optimization/algorithm/newton.html">Newton iteration</a>, the optimizer has a gradient and can ask how the gradient changes in any given direction. Truncated conjugate gradients (TCG) uses those two pieces of information to propose a move. With a <a href="../../optimization/step_size/trust.html">trust region</a>, it can return a move exactly on the boundary. With a line search, it returns a direction whose length the line search can adjust.</p>
-<section class="section level3"><h3 id="what-is-being-solved">What is being solved?<a class="anchor" aria-label="anchor" href="#what-is-being-solved"></a>
-</h3>
-<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> be the manifold gradient at the current parameters, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> a proposed displacement in the tangent space, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>s</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">H[s]</annotation></semantics></math> the manifold Hessian applied to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>. The quadratic model for the change in loss is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>g</mi><mi>⊤</mi></msup><mi>s</mi><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msup><mi>s</mi><mi>⊤</mi></msup><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>s</mi><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+    <p>At each <a href="../../optimization/algorithm/newton.html">Newton iteration</a>, the optimizer has a gradient and can ask how the gradient changes in any given direction. Truncated conjugate gradients (TCG) uses those two pieces of information to propose a move. With a <a href="../../optimization/step_size/trust.html">trust region</a>, it can return a move exactly on the boundary. With a line search, it returns a direction whose length the line search can adjust.</p>
+<section class="section level2"><h2 id="quadratic-model">Quadratic model<a class="anchor" aria-label="anchor" href="#quadratic-model"></a>
+</h2>
+<p>Let <span class="math inline">\(g\)</span> be the manifold gradient at the current parameters, <span class="math inline">\(s\)</span> a proposed displacement in the tangent space, and <span class="math inline">\(H[s]\)</span> the manifold Hessian applied to <span class="math inline">\(s\)</span>. The quadratic model for the change in loss is</p>
+<p><span class="math display">\[
 q(s)=g^\top s+\tfrac12 s^\top H[s].
-</annotation></semantics></math> The Newton equation is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>s</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>−</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">H[s]=-g</annotation></semantics></math>. When the curvature is positive definite in Euclidean coordinates, its solution minimizes this quadratic. The trust-region variant also requires <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>s</mi><mo stretchy="false" form="postfix">∥</mo><mo>≤</mo><mi mathvariant="normal">Δ</mi></mrow><annotation encoding="application/x-tex">\|s\|\leq\Delta</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> is the current radius. The implementation uses ordinary dot products and norms of the stored tangent vectors, including for blocks with a probability-dependent manifold metric.</p>
-</section><section class="section level3"><h3 id="how-one-iteration-works">How one iteration works<a class="anchor" aria-label="anchor" href="#how-one-iteration-works"></a>
-</h3>
-<p>Start with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math>. The residual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mi>g</mi><mo>−</mo><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>s</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">r=-g-H[s]</annotation></semantics></math> measures how far the current move is from solving the Newton equation. Initially <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>−</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">r=-g</annotation></semantics></math> and the first search direction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">p=r</annotation></semantics></math>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g=0</annotation></semantics></math>, the routine returns the zero move.</p>
-<ol type="1">
-<li>Compute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>p</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">w=H[p]</annotation></semantics></math> and the curvature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mi>⊤</mi></msup><mi>w</mi></mrow><annotation encoding="application/x-tex">p^\top w</annotation></semantics></math>. For positive curvature, take a trial step of length <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>r</mi><mi>⊤</mi></msup><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>p</mi><mi>⊤</mi></msup><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\alpha=(r^\top r)/(p^\top w)</annotation></semantics></math> along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</li>
-<li>If the trial is inside the allowed radius, or no radius applies, update <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>←</mo><mi>s</mi><mo>+</mo><mi>α</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">s\leftarrow s+\alpha p</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>=</mo><mi>r</mi><mo>−</mo><mi>α</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">r_{\mathrm{new}}=r-\alpha w</annotation></semantics></math>. In the bounded run a trial that reaches or crosses the radius goes directly to the boundary calculation below.</li>
-<li>If the residual is sufficiently small, return <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>. Otherwise set <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>←</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>+</mo><mfrac><mrow><msubsup><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow><mi>⊤</mi></msubsup><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><mrow><msup><mi>r</mi><mi>⊤</mi></msup><mi>r</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi>p</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
-p\leftarrow r_{\mathrm{new}}+
-\frac{r_{\mathrm{new}}^\top r_{\mathrm{new}}}{r^\top r}\,p,
-</annotation></semantics></math> replace <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{new}}</annotation></semantics></math>, and continue up to the inner iteration limit.</li>
-</ol>
-<p>The Hessian action in the first step comes from the fitted model itself. The transformations propagate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> forward with <code>dtransform</code>, the estimators differentiate their gradients with <code>dG</code>, and the transformations propagate those derivatives back with <code>update_dgrad</code>. The manifold reads the current parameter blocks and applies its <code>hess</code> method. Each iteration therefore needs the action in one direction. <a href="../../pipeline.html#differentiating-the-gradient-in-one-direction">Model derivative pipeline</a>.</p>
-</section><section class="section level3"><h3 id="boundary-and-stopping-rules">Boundary and stopping rules<a class="anchor" aria-label="anchor" href="#boundary-and-stopping-rules"></a>
-</h3>
-<p>If a bounded move reaches the boundary, start from the last interior <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> and return <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>+</mo><mi>τ</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">s+\tau p</annotation></semantics></math> with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>s</mi><mo>+</mo><mi>τ</mi><mi>p</mi><mo stretchy="false" form="postfix">∥</mo><mo>=</mo><mi mathvariant="normal">Δ</mi></mrow><annotation encoding="application/x-tex">\|s+\tau p\|=\Delta</annotation></semantics></math>. Expanding the norm gives the positive root <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mfrac><mrow><mi>−</mi><msup><mi>s</mi><mi>⊤</mi></msup><mi>p</mi><mo>+</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mi>⊤</mi></msup><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>p</mi><mi>⊤</mi></msup><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msup><mi mathvariant="normal">Δ</mi><mn>2</mn></msup><mo>−</mo><msup><mi>s</mi><mi>⊤</mi></msup><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><mrow><msup><mi>p</mi><mi>⊤</mi></msup><mi>p</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\tau=\frac{-s^\top p+
-\sqrt{(s^\top p)^2+(p^\top p)(\Delta^2-s^\top s)}}{p^\top p}.
-</annotation></semantics></math> Zero or negative curvature also triggers this boundary move in a bounded run. The routine marks the boundary as reached, which lets the trust-region controller enlarge the radius if the actual reduction agrees well with the predicted reduction.</p>
-<p>In an unbounded run, zero or negative curvature on the first iteration gives the negative gradient. If it occurs later, TCG returns the displacement already accumulated. Nonfinite curvature ends either run immediately, retaining the current displacement except for the first unbounded iteration, which falls back to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">-g</annotation></semantics></math>. The outer Newton algorithm checks that its line-search direction is finite and has negative slope.</p>
-<p>Both variants stop after an interior update if <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo stretchy="false" form="postfix">∥</mo><mo>&lt;</mo><mo stretchy="false" form="postfix">∥</mo><mi>g</mi><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">∥</mo><mi>g</mi><mo stretchy="false" form="postfix">∥</mo><mo>,</mo><mn>0.01</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\|r_{\mathrm{new}}\| &lt; \|g\|\,\min(\|g\|,0.01).
-</annotation></semantics></math> For example, when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>g</mi><mo stretchy="false" form="postfix">∥</mo><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\|g\|=0.1</annotation></semantics></math>, the residual threshold is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.001</mn><annotation encoding="application/x-tex">0.001</annotation></semantics></math>. When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>g</mi><mo stretchy="false" form="postfix">∥</mo><mo>=</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">\|g\|=0.001</annotation></semantics></math>, the threshold tightens to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.000001</mn><annotation encoding="application/x-tex">0.000001</annotation></semantics></math>. The control <code>tcg_maxit</code> limits the inner iterations for one proposal. The outer Newton convergence test is a separate check on the gradient of the fitted loss.</p>
-</section><section class="section level3"><h3 id="a-two-coordinate-example">A two-coordinate example<a class="anchor" aria-label="anchor" href="#a-two-coordinate-example"></a>
-</h3>
-<p>Take <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">g=(-2,0)^\top</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">H=\operatorname{diag}(2,1)</annotation></semantics></math>. The first search direction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">p=(2,0)^\top</annotation></semantics></math>, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mi>⊤</mi></msup><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>p</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">p^\top H[p]=8</annotation></semantics></math>. The unbounded update uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>4</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">\alpha=4/8</annotation></semantics></math> and returns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">s=(1,0)^\top</annotation></semantics></math>, which solves the Newton equation exactly. With radius <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\Delta=0.5</annotation></semantics></math>, the same trial crosses the boundary. The positive root gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\tau=0.25</annotation></semantics></math> and the returned move is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.5</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">(0.5,0)^\top</annotation></semantics></math>. Its predicted loss reduction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">-q(s)=0.75</annotation></semantics></math>. The trust-region controller evaluates the actual loss to decide whether to accept it.</p>
+\]</span></p>
+<p>The Newton equation is <span class="math inline">\(H[s]=-g\)</span>. When the curvature is positive definite in Euclidean coordinates, its solution minimizes this quadratic. The trust-region variant also requires <span class="math inline">\(\lVert s\rVert_2\le\Delta\)</span>, where <span class="math inline">\(\Delta\)</span> is the current radius. The implementation uses ordinary dot products and norms of the stored tangent vectors, including for blocks with a probability-dependent manifold metric.</p>
+</section><section class="section level2"><h2 id="initial-direction">Initial direction<a class="anchor" aria-label="anchor" href="#initial-direction"></a>
+</h2>
+<p>The residual <span class="math inline">\(r=-g-H[s]\)</span> measures how far the current move is from solving the Newton equation. The first search direction <span class="math inline">\(p\)</span> equals the initial residual.</p>
+<p><span class="math display">\[
+s=0,\qquad r=-g,\qquad p=r.
+\]</span></p>
+<p>If <span class="math inline">\(g=0\)</span>, the routine returns the zero move.</p>
+</section><section class="section level2"><h2 id="directional-curvature">Directional curvature<a class="anchor" aria-label="anchor" href="#directional-curvature"></a>
+</h2>
+<p>The Hessian action <span class="math inline">\(w\)</span> in direction <span class="math inline">\(p\)</span> gives the curvature <span class="math inline">\(\kappa\)</span>.</p>
+<p><span class="math display">\[
+w=H[p],\qquad \kappa=p^\top w.
+\]</span></p>
+<p>The transformations propagate <span class="math inline">\(p\)</span> forward with <code>dtransform</code>, the estimators differentiate their gradients with <code>dG</code>, and the transformations propagate those derivatives back with <code>update_dgrad</code>. The manifold reads the current parameter blocks and applies its <code>hess</code> method. Each iteration therefore needs the action in one direction. See the <a href="../../pipeline.html#differentiating-the-gradient-in-one-direction">model derivative pipeline</a>.</p>
+</section><section class="section level2"><h2 id="interior-update">Interior update<a class="anchor" aria-label="anchor" href="#interior-update"></a>
+</h2>
+<p>For positive curvature, take a trial step along <span class="math inline">\(p\)</span>. If the trial is inside the allowed radius, or no radius applies, update the displacement and residual.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\alpha&amp;=\frac{r^\top r}{\kappa}, \\
+s_{\mathrm{new}}&amp;=s+\alpha p, \\
+r_{\mathrm{new}}&amp;=r-\alpha w.
+\end{aligned}
+\]</span></p>
+<p>An interior step with sufficiently small residual ends the solve. Otherwise, compute the next conjugate direction and continue from the new displacement and residual.</p>
+<p><span class="math display">\[
+p_{\mathrm{new}}=r_{\mathrm{new}}+
+\frac{r_{\mathrm{new}}^\top r_{\mathrm{new}}}{r^\top r}\,p.
+\]</span></p>
+</section><section class="section level2"><h2 id="boundary-update">Boundary update<a class="anchor" aria-label="anchor" href="#boundary-update"></a>
+</h2>
+<p>When a bounded trial reaches or crosses the radius, start from the last interior <span class="math inline">\(s\)</span> and return <span class="math inline">\(s+\tau p\)</span> with <span class="math inline">\(\lVert s+\tau p\rVert_2=\Delta\)</span>. Expanding the norm gives the positive root</p>
+<p><span class="math display">\[
+\begin{aligned}
+a&amp;=p^\top p,\qquad b=s^\top p, \\
+c&amp;=s^\top s-\Delta^2, \\
+\tau&amp;=\frac{-b+\sqrt{b^2-ac}}{a}.
+\end{aligned}
+\]</span></p>
+<p>Zero or negative curvature also triggers this boundary move in a bounded run. The routine marks the boundary as reached, which lets the trust-region controller enlarge the radius if the actual reduction agrees well with the predicted reduction.</p>
+</section><section class="section level2"><h2 id="unbounded-direction">Unbounded direction<a class="anchor" aria-label="anchor" href="#unbounded-direction"></a>
+</h2>
+<p>If the curvature is zero or negative in an unbounded run, TCG returns</p>
+<p><span class="math display">\[
+s_{\mathrm{returned}}=
+\begin{cases}
+-g, &amp; \text{first iteration}, \\
+s, &amp; \text{later iterations}.
+\end{cases}
+\]</span></p>
+<p>Nonfinite curvature ends either run immediately, retaining the current displacement except for the first unbounded iteration, which falls back to <span class="math inline">\(-g\)</span>. The outer Newton algorithm checks that its line-search direction is finite and has negative slope.</p>
+</section><section class="section level2"><h2 id="stopping-rule">Stopping rule<a class="anchor" aria-label="anchor" href="#stopping-rule"></a>
+</h2>
+<p>Both variants stop after an interior update if</p>
+<p><span class="math display">\[
+\lVert r_{\mathrm{new}}\rVert_2
+&lt;\lVert g\rVert_2\min(\lVert g\rVert_2,0.01).
+\]</span></p>
+<p>For example, when <span class="math inline">\(\|g\|=0.1\)</span>, the residual threshold is <span class="math inline">\(0.001\)</span>. When <span class="math inline">\(\|g\|=0.001\)</span>, the threshold tightens to <span class="math inline">\(0.000001\)</span>. The control <code>tcg_maxit</code> limits the inner iterations for one proposal. The outer Newton convergence test is a separate check on the gradient of the fitted loss.</p>
+</section><section class="section level2"><h2 id="a-two-coordinate-example">A two-coordinate example<a class="anchor" aria-label="anchor" href="#a-two-coordinate-example"></a>
+</h2>
+<p>Take <span class="math inline">\(g=(-2,0)^\top\)</span> and <span class="math inline">\(H=\operatorname{diag}(2,1)\)</span>. The first search direction is <span class="math inline">\(p=(2,0)^\top\)</span>, with <span class="math inline">\(p^\top H[p]=8\)</span>. The unbounded update uses <span class="math inline">\(\alpha=4/8\)</span> and returns <span class="math inline">\(s=(1,0)^\top\)</span>, which solves the Newton equation exactly. With radius <span class="math inline">\(\Delta=0.5\)</span>, the same trial crosses the boundary. The positive root gives <span class="math inline">\(\tau=0.25\)</span> and the returned move is <span class="math inline">\((0.5,0)^\top\)</span>. Its predicted loss reduction is <span class="math inline">\(-q(s)=0.75\)</span>. The trust-region controller evaluates the actual loss to decide whether to accept it.</p>
 <p>The two overloads are implemented in <code>src/optimization/direction/tcg.h</code>. <a href="../../optimization/optimization.html">Optimization overview</a>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -274,6 +310,5 @@ p\leftarrow r_{\mathrm{new}}+
 
 
 
-  
-</body>
+  </body>
 </html>

@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Logarithm • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Logarithm">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Logarithm">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Logarithm</h1>
 
 
 
@@ -75,19 +72,37 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Logarithm</h1></header><p>The logarithm changes a positive coordinate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math> into a real-valued coordinate. <code>transform</code> computes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">y=\log x</annotation></semantics></math> entry by entry. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>e</mi><mo>,</mo><msup><mi>e</mi><mn>2</mn></msup><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">x=(1,e,e^2)^\top</annotation></semantics></math>, for example, the output is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">(0,1,2)^\top</annotation></semantics></math>.</p>
-<section class="section level3"><h3 id="forward-direction-and-jacobian">Forward direction and Jacobian<a class="anchor" aria-label="anchor" href="#forward-direction-and-jacobian"></a>
-</h3>
-<p>A dot denotes a perturbation at the current value of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. <code>dtransform</code> computes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̇</mo></mover><mo>=</mo><mover><mi>x</mi><mo accent="true">̇</mo></mover><mi>/</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\dot y=\dot x/x</annotation></semantics></math>, with division entry by entry. Since each output depends only on the matching input, <code>jacobian</code> returns <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mi mathvariant="normal">Diag</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-J=\operatorname{Diag}(1/x).
-</annotation></semantics></math></p>
-</section><section class="section level3"><h3 id="sending-the-gradient-back">Sending the gradient back<a class="anchor" aria-label="anchor" href="#sending-the-gradient-back"></a>
-</h3>
-<p>Suppose the loss already has gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> with respect to the log coordinates. <code>update_grad</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>⊤</mi></msup><mi>g</mi><mo>=</mo><mi>g</mi><mi>/</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">J^\top g=g/x</annotation></semantics></math> to the gradient in the original coordinates.</p>
-<p>As <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> moves, both <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> and the reciprocal <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">1/x</annotation></semantics></math> can change. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>g</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot g</annotation></semantics></math> is the directional change arriving from later steps, <code>update_dgrad</code> adds <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mover><mi>g</mi><mo accent="true">̇</mo></mover><mi>x</mi></mfrac><mo>−</mo><mfrac><mrow><mi>g</mi><mo>⊙</mo><mover><mi>x</mi><mo accent="true">̇</mo></mover></mrow><msup><mi>x</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\frac{\dot g}{x}-\frac{g\odot\dot x}{x^2}.
-</annotation></semantics></math> Every operation in this expression is entry by entry. For a scalar <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math> with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">g=3</annotation></semantics></math>, moving in direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">̇</mo></mover><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\dot x=1</annotation></semantics></math> while <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> stays fixed changes the input gradient at rate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">-3/4</annotation></semantics></math>.</p>
-<p><code>outcomes</code> exposes the Jacobian. The value routine uses Armadillo’s truncated logarithm. Its derivative routines divide by the original input, so these smooth formulas apply for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_i&gt;0</annotation></semantics></math>.</p>
+    <p>The logarithm changes a positive coordinate <span class="math inline">\(x_i\)</span> into a real-valued coordinate. All operations on vectors below act entry by entry.</p>
+<section class="section level2"><h2 id="transform">transform<a class="anchor" aria-label="anchor" href="#transform"></a>
+</h2>
+<p><span class="math display">\[
+y = \log x.
+\]</span></p>
+<p>With <span class="math inline">\(x=(1,e,e^2)^\top\)</span>, for example, the output is <span class="math inline">\((0,1,2)^\top\)</span>. The value routine uses Armadillo’s truncated logarithm. Its derivative routines divide by the original input, so the smooth formulas apply for <span class="math inline">\(x_i&gt;0\)</span>.</p>
+</section><section class="section level2"><h2 id="update_grad">update_grad<a class="anchor" aria-label="anchor" href="#update_grad"></a>
+</h2>
+<p><span class="math display">\[
+b = \frac{g}{x}.
+\]</span></p>
+<p>Here <span class="math inline">\(g\)</span> is the gradient of the loss with respect to the log coordinates. The contribution <span class="math inline">\(b\)</span> is added in the original coordinates.</p>
+</section><section class="section level2"><h2 id="dtransforms">dtransforms<a class="anchor" aria-label="anchor" href="#dtransforms"></a>
+</h2>
+<p><span class="math display">\[
+\dot y = \frac{\dot x}{x}.
+\]</span></p>
+<p>A dot denotes a perturbation at the current value of <span class="math inline">\(x\)</span>.</p>
+</section><section class="section level2"><h2 id="update_dgrad">update_dgrad<a class="anchor" aria-label="anchor" href="#update_dgrad"></a>
+</h2>
+<p><span class="math display">\[
+\dot b = \frac{\dot g}{x}-\frac{g\odot\dot x}{x^2}.
+\]</span></p>
+<p>As <span class="math inline">\(x\)</span> moves, both <span class="math inline">\(g\)</span> and the reciprocal <span class="math inline">\(1/x\)</span> can change. For a scalar <span class="math inline">\(x=2\)</span> with <span class="math inline">\(g=3\)</span>, moving in direction <span class="math inline">\(\dot x=1\)</span> while <span class="math inline">\(g\)</span> stays fixed changes the input gradient at rate <span class="math inline">\(-3/4\)</span>.</p>
+</section><section class="section level2"><h2 id="jacobian">jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
+</h2>
+<p><span class="math display">\[
+J = \operatorname{Diag}\left(\frac{1}{x}\right).
+\]</span></p>
+<p>Each output depends only on the matching input. <code>outcomes</code> exposes the Jacobian.</p>
 <p>Implementation in <code>src/transformations/logarithm.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -256,6 +271,5 @@ J=\operatorname{Diag}(1/x).
 
 
 
-  
-</body>
+  </body>
 </html>

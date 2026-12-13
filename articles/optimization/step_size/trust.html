@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>The Newton trust-region step • latent</title>
-<script src="../../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../../deps/search-1.0.0/fuse.min.js"></script><script src="../../../deps/search-1.0.0/mark.min.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../../pkgdown.js"></script><meta property="og:title" content="The Newton trust-region step">
+<!-- pkgdown --><script src="../../../pkgdown.js"></script><link href="../../../extra.css" rel="stylesheet">
+<meta property="og:title" content="The Newton trust-region step">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">The Newton trust-region step</h1>
 
 
 
@@ -75,67 +72,64 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">The Newton trust-region step</h1></header><p>A trust region limits how far the optimizer relies on a local quadratic approximation. Its radius determines the proposal, and the agreement between predicted and actual improvement determines the next radius. This is the default step for <a href="../../optimization/algorithm/newton.html">Newton–CG</a> when no step method is supplied. Select it explicitly with <code>step = "trust"</code>. It is also available for a Newton M step inside EM.</p>
-<section class="section level3"><h3 id="a-bounded-newton-proposal">A bounded Newton proposal<a class="anchor" aria-label="anchor" href="#a-bounded-newton-proposal"></a>
-</h3>
-<p>At the current point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> be the manifold gradient and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>d</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">H[d]</annotation></semantics></math> the manifold Hessian applied to direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>. <a href="../../optimization/direction/tcg.html">Truncated conjugate gradients</a> approximately minimize the quadratic model</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msup><mi>r</mi><mi>⊤</mi></msup><mi>d</mi><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msup><mi>d</mi><mi>⊤</mi></msup><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>d</mi><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mi>d</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msub><mo>≤</mo><mi mathvariant="normal">Δ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
-m(d)=F(\theta)+r^\top d+\tfrac12 d^\top H[d],
-\qquad \lVert d\rVert_2\leq\Delta .
-</annotation></semantics></math></p>
-<p>The norm and the dot products are evaluated in the stored parameter coordinates. The radius <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> starts at one and is retained between proposals within this Newton run. The inner solver reports whether the proposal reached the boundary. The outer step evaluates one Hessian action along the returned <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> to obtain the <strong>predicted reduction</strong></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msup><mi>r</mi><mi>⊤</mi></msup><mi>d</mi><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msup><mi>d</mi><mi>⊤</mi></msup><mi>H</mi><mo stretchy="false" form="prefix">[</mo><mi>d</mi><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-p=m(0)-m(d)=-r^\top d-\tfrac12 d^\top H[d].
-</annotation></semantics></math></p>
-<p>A nonfinite direction or a nonfinite or nonpositive <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> leaves the current point in place and shrinks the radius to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\Delta/4</annotation></semantics></math>. Otherwise the algorithm evaluates one feasible candidate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mo>+</mo></msub><mo>=</mo><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\theta_+=R_\theta(d)</annotation></semantics></math>. Its <strong>actual reduction</strong> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mo>+</mo></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a=F(\theta)-F(\theta_+)</annotation></semantics></math>. The ratio <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mi>a</mi><mi>/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">\rho=a/p</annotation></semantics></math> is one when the model predicts the improvement exactly. Nonfinite coordinates, transformed quantities, candidate loss or ratio count as a failed proposal.</p>
-</section><section class="section level3"><h3 id="accepting-the-point-and-updating-the-radius">Accepting the point and updating the radius<a class="anchor" aria-label="anchor" href="#accepting-the-point-and-updating-the-radius"></a>
-</h3>
-<p>The implementation makes two decisions from the same ratio.</p>
-<table class="table caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead><tr class="header">
-<th>Agreement</th>
-<th>Selected point</th>
-<th>Radius for the next proposal</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>Invalid candidate or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>≤</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">\rho\leq 0.20</annotation></semantics></math>
-</td>
-<td>Keep <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
-</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\Delta/4</annotation></semantics></math></td>
-</tr>
-<tr class="even">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.20</mn><mo>&lt;</mo><mi>ρ</mi><mo>&lt;</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">0.20&lt;\rho&lt;0.25</annotation></semantics></math></td>
-<td>Accept <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mo>+</mo></msub><annotation encoding="application/x-tex">\theta_+</annotation></semantics></math>
-</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\Delta/4</annotation></semantics></math></td>
-</tr>
-<tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.25</mn><mo>≤</mo><mi>ρ</mi><mo>≤</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">0.25\leq\rho\leq0.75</annotation></semantics></math></td>
-<td>Accept <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mo>+</mo></msub><annotation encoding="application/x-tex">\theta_+</annotation></semantics></math>
-</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></td>
-</tr>
-<tr class="even">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>&gt;</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">\rho&gt;0.75</annotation></semantics></math></td>
-<td>Accept <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mo>+</mo></msub><annotation encoding="application/x-tex">\theta_+</annotation></semantics></math>
-</td>
-<td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi mathvariant="normal">Δ</mi><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(2\Delta,10)</annotation></semantics></math> if the boundary was reached, otherwise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
-</td>
-</tr>
-</tbody>
-</table>
-<p>A small improvement can therefore justify accepting the parameters and simultaneously reducing the distance trusted for the next iteration. After a rejected candidate, the routine rebuilds the model quantities at the retained point and records zero loss change. Each call makes one proposal. A smaller radius takes effect on the next Newton iteration.</p>
-</section><section class="section level3"><h3 id="when-the-quadratic-model-is-exact">When the quadratic model is exact<a class="anchor" aria-label="anchor" href="#when-the-quadratic-model-is-exact"></a>
-</h3>
-<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo>−</mo><mn>3</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F(\theta)=(\theta-3)^2/2</annotation></semantics></math>, take <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta=0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta=1</annotation></semantics></math>. The gradient is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math> and the Hessian is one. The unrestricted Newton step would be three, so the bounded proposal is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d=1</annotation></semantics></math>. Both predicted and actual reductions equal <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.5</mn><annotation encoding="application/x-tex">2.5</annotation></semantics></math>. Thus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho=1</annotation></semantics></math>, the candidate is accepted, and the boundary hit doubles the radius to two. The next proposal can reach <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\theta=3</annotation></semantics></math>.</p>
+    <p>A trust region limits how far the optimizer relies on a local quadratic approximation. Its radius determines the proposal, and the agreement between predicted and actual improvement determines the next radius. This is the default step for <a href="../../optimization/algorithm/newton.html">Newton–CG</a> when no step method is supplied. Select it explicitly with <code>step = "trust"</code>. It is also available for a Newton M step inside EM.</p>
+<section class="section level2"><h2 id="bounded-newton-proposal">Bounded Newton proposal<a class="anchor" aria-label="anchor" href="#bounded-newton-proposal"></a>
+</h2>
+<p>At the current point <span class="math inline">\(\theta\)</span>, let <span class="math inline">\(r\)</span> be the manifold gradient and <span class="math inline">\(H[d]\)</span> the manifold Hessian applied to direction <span class="math inline">\(d\)</span>. <a href="../../optimization/direction/tcg.html">Truncated conjugate gradients</a> approximately minimize the quadratic model under the radius constraint.</p>
+<p><span class="math display">\[
+\begin{aligned}
+m(d)&amp;=F(\theta)+r^\top d+\tfrac12 d^\top H[d], \\
+\lVert d\rVert_2&amp;\le\Delta.
+\end{aligned}
+\]</span></p>
+<p>The norm and the dot products are evaluated in the stored parameter coordinates. The radius <span class="math inline">\(\Delta\)</span> starts at one and is retained between proposals within this Newton run. The inner solver reports whether the proposal reached the boundary.</p>
+</section><section class="section level2"><h2 id="predicted-reduction">Predicted reduction<a class="anchor" aria-label="anchor" href="#predicted-reduction"></a>
+</h2>
+<p>The outer step evaluates one Hessian action along the returned <span class="math inline">\(d\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+p&amp;=m(0)-m(d) \\
+&amp;=-r^\top d-\tfrac12 d^\top H[d].
+\end{aligned}
+\]</span></p>
+<p>A nonfinite direction or a nonfinite or nonpositive <span class="math inline">\(p\)</span> leaves the current point in place and shrinks the radius to <span class="math inline">\(\Delta/4\)</span>.</p>
+</section><section class="section level2"><h2 id="actual-reduction">Actual reduction<a class="anchor" aria-label="anchor" href="#actual-reduction"></a>
+</h2>
+<p>Otherwise the algorithm evaluates one feasible candidate <span class="math inline">\(\theta_+\)</span> and compares the loss reduction with its prediction.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\theta_+&amp;=R_\theta(d), \\
+a&amp;=F(\theta)-F(\theta_+), \\
+\rho&amp;=\frac{a}{p}.
+\end{aligned}
+\]</span></p>
+<p>The ratio is one when the model predicts the improvement exactly. Nonfinite coordinates, transformed quantities, candidate loss or ratio count as a failed proposal. The code sets <span class="math inline">\(\rho=-\infty\)</span> for such a candidate.</p>
+</section><section class="section level2"><h2 id="update">update<a class="anchor" aria-label="anchor" href="#update"></a>
+</h2>
+<p>The method accepts the candidate only if the ratio exceeds <span class="math inline">\(0.20\)</span>.</p>
+<p><span class="math display">\[
+\theta_{\mathrm{new}}=
+\begin{cases}
+\theta_+, &amp; \rho&gt;0.20, \\
+\theta, &amp; \rho\le 0.20.
+\end{cases}
+\]</span></p>
+<p>After a rejected candidate, the routine rebuilds the model quantities at the retained point and records zero loss change.</p>
+</section><section class="section level2"><h2 id="radius-update">Radius update<a class="anchor" aria-label="anchor" href="#radius-update"></a>
+</h2>
+<p>The next radius depends on the same ratio and on whether the proposal reached the boundary. Write <span class="math inline">\(b=1\)</span> for a boundary step and <span class="math inline">\(b=0\)</span> otherwise.</p>
+<p><span class="math display">\[
+\Delta_{\mathrm{new}}=
+\begin{cases}
+\Delta/4,&amp; \rho&lt;0.25, \\
+\min(2\Delta,10),&amp; \rho&gt;0.75,\ b=1, \\
+\Delta,&amp; \text{otherwise}.
+\end{cases}
+\]</span></p>
+<p>When <span class="math inline">\(0.20&lt;\rho&lt;0.25\)</span>, the optimizer accepts the parameters and reduces the distance trusted for the next iteration. Each call makes one proposal. A smaller radius takes effect on the next Newton iteration.</p>
+</section><section class="section level2"><h2 id="when-the-quadratic-model-is-exact">When the quadratic model is exact<a class="anchor" aria-label="anchor" href="#when-the-quadratic-model-is-exact"></a>
+</h2>
+<p>For <span class="math inline">\(F(\theta)=(\theta-3)^2/2\)</span>, take <span class="math inline">\(\theta=0\)</span> and <span class="math inline">\(\Delta=1\)</span>. The gradient is <span class="math inline">\(-3\)</span> and the Hessian is one. The unrestricted Newton step would be three, so the bounded proposal is <span class="math inline">\(d=1\)</span>. Both predicted and actual reductions equal <span class="math inline">\(2.5\)</span>. Thus <span class="math inline">\(\rho=1\)</span>, the candidate is accepted, and the boundary hit doubles the radius to two. The next proposal can reach <span class="math inline">\(\theta=3\)</span>.</p>
 <p><a href="../../optimization/optimization.html">Optimization overview</a></p>
 <p>Source files <code>src/optimization/step_update/trust.h</code> and <code>src/optimization/stepsize.h</code>.</p>
 
@@ -305,6 +299,5 @@ p=m(0)-m(d)=-r^\top d-\tfrac12 d^\top H[d].
 
 
 
-  
-</body>
+  </body>
 </html>

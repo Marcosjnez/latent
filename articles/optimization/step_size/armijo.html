@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Armijo backtracking • latent</title>
-<script src="../../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../../deps/search-1.0.0/fuse.min.js"></script><script src="../../../deps/search-1.0.0/mark.min.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../../pkgdown.js"></script><meta property="og:title" content="Armijo backtracking">
+<!-- pkgdown --><script src="../../../pkgdown.js"></script><link href="../../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Armijo backtracking">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Armijo backtracking</h1>
 
 
 
@@ -75,22 +72,52 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Armijo backtracking</h1></header><p>A search direction tells us which way to move. The Armijo rule decides how far to go by asking how much of the decrease predicted by the current gradient actually occurs. Set <code>step = "armijo"</code> in the optimizer control to select it.</p>
-<section class="section level3"><h3 id="sufficient-decrease">Sufficient decrease<a class="anchor" aria-label="anchor" href="#sufficient-decrease"></a>
-</h3>
-<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> be the loss, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> the current parameters, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> the manifold gradient and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> the proposed direction. The implementation uses the coordinate dot product <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><msup><mi>d</mi><mi>⊤</mi></msup><mi>r</mi></mrow><annotation encoding="application/x-tex">s_0=d^\top r</annotation></semantics></math>. A descent direction has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_0&lt;0</annotation></semantics></math>. A trial of length <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> evaluates the feasible point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_\theta(\alpha d)</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> denotes the manifold retraction. In Euclidean coordinates this point is simply <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>+</mo><mi>α</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">\theta+\alpha d</annotation></semantics></math>.</p>
+    <p>A search direction tells us which way to move. The Armijo rule decides how far to go by asking how much of the decrease predicted by the current gradient actually occurs. Set <code>step = "armijo"</code> in the optimizer control to select it.</p>
+<section class="section level2"><h2 id="initial-step-length">Initial step length<a class="anchor" aria-label="anchor" href="#initial-step-length"></a>
+</h2>
+<p>Let <span class="math inline">\(F\)</span> be the loss, <span class="math inline">\(\theta\)</span> the current parameters, <span class="math inline">\(r\)</span> the manifold gradient and <span class="math inline">\(d\)</span> the proposed direction. Write <span class="math inline">\(\alpha_{\min}\)</span> for <code>ss_min</code> and <span class="math inline">\(\gamma\)</span> for <code>ss_fac</code>. On the first call, <code>ss</code> supplies the previous length <span class="math inline">\(\alpha_{\mathrm{prev}}\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+a&amp;=\max(\alpha_{\min},\gamma\alpha_{\mathrm{prev}}), \\
+\alpha_0&amp;=
+\begin{cases}
+\min(a,1/\lVert d\rVert_\infty), &amp; \lVert d\rVert_\infty&gt;1, \\
+a, &amp; \text{otherwise}.
+\end{cases}
+\end{aligned}
+\]</span></p>
+<p>The cap bounds the largest proposed coordinate change on that first trial when it applies.</p>
+</section><section class="section level2"><h2 id="trial-point">Trial point<a class="anchor" aria-label="anchor" href="#trial-point"></a>
+</h2>
+<p>The implementation uses the coordinate dot product <span class="math inline">\(s_0=d^\top r\)</span>. A descent direction has <span class="math inline">\(s_0&lt;0\)</span>. A trial of length <span class="math inline">\(\alpha\)</span> evaluates the feasible point given by the manifold retraction <span class="math inline">\(R_\theta\)</span>.</p>
+<p><span class="math display">\[
+\theta_\alpha=R_\theta(\alpha d).
+\]</span></p>
+<p>In Euclidean coordinates this point is simply <span class="math inline">\(\theta+\alpha d\)</span>. Each trial recomputes the transformed parameters and the loss. The gradient at the current point suffices for the entire search.</p>
+</section><section class="section level2"><h2 id="sufficient-decrease">Sufficient decrease<a class="anchor" aria-label="anchor" href="#sufficient-decrease"></a>
+</h2>
 <p>The search accepts the first finite parameter vector and finite loss satisfying</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>−</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.222em"></mspace><mo>≤</mo><mspace width="0.222em"></mspace><msub><mi>c</mi><mn>1</mn></msub><mi>α</mi><msub><mi>s</mi><mn>0</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
-F\bigl(R_\theta(\alpha d)\bigr)-F(\theta)\ \leq\ c_1\alpha s_0 .
-</annotation></semantics></math></p>
-<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>α</mi><msub><mi>s</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">-\alpha s_0</annotation></semantics></math> is the predicted decrease from the linear approximation, and <code>c1</code> is the fraction required for acceptance. Each trial recomputes the transformed parameters and the loss. The gradient at the current point suffices for the entire search.</p>
-</section><section class="section level3"><h3 id="how-trial-lengths-are-chosen">How trial lengths are chosen<a class="anchor" aria-label="anchor" href="#how-trial-lengths-are-chosen"></a>
-</h3>
-<p>The first length is the larger of <code>ss_min</code> and the previous length times <code>ss_fac</code>. On the first call, <code>ss</code> supplies the previous length. If the largest absolute coordinate of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> exceeds one, the initial length is capped at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mi>d</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mi>∞</mi></msub></mrow><annotation encoding="application/x-tex">1/\lVert d\rVert_\infty</annotation></semantics></math>. This bounds the largest proposed coordinate change on that first trial when the cap applies.</p>
-<p>After a failed trial, the length is multiplied by <code>c2</code> and the search starts again from the original point. With <code>c2 = 0.5</code> each trial is half as long as the preceding one. The initial floor <code>ss_min</code> applies only when choosing the first trial, so backtracking can select a shorter step. If all <code>step_maxit</code> trials fail, the routine restores the original point, recomputes its model quantities and records a step length and loss change of zero.</p>
-</section><section class="section level3"><h3 id="a-backtrack-in-one-dimension">A backtrack in one dimension<a class="anchor" aria-label="anchor" href="#a-backtrack-in-one-dimension"></a>
-</h3>
-<p>Take <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo>−</mo><mn>0.5</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">F(\theta)=2(\theta-0.5)^2</annotation></semantics></math>, start at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta=0</annotation></semantics></math> and use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d=1</annotation></semantics></math>. The loss is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">s_0=-2</annotation></semantics></math>. With an initial length of one and <code>c1 = c2 = 0.5</code>, the trial at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\theta=1</annotation></semantics></math> also has loss <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math> and fails. At length <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math> the loss falls to zero. The change is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math>, exactly the required <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mi>α</mi><msub><mi>s</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">c_1\alpha s_0</annotation></semantics></math>, so the second trial is accepted.</p>
+<p><span class="math display">\[
+F(\theta_\alpha)-F(\theta)\le c_1\alpha s_0.
+\]</span></p>
+<p>Here <span class="math inline">\(-\alpha s_0\)</span> is the predicted decrease from the linear approximation, and <code>c1</code> is the fraction required for acceptance.</p>
+</section><section class="section level2"><h2 id="backtracking">Backtracking<a class="anchor" aria-label="anchor" href="#backtracking"></a>
+</h2>
+<p>After a failed trial, multiply the length by <code>c2</code> and start again from the original point.</p>
+<p><span class="math display">\[
+\alpha_{k+1}=c_2\alpha_k.
+\]</span></p>
+<p>With <code>c2 = 0.5</code> each trial is half as long as the preceding one. The initial floor <code>ss_min</code> applies only when choosing the first trial, so backtracking can select a shorter step.</p>
+</section><section class="section level2"><h2 id="update">update<a class="anchor" aria-label="anchor" href="#update"></a>
+</h2>
+<p>For the first accepted step length <span class="math inline">\(\alpha\)</span>, the update is</p>
+<p><span class="math display">\[
+\theta_{\mathrm{new}}=R_\theta(\alpha d).
+\]</span></p>
+<p>If all <code>step_maxit</code> trials fail, the routine restores the original point, recomputes its model quantities and records a step length and loss change of zero.</p>
+</section><section class="section level2"><h2 id="a-backtrack-in-one-dimension">A backtrack in one dimension<a class="anchor" aria-label="anchor" href="#a-backtrack-in-one-dimension"></a>
+</h2>
+<p>Take <span class="math inline">\(F(\theta)=2(\theta-0.5)^2\)</span>, start at <span class="math inline">\(\theta=0\)</span> and use <span class="math inline">\(d=1\)</span>. The loss is <span class="math inline">\(0.5\)</span> and <span class="math inline">\(s_0=-2\)</span>. With an initial length of one and <code>c1 = c2 = 0.5</code>, the trial at <span class="math inline">\(\theta=1\)</span> also has loss <span class="math inline">\(0.5\)</span> and fails. At length <span class="math inline">\(0.5\)</span> the loss falls to zero. The change is <span class="math inline">\(-0.5\)</span>, exactly the required <span class="math inline">\(c_1\alpha s_0\)</span>, so the second trial is accepted.</p>
 <p>See <a href="../../optimization/step_size/wolfe.html">Wolfe line search</a> for the additional slope test and the <a href="../../optimization/optimization.html">optimization overview</a> for the algorithms using line searches.</p>
 <p>Source file <code>src/optimization/step_update/armijo.h</code>.</p>
 
@@ -260,6 +287,5 @@ F\bigl(R_\theta(\alpha d)\bigr)-F(\theta)\ \leq\ c_1\alpha s_0 .
 
 
 
-  
-</body>
+  </body>
 </html>

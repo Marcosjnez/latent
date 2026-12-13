@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>A vector on the unit sphere • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="A vector on the unit sphere">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="A vector on the unit sphere">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">A vector on the unit sphere</h1>
 
 
 
@@ -75,24 +72,66 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">A vector on the unit sphere</h1></header><p>A vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">x\in\mathbb R^m</annotation></semantics></math> on the unit sphere satisfies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^\mathsf T x=1</annotation></semantics></math>. Suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> is moving with velocity <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>. Differentiating the constraint gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^\mathsf T u=0</annotation></semantics></math>. Thus the allowed instantaneous changes are perpendicular to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.</p>
-<section class="section level3"><h3 id="projection-and-hessian">Projection and Hessian<a class="anchor" aria-label="anchor" href="#projection-and-hessian"></a>
-</h3>
-<p><code>choose_unit</code> selects the entries of the block and <code>param</code> reads them into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. For an ambient gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>, <code>proj</code> removes the component parallel to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. Define <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>x</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>v</mi><mo>−</mo><mi>x</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_x(v)=v-x(x^\mathsf T v)</annotation></semantics></math>. The Riemannian gradient and the Hessian applied to a tangent direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> are</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">grad</mi><mo>⁡</mo></mrow><mi>f</mi><mo>=</mo><msub><mi>P</mi><mi>x</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>f</mi><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi>P</mi><mi>x</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>D</mi><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\operatorname{grad} f=P_x(g),\qquad
-\operatorname{Hess} f[u]=P_x\!\left(\dot g-(x^\mathsf T g)u\right),
-\qquad \dot g=Dg(x)[u].
-</annotation></semantics></math></p>
-<p><code>hess</code> includes the term involving <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>g</mi></mrow><annotation encoding="application/x-tex">x^\mathsf T g</annotation></semantics></math> because the tangent plane changes as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> moves. Even a linear ambient loss can have curvature on the sphere.</p>
-</section><section class="section level3"><h3 id="retraction-and-constraint-derivatives">Retraction and constraint derivatives<a class="anchor" aria-label="anchor" href="#retraction-and-constraint-derivatives"></a>
-</h3>
-<p>For a nonzero trial vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">y=x+u</annotation></semantics></math>, <code>retr</code> returns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>x</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>y</mi><mi>/</mi><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mi>y</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">R_x(u)=y/\lVert y\rVert_2</annotation></semantics></math>. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>x</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c(x)=x^\mathsf T x-1</annotation></semantics></math>, <code>dconstraints</code> records</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>2</mn><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>u</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>D</mi><mn>2</mn></msup><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>2</mn><msup><mi>u</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>v</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
-Dc(x)[u]=2x^\mathsf T u,\qquad D^2c(x)[u,v]=2u^\mathsf T v .
-</annotation></semantics></math></p>
-<p>The sparse entries are therefore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">2x</annotation></semantics></math> for the gradient and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>I</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">2I_m</annotation></semantics></math> for the Hessian, placed at the block’s transformed-parameter indices.</p>
-<p><code>tangent_basis</code> uses a Householder reflection taking a coordinate axis to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>/</mi><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mi>x</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">x/\lVert x\rVert_2</annotation></semantics></math>. The images of the other <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m-1</annotation></semantics></math> axes form an orthonormal basis for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>⟂</mo></msup><annotation encoding="application/x-tex">x^\perp</annotation></semantics></math>. <code>outcomes</code> returns those columns embedded in the full parameter vector as <code>tangent_basis</code>.</p>
+    <p>A vector <span class="math inline">\(x\in\mathbb R^m\)</span> on the unit sphere satisfies <span class="math inline">\(x^\top x=1\)</span>. Suppose <span class="math inline">\(x\)</span> is moving with velocity <span class="math inline">\(u\)</span>. Differentiating the constraint gives <span class="math inline">\(x^\top u=0\)</span>. Thus the allowed instantaneous changes are perpendicular to <span class="math inline">\(x\)</span>.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p><code>choose_unit</code> selects the entries of the block. Let <span class="math inline">\(S\)</span> select these coordinates from the vector of <span class="math inline">\(n\)</span> free parameters <span class="math inline">\(\theta\)</span>.</p>
+<p><span class="math display">\[
+x=S\theta,\qquad T_x\mathbb S^{m-1}=\{u:x^\top u=0\}.
+\]</span></p>
+</section><section class="section level2"><h2 id="proj">proj<a class="anchor" aria-label="anchor" href="#proj"></a>
+</h2>
+<p>For an ambient gradient <span class="math inline">\(g\)</span>, the projection removes the component parallel to <span class="math inline">\(x\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+P_x(v)&amp;=v-x(x^\top v), \\
+\operatorname{grad} f(x)&amp;=P_x(g).
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="hess">hess<a class="anchor" aria-label="anchor" href="#hess"></a>
+</h2>
+<p>The tangent plane changes as <span class="math inline">\(x\)</span> moves in the direction <span class="math inline">\(u\)</span>. This accounts for the term involving <span class="math inline">\(x^\top g\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot g&amp;=Dg(x)[u], \\
+\operatorname{Hess} f(x)[u]&amp;=P_x\bigl(\dot g-(x^\top g)u\bigr).
+\end{aligned}
+\]</span></p>
+<p>Even a linear ambient loss can have curvature on the sphere.</p>
+</section><section class="section level2"><h2 id="retr">retr<a class="anchor" aria-label="anchor" href="#retr"></a>
+</h2>
+<p>The retraction normalizes the nonzero trial vector <span class="math inline">\(y=x+u\)</span>.</p>
+<p><span class="math display">\[
+R_x(u)=\frac{y}{\lVert y\rVert_2}.
+\]</span></p>
+</section><section class="section level2"><h2 id="tangent_basis">tangent_basis<a class="anchor" aria-label="anchor" href="#tangent_basis"></a>
+</h2>
+<p>A Householder reflection <span class="math inline">\(Q\)</span> takes a coordinate axis <span class="math inline">\(e_k\)</span> to <span class="math inline">\(x/\lVert x\rVert_2\)</span>. The images of the other <span class="math inline">\(m-1\)</span> axes form an orthonormal basis for <span class="math inline">\(x^\perp\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+v&amp;=e_k-\frac{x}{\lVert x\rVert_2}, \\
+Q&amp;=I_m-2\frac{vv^\top}{v^\top v}, \\
+B&amp;=[Q e_j]_{j\ne k}.
+\end{aligned}
+\]</span></p>
+<p>The helper <code>tangent_complement</code> chooses <span class="math inline">\(k\)</span> at a smallest absolute entry of <span class="math inline">\(x\)</span>. For <span class="math inline">\(m=1\)</span> the basis has no columns.</p>
+</section><section class="section level2"><h2 id="dconstraints">dconstraints<a class="anchor" aria-label="anchor" href="#dconstraints"></a>
+</h2>
+<p>The unit-length constraint and its derivatives are</p>
+<p><span class="math display">\[
+\begin{aligned}
+c(x)&amp;=x^\top x-1, \\
+Dc(x)[u]&amp;=2x^\top u, \\
+D^2 c(x)[u,v]&amp;=2u^\top v.
+\end{aligned}
+\]</span></p>
+<p>The sparse entries are therefore <span class="math inline">\(2x\)</span> for the gradient and <span class="math inline">\(2I_m\)</span> for the Hessian, placed at the block’s transformed-parameter indices.</p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The matrix returned as <code>tangent_basis</code> has one row per free parameter. The rows outside this block are zero.</p>
+<p><span class="math display">\[
+T = S^\top B, \qquad T\in\mathbb R^{n\times (m-1)}.
+\]</span></p>
 <p>Source file <code>src/manifolds/unit.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -261,6 +300,5 @@ Dc(x)[u]=2x^\mathsf T u,\qquad D^2c(x)[u,v]=2u^\mathsf T v .
 
 
 
-  
-</body>
+  </body>
 </html>

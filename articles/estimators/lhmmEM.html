@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Expectation–maximization for a hidden Markov model • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Expectation–maximization for a hidden Markov model">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Expectation–maximization for a hidden Markov model">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Expectation–maximization for a hidden Markov model</h1>
 
 
 
@@ -75,32 +72,78 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Expectation–maximization for a hidden Markov model</h1></header><p><code>src/estimators/lca/lhmmEM.h</code></p>
-<section class="section level3"><h3 id="observed-likelihood-and-expected-counts">Observed likelihood and expected counts<a class="anchor" aria-label="anchor" href="#observed-likelihood-and-expected-counts"></a>
-</h3>
-<p>This estimator inherits the scaled forward and backward passes of the <a href="../estimators/lhmm.html">observed HMM estimator</a>. For trajectory <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> of weight <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>q</mi></msub><annotation encoding="application/x-tex">w_q</annotation></semantics></math>, denote the initial distribution by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>q</mi></msub><annotation encoding="application/x-tex">\pi_q</annotation></semantics></math>, emission log vectors by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>q</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{qt}</annotation></semantics></math>, and the transition matrix used at visit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>m</mi></msub><annotation encoding="application/x-tex">T_m</annotation></semantics></math>. Matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> can be shared by multiple intervals with the same transition design. Its rows are destinations and its columns are origins.</p>
-<p>The forward pass supplies the trajectory log likelihood <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>q</mi></msub><annotation encoding="application/x-tex">L_q</annotation></semantics></math>. <code>observed_F</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mo>∑</mo><mi>q</mi></msub><msub><mi>w</mi><mi>q</mi></msub><msub><mi>L</mi><mi>q</mi></msub></mrow><annotation encoding="application/x-tex">-\sum_qw_q L_q</annotation></semantics></math>. <code>observed_G</code> uses the observed backward scores. Before counts exist, <code>param</code>, <code>F</code>, <code>G</code> and <code>dG</code> use the ordinary HMM calculations. During a numerical M step the header reads trial probabilities and emissions directly.</p>
-<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mrow><mi>q</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\gamma_{qt}</annotation></semantics></math> be the posterior state probabilities using the whole trajectory and let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ξ</mi><mrow><mi>q</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\Xi_{qt}</annotation></semantics></math> contain the joint posterior probabilities for the transition ending at visit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. <code>E</code> freezes three sets of expected counts,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>q</mi></msub><mo>=</mo><msub><mi>w</mi><mi>q</mi></msub><msub><mi>γ</mi><mrow><mi>q</mi><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>s</mi><mrow><mi>q</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>w</mi><mi>q</mi></msub><msub><mi>γ</mi><mrow><mi>q</mi><mi>t</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>C</mi><mi>m</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>:</mo><mspace width="0.167em"></mspace><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>m</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>t</mi><mo>&gt;</mo><mn>1</mn></mrow></munder><msub><mi>w</mi><mi>q</mi></msub><msub><mi mathvariant="normal">Ξ</mi><mrow><mi>q</mi><mi>t</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
-a_q=w_q\gamma_{q1},\qquad
-s_{qt}=w_q\gamma_{qt},\qquad
-C_m=\sum_{(q,t):\,m(q,t)=m,\ t&gt;1}w_q\Xi_{qt}.
-</annotation></semantics></math></p>
+    <p>This estimator inherits the scaled forward and backward passes of the <a href="../estimators/lhmm.html">observed HMM estimator</a>. For trajectory <span class="math inline">\(q\)</span> of weight <span class="math inline">\(w_q\)</span>, denote the initial distribution by <span class="math inline">\(\pi_q\)</span>, emission log vectors by <span class="math inline">\(\ell_{qt}\)</span>, and the transition matrix used at visit <span class="math inline">\(t\)</span> by <span class="math inline">\(T_m\)</span>. Matrix <span class="math inline">\(m\)</span> can be shared by multiple intervals with the same transition design. Its rows are destinations and its columns are origins.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p>Before counts exist, <code>param</code>, <code>F</code>, <code>G</code> and <code>dG</code> use the ordinary HMM calculations. For filtered state vector <span class="math inline">\(f_{qt}\)</span>, the prediction at each visit is</p>
+<p><span class="math display">\[
+a_{qt}=\begin{cases}
+\pi_q,&amp;t=1,\\
+T_{m(q,t)} f_{q,t-1},&amp;t&gt;1.
+\end{cases}
+\]</span></p>
+<p>During a numerical M step the header reads trial probabilities and emissions directly.</p>
+</section><section class="section level2"><h2 id="observed_f">observed_F<a class="anchor" aria-label="anchor" href="#observed_f"></a>
+</h2>
+<p>The forward pass supplies the trajectory log likelihood <span class="math inline">\(L_q\)</span>. The observed loss is</p>
+<p><span class="math display">\[
+F_{\mathrm{obs}}=-\sum_q w_q L_q.
+\]</span></p>
+</section><section class="section level2"><h2 id="observed_g">observed_G<a class="anchor" aria-label="anchor" href="#observed_g"></a>
+</h2>
+<p>Using the <a href="../estimators/lhmm.html#smooth">backward pass</a>, write <span class="math inline">\(u_{qt}\)</span> for its scaled likelihood vector and <span class="math inline">\(\gamma_{qt}\)</span> for the state probabilities given the whole trajectory. Let <span class="math inline">\(\mathcal I_m\)</span> contain all moves <span class="math inline">\((q,t)\)</span> with <span class="math inline">\(t&gt;1\)</span> and <span class="math inline">\(m(q,t)=m\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+g^{\mathrm{obs}}_{\pi_q}&amp;=-w_q u_{q1},\\
+g^{\mathrm{obs}}_{\ell_{qt}}&amp;=-w_q\gamma_{qt},\\
+g^{\mathrm{obs}}_{T_m}&amp;=-\sum_{(q,t)\in\mathcal I_m}w_q\,u_{qt} f_{q,t-1}^\top.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="e">E<a class="anchor" aria-label="anchor" href="#e"></a>
+</h2>
+<p>Let <span class="math inline">\(\Xi_{qt}\)</span> contain the joint posterior probabilities for the transition ending at visit <span class="math inline">\(t\)</span>. Freeze three sets of expected counts.</p>
+<p><span class="math display">\[
+\begin{aligned}
+a_q&amp;=w_q\gamma_{q1},\\
+s_{qt}&amp;=w_q\gamma_{qt},\\
+C_m&amp;=\sum_{(q,t)\in\mathcal I_m}w_q\Xi_{qt}.
+\end{aligned}
+\]</span></p>
 <p>The initial and transition counts are obtained by multiplying the backward scores by their current probabilities. A one-visit trajectory adds initial and state counts only. Counts for different matrix designs remain separate.</p>
-</section><section class="section level3"><h3 id="m-step-objective-and-derivatives">M-step objective and derivatives<a class="anchor" aria-label="anchor" href="#m-step-objective-and-derivatives"></a>
-</h3>
-<p>Use the Frobenius inner product <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">⟩</mo><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\langle A,B\rangle=\sum_{ij}A_{ij}B_{ij}</annotation></semantics></math> and take logarithms entrywise. With all counts fixed, <code>F</code> adds</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>−</mi><munder><mo>∑</mo><mi>q</mi></munder><msubsup><mi>a</mi><mi>q</mi><mi>⊤</mi></msubsup><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>π</mi><mi>q</mi></msub><mo>−</mo><munder><mo>∑</mo><mi>m</mi></munder><mo stretchy="false" form="prefix">⟨</mo><msub><mi>C</mi><mi>m</mi></msub><mo>,</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>T</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">⟩</mo><mo>−</mo><munder><mo>∑</mo><mrow><mi>q</mi><mo>,</mo><mi>t</mi></mrow></munder><msubsup><mi>s</mi><mrow><mi>q</mi><mi>t</mi></mrow><mi>⊤</mi></msubsup><msub><mi>ℓ</mi><mrow><mi>q</mi><mi>t</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
-Q=-\sum_q a_q^\top\log\pi_q
-  -\sum_m\langle C_m,\log T_m\rangle
-  -\sum_{q,t}s_{qt}^\top\ell_{qt}.
-</annotation></semantics></math></p>
-<p>For any positive initial or transition probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> with count <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>, the <code>G</code> and <code>dG</code> contributions are</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>p</mi></msub><mo>=</mo><mi>−</mi><mi>c</mi><mi>/</mi><mi>p</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>g</mi><mo accent="true">̇</mo></mover><mi>p</mi></msub><mo>=</mo><mi>c</mi><mspace width="0.167em"></mspace><mover><mi>p</mi><mo accent="true">̇</mo></mover><mi>/</mi><msup><mi>p</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-g_p=-c/p,\qquad \dot g_p=c\,\dot p/p^2 .
-</annotation></semantics></math></p>
-<p>A zero-count term is skipped. For an emission log vector the gradient is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>s</mi><mrow><mi>q</mi><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">-s_{qt}</annotation></semantics></math> and its directional gradient is zero. Curvature in emission parameters can still enter through upstream transformations. Fixing expected counts is specific to the M step. The observed likelihood changes its posteriors with the parameters.</p>
-<p>The inherited <code>outcomes</code> reports the observed loss and log likelihood, unweighted trajectory log likelihoods, and filtered state probabilities.</p>
+</section><section class="section level2"><h2 id="f">F<a class="anchor" aria-label="anchor" href="#f"></a>
+</h2>
+<p>Use the Frobenius inner product <span class="math inline">\(\langle A,B\rangle=\sum_{ij}A_{ij}B_{ij}\)</span> and take logarithms entrywise. With all counts fixed, the M-step loss is</p>
+<p><span class="math display">\[
+\begin{aligned}
+Q={}&amp;-\sum_q a_q^\top\log\pi_q
+-\sum_m\langle C_m,\log T_m\rangle\\
+&amp;-\sum_{q,t}s_{qt}^\top\ell_{qt}.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="g">G<a class="anchor" aria-label="anchor" href="#g"></a>
+</h2>
+<p>For any positive initial or transition probability <span class="math inline">\(p\)</span> with count <span class="math inline">\(c\)</span>, and for each emission log vector,</p>
+<p><span class="math display">\[
+g_p=-\frac{c}{p},\qquad g_{\ell_{qt}}=-s_{qt}.
+\]</span></p>
+<p>A zero-count term is skipped.</p>
+</section><section class="section level2"><h2 id="dg">dG<a class="anchor" aria-label="anchor" href="#dg"></a>
+</h2>
+<p><span class="math display">\[
+\dot g_p=\frac{c\,\dot p}{p^2},\qquad \dot g_{\ell_{qt}}=0.
+\]</span></p>
+<p>Curvature in emission parameters can still enter through upstream transformations. Fixing expected counts is specific to the M step. The observed likelihood changes its posteriors with the parameters.</p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The observed loss and total log likelihood use the trajectory weights. The trajectory log likelihoods are unweighted. The matrix of filtered state probabilities has one row per visit.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\mathrm{loss}&amp;=F_{\mathrm{obs}},\qquad \mathrm{loglik}=-F_{\mathrm{obs}},\\
+\mathrm{loglik\_case}_q&amp;=L_q,\\
+\mathrm{filtered}_{qt,i}&amp;=\Pr(Z_{qt}=i\mid y_{q,1:t}).
+\end{aligned}
+\]</span></p>
+<p>Source file <code>src/estimators/lca/lhmmEM.h</code>. <a href="../estimators/estimators.html">Estimator reference</a>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -268,6 +311,5 @@ g_p=-c/p,\qquad \dot g_p=c\,\dot p/p^2 .
 
 
 
-  
-</body>
+  </body>
 </html>

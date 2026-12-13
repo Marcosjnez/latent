@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Manifolds and feasible directions • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Manifolds and feasible directions">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Manifolds and feasible directions">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="active nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Manifolds and feasible directions</h1>
 
 
 
@@ -75,9 +72,9 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Manifolds and feasible directions</h1></header><p>A manifold specifies what may vary freely at the current point. A covariance built from unconstrained Cholesky coordinates, a vector of class probabilities constrained to sum to one, and a matrix of orthonormal factor axes have different feasible directions. The estimator can use the same gradient interface for all three.</p>
-<section class="section level3"><h3 id="choose-a-geometry">Choose a geometry<a class="anchor" aria-label="anchor" href="#choose-a-geometry"></a>
-</h3>
+    <p>A manifold specifies what may vary freely at the current point. A covariance built from unconstrained Cholesky coordinates, a vector of class probabilities constrained to sum to one, and a matrix of orthonormal factor axes have different feasible directions. The estimator can use the same gradient interface for all three.</p>
+<section class="section level2"><h2 id="choose-a-geometry">Choose a geometry<a class="anchor" aria-label="anchor" href="#choose-a-geometry"></a>
+</h2>
 <table class="table caption-top">
 <thead><tr class="header">
 <th>Geometry</th>
@@ -98,7 +95,7 @@
 </tr>
 <tr class="even">
 <td><a href="../manifolds/orth.html">Orthonormal columns</a></td>
-<td>A matrix satisfying <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">X^\top X=I</annotation></semantics></math>.</td>
+<td>A matrix satisfying <span class="math inline">\(X^\top X=I\)</span>.</td>
 </tr>
 <tr class="odd">
 <td><a href="../manifolds/orthog.html">Orthogonal columns</a></td>
@@ -117,15 +114,65 @@
 <td>Unit-length columns can correlate within specified blocks. Different blocks span mutually perpendicular subspaces.</td>
 </tr>
 </tbody>
-</table></section><section class="section level3"><h3 id="the-common-methods">The common methods<a class="anchor" aria-label="anchor" href="#the-common-methods"></a>
-</h3>
-<p><code>param</code> reads the current block and prepares the quantities its other methods use. At a feasible point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>, <code>proj</code> takes the ordinary loss gradient and returns the tangent vector that represents the same derivative in the block’s metric. <code>hess</code> receives a tangent direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>, the ordinary gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> and its change <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">Hu</annotation></semantics></math>. It returns the change in the manifold gradient with the block’s geometric correction. The formulas for these two operations depend on the metric. On a sphere, for example, the same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">Hu</annotation></semantics></math> produces a different tangent Hessian depending on the normal component of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>.</p>
-<p><code>retr</code> maps a trial point back to the constraint set. <code>tangent_basis</code> supplies columns spanning the independent allowable changes. <code>dconstraints</code> supplies first and second derivatives of explicit equality constraints when applicable. <code>outcomes</code> exposes the block’s diagnostic quantities. The per-geometry pages spell out the operations and any additional setup or projection routines.</p>
-</section><section class="section level3"><h3 id="product-of-manifolds">Product of manifolds<a class="anchor" aria-label="anchor" href="#product-of-manifolds"></a>
-</h3>
-<p>The registry in <code>src/manifolds/manifolds.h</code> instantiates one geometry for each configured block. For blocks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>θ</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">\theta_1,\ldots,\theta_m</annotation></semantics></math>, a product direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> consists of the corresponding tangent directions <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>u</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">u_1,\ldots,u_m</annotation></semantics></math>. At the product level, <code>param</code>, <code>proj</code>, <code>hess</code>, <code>retr</code> and <code>dconstraints</code> delegate to the component methods. The product clears its gradient or Hessian-action buffer before filling the blocks. Retraction also writes the updated free coordinates to their positions in the transformation workspace. <code>outcomes</code> collects the named results by block.</p>
-<p>Local basis columns are embedded in the full coordinate layout, with zeros outside the associated block. The product concatenates these columns. For a unit vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, the helper <code>tangent_complement</code> constructs a Householder reflection taking a coordinate vector to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>/</mi><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo stretchy="false" form="postfix">∥</mo></mrow><annotation encoding="application/x-tex">x/\|x\|</annotation></semantics></math>. Removing that coordinate’s column leaves an orthonormal basis for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>⟂</mo></msup><annotation encoding="application/x-tex">x^\perp</annotation></semantics></math>. When the product has no configured blocks its basis routine returns the identity.</p>
-<p>The product geometry constrains directions blockwise. A loss can still couple the blocks. For instance, the fitted covariance can depend on both a free loading and a constrained rotation matrix. The transformation and estimator passes compute that joint dependence before the manifold acts on each block. <a href="../pipeline.html">Full fitting pipeline</a> · <a href="../vcov.html#constraints-change-the-inverse">Constrained covariance</a>.</p>
+</table></section><section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p>The registry in <code>src/manifolds/manifolds.h</code> selects a geometry for each block of parameters. Let <span class="math inline">\(S_i\)</span> select the coordinates of block <span class="math inline">\(i\)</span> from the full parameter vector <span class="math inline">\(\theta\)</span>. Each block prepares the quantities its other methods use.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\theta_i &amp;= S_i\theta, &amp; u_i &amp;= S_i u, \\
+\theta_i &amp;\in \mathcal M_i, &amp; u_i &amp;\in T_{\theta_i}\mathcal M_i.
+\end{aligned}
+\]</span></p>
+<p>The product manifold allows any direction <span class="math inline">\(u\)</span> whose blocks are tangent to their respective manifolds.</p>
+</section><section class="section level2"><h2 id="proj">proj<a class="anchor" aria-label="anchor" href="#proj"></a>
+</h2>
+<p>Let <span class="math inline">\(g=\nabla f(\theta)\)</span> be the ordinary gradient of the loss. The manifold gradient <span class="math inline">\(r_i\)</span> represents the same differential in the metric of block <span class="math inline">\(i\)</span>. For every tangent direction <span class="math inline">\(u_i\)</span>,</p>
+<p><span class="math display">\[
+\langle r_i,u_i\rangle_{\theta_i}=(S_i g)^\top u_i.
+\]</span></p>
+<p>The product clears the gradient vector and writes each result into the corresponding coordinates. On a sphere this amounts to removing the radial part of the gradient. On the simplex the metric also changes its scale.</p>
+</section><section class="section level2"><h2 id="hess">hess<a class="anchor" aria-label="anchor" href="#hess"></a>
+</h2>
+<p>The loss can couple the blocks. For instance, a fitted covariance can depend on both a free loading and a constrained rotation matrix. The <a href="../pipeline.html">fitting pipeline</a> first differentiates the ordinary gradient along the <strong>full</strong> direction <span class="math inline">\(u\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot g &amp;= Dg(\theta)[u], \\
+g_i &amp;= S_i g, \qquad \dot g_i = S_i\dot g.
+\end{aligned}
+\]</span></p>
+<p>The product clears the Hessian result. Each block uses <span class="math inline">\(g_i\)</span>, <span class="math inline">\(\dot g_i\)</span> and <span class="math inline">\(u_i\)</span> to apply its geometric correction. On the <a href="../manifolds/unit.html#hess">unit sphere</a>, for example, the result depends on the normal component of <span class="math inline">\(g_i\)</span> even when <span class="math inline">\(\dot g_i\)</span> is fixed.</p>
+</section><section class="section level2"><h2 id="retr">retr<a class="anchor" aria-label="anchor" href="#retr"></a>
+</h2>
+<p>Each block maps its trial point back to the constraint set. For retractions <span class="math inline">\(R^{(i)}\)</span>, the updated coordinates satisfy</p>
+<p><span class="math display">\[
+S_i\theta_{\mathrm{new}}=R^{(i)}_{\theta_i}(u_i).
+\]</span></p>
+<p>The product also writes the updated free coordinates to their positions in the transformation workspace.</p>
+</section><section class="section level2"><h2 id="tangent_basis">tangent_basis<a class="anchor" aria-label="anchor" href="#tangent_basis"></a>
+</h2>
+<p>Let <span class="math inline">\(B_i\)</span> contain a local basis for the tangent space of block <span class="math inline">\(i\)</span>. Embedding its columns in the full coordinate layout puts zeros outside the block. The product concatenates the resulting matrices.</p>
+<p><span class="math display">\[
+T=\begin{bmatrix}
+S_1^\top B_1 &amp; \cdots &amp; S_m^\top B_m
+\end{bmatrix}.
+\]</span></p>
+<p>When the product has no configured blocks, the routine returns the identity. For a unit vector <span class="math inline">\(x\)</span>, the helper <code>tangent_complement</code> constructs a Householder reflection taking a coordinate vector to <span class="math inline">\(x/\lVert x\rVert_2\)</span>. Removing that coordinate’s column leaves an orthonormal basis for <span class="math inline">\(x^\perp\)</span>.</p>
+</section><section class="section level2"><h2 id="dconstraints">dconstraints<a class="anchor" aria-label="anchor" href="#dconstraints"></a>
+</h2>
+<p>Each explicit equality <span class="math inline">\(c_j(\theta_i)=0\)</span> contributes first and second derivatives. In block coordinates these act on directions <span class="math inline">\(u_i,v_i\)</span> as</p>
+<p><span class="math display">\[
+\begin{aligned}
+Dc_j[u_i] &amp;= \nabla c_j^\top u_i, \\
+D^2 c_j[u_i,v_i] &amp;= u_i^\top \nabla^2 c_j\,v_i.
+\end{aligned}
+\]</span></p>
+<p>The implementation stores the derivatives at the corresponding transformed-parameter indices. See <a href="../pipeline.html#constraints-change-the-inverse">Constrained covariance</a>.</p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The product collects the named results by block. Each of the geometries above returns its embedded basis as <code>tangent_basis</code>.</p>
+<p><span class="math display">\[
+T_i=S_i^\top B_i.
+\]</span></p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -293,6 +340,5 @@
 
 
 
-  
-</body>
+  </body>
 </html>

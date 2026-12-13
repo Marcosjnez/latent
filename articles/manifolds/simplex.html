@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Probabilities on the simplex • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Probabilities on the simplex">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Probabilities on the simplex">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Probabilities on the simplex</h1>
 
 
 
@@ -75,32 +72,68 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Probabilities on the simplex</h1></header><p>An interior probability vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> has positive entries and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn mathvariant="bold">𝟏</mn><mi mathvariant="sans-serif">𝖳</mi></msup><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mathbf 1^\mathsf T p=1</annotation></semantics></math>. A tangent vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> redistributes probability, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn mathvariant="bold">𝟏</mn><mi mathvariant="sans-serif">𝖳</mi></msup><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf 1^\mathsf T u=0</annotation></semantics></math>. A vector such as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.02</mn><mo>,</mo><mi>−</mi><mn>0.02</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false" form="postfix">)</mo><mi mathvariant="sans-serif">𝖳</mi></msup></mrow><annotation encoding="application/x-tex">(0.02,-0.02,0)^\mathsf T</annotation></semantics></math> transfers two percentage points between categories.</p>
-<section class="section level3"><h3 id="gradient-under-the-probability-metric">Gradient under the probability metric<a class="anchor" aria-label="anchor" href="#gradient-under-the-probability-metric"></a>
-</h3>
-<p><code>choose_simplex</code> selects the entries and <code>param</code> reads <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>. The metric weights displacements by inverse probability,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><mi>u</mi><mo>,</mo><mi>v</mi><msub><mo stretchy="false" form="postfix">⟩</mo><mi>p</mi></msub><mo>=</mo><msup><mi>u</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mrow><mi mathvariant="normal">diag</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mi>v</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\langle u,v\rangle_p=u^\mathsf T\operatorname{diag}(1/p)v .
-</annotation></semantics></math></p>
-<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> be the ordinary coordinate gradient. <code>proj</code> returns the tangent vector that represents the differential under this metric,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">grad</mi><mo>⁡</mo></mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi mathvariant="normal">diag</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>p</mi><msup><mi>p</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>g</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+    <p>An interior probability vector <span class="math inline">\(p\)</span> has positive entries and <span class="math inline">\(\mathbf 1^\top p=1\)</span>. A tangent vector <span class="math inline">\(u\)</span> redistributes probability, so <span class="math inline">\(\mathbf 1^\top u=0\)</span>. A vector such as <span class="math inline">\((0.02,-0.02,0)^\top\)</span> transfers two percentage points between categories.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p><code>choose_simplex</code> selects the <span class="math inline">\(m\)</span> probabilities. Let <span class="math inline">\(S\)</span> select these entries from the vector of <span class="math inline">\(n\)</span> free parameters <span class="math inline">\(\theta\)</span>. The metric weights displacements by inverse probability.</p>
+<p><span class="math display">\[
+\begin{aligned}
+p &amp;= S\theta, \\
+\langle u,v\rangle_p &amp;= u^\top\operatorname{diag}(1/p)\,v.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="proj">proj<a class="anchor" aria-label="anchor" href="#proj"></a>
+</h2>
+<p>Let <span class="math inline">\(g\)</span> be the ordinary coordinate gradient. The tangent vector representing the differential under this metric is</p>
+<p><span class="math display">\[
 \operatorname{grad} f(p)
-  =\left(\operatorname{diag}(p)-pp^\mathsf T\right)g .
-</annotation></semantics></math></p>
-</section><section class="section level3"><h3 id="directional-curvature">Directional curvature<a class="anchor" aria-label="anchor" href="#directional-curvature"></a>
-</h3>
-<p>For a tangent direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>D</mi><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\dot g=Dg(p)[u]</annotation></semantics></math>. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>⊙</mi><annotation encoding="application/x-tex">\odot</annotation></semantics></math> denoting entrywise multiplication, <code>hess</code> computes</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>p</mi><mo>⊙</mo><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>u</mi><mo>⊙</mo><mi>g</mi><mo>−</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>p</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msup><mi>u</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><msup><mi>p</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mi>u</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+  =\bigl(\operatorname{diag}(p)-pp^\top\bigr)g.
+\]</span></p>
+</section><section class="section level2"><h2 id="hess">hess<a class="anchor" aria-label="anchor" href="#hess"></a>
+</h2>
+<p>For a tangent direction <span class="math inline">\(u\)</span> write <span class="math inline">\(\dot g=Dg(p)[u]\)</span>. With <span class="math inline">\(\odot\)</span> denoting entrywise multiplication, the covariant derivative of the simplex gradient is</p>
+<p><span class="math display">\[
+\begin{aligned}
 \operatorname{Hess} f(p)[u]
-= p\odot\dot g+\tfrac12u\odot g
--p\left(p^\mathsf T\dot g+\tfrac12u^\mathsf T g\right)
--\tfrac12(p^\mathsf Tg)u .
-</annotation></semantics></math></p>
-<p>This is the covariant derivative of the simplex gradient for the stated metric. Its entries sum to zero, so it again describes a redistribution of probability.</p>
-</section><section class="section level3"><h3 id="feasible-steps-and-output">Feasible steps and output<a class="anchor" aria-label="anchor" href="#feasible-steps-and-output"></a>
-</h3>
-<p>For the proposed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>p</mi><mo>+</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">y=p+u</annotation></semantics></math>, <code>retr</code> clips entries below machine epsilon <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math> and renormalizes. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><mi>ϵ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a_i=\max(y_i,\epsilon)</annotation></semantics></math> it returns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mn mathvariant="bold">𝟏</mn><mi mathvariant="sans-serif">𝖳</mi></msup><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a/(\mathbf1^\mathsf T a)</annotation></semantics></math>.</p>
-<p><code>dconstraints</code> uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mn mathvariant="bold">𝟏</mn><mi mathvariant="sans-serif">𝖳</mi></msup><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c(p)=\mathbf1^\mathsf T p-1</annotation></semantics></math>, whose gradient is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn mathvariant="bold">𝟏</mn><annotation encoding="application/x-tex">\mathbf1</annotation></semantics></math> and whose Hessian is zero. <code>tangent_basis</code> constructs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m-1</annotation></semantics></math> Euclidean-orthonormal contrasts for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> categories. Column <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> has <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> initial ones, followed by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>j</mi></mrow><annotation encoding="application/x-tex">-j</annotation></semantics></math> and then zeros, all divided by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>j</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{j(j+1)}</annotation></semantics></math>. These contrasts span the zero-sum subspace. <code>outcomes</code> places them at the corresponding rows of the full coordinate vector under <code>tangent_basis</code>.</p>
+&amp;=p\odot\dot g+\tfrac12 u\odot g \\
+&amp;\quad -p\bigl(p^\top\dot g+\tfrac12 u^\top g\bigr) \\
+&amp;\quad -\tfrac12(p^\top g)u.
+\end{aligned}
+\]</span></p>
+<p>Its entries sum to zero, so it again describes a redistribution of probability.</p>
+</section><section class="section level2"><h2 id="retr">retr<a class="anchor" aria-label="anchor" href="#retr"></a>
+</h2>
+<p>The retraction clips entries of the trial vector <span class="math inline">\(y=p+u\)</span> below machine epsilon <span class="math inline">\(\epsilon\)</span> and renormalizes.</p>
+<p><span class="math display">\[
+a_i=\max(y_i,\epsilon),\qquad R_p(u)=\frac{a}{\mathbf 1^\top a}.
+\]</span></p>
+</section><section class="section level2"><h2 id="tangent_basis">tangent_basis<a class="anchor" aria-label="anchor" href="#tangent_basis"></a>
+</h2>
+<p>The <span class="math inline">\(m-1\)</span> Euclidean-orthonormal contrasts span the zero-sum subspace. Column <span class="math inline">\(j\)</span> has <span class="math inline">\(j\)</span> initial ones, followed by <span class="math inline">\(-j\)</span> and then zeros, before normalization.</p>
+<p><span class="math display">\[
+B_{ij}=\frac{1}{\sqrt{j(j+1)}}
+\begin{cases}
+1, &amp; i\le j, \\
+-j, &amp; i=j+1, \\
+0, &amp; i&gt;j+1.
+\end{cases}
+\]</span></p>
+</section><section class="section level2"><h2 id="dconstraints">dconstraints<a class="anchor" aria-label="anchor" href="#dconstraints"></a>
+</h2>
+<p>The sum constraint is linear. Its Hessian is zero.</p>
+<p><span class="math display">\[
+\begin{aligned}
+c(p)&amp;=\mathbf 1^\top p-1, \\
+\nabla c(p)&amp;=\mathbf 1, \\
+\nabla^2 c(p)&amp;=0.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The matrix returned as <code>tangent_basis</code> has one row per free parameter. The rows outside this block are zero.</p>
+<p><span class="math display">\[
+T = S^\top B, \qquad T\in\mathbb R^{n\times (m-1)}.
+\]</span></p>
 <p>Source file <code>src/manifolds/simplex.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -269,6 +302,5 @@
 
 
 
-  
-</body>
+  </body>
 </html>

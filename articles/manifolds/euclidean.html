@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Euclidean coordinates • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Euclidean coordinates">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Euclidean coordinates">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Euclidean coordinates</h1>
 
 
 
@@ -75,18 +72,49 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Euclidean coordinates</h1></header><p>A Euclidean block consists of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> unrestricted parameters <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">x\in\mathbb R^m</annotation></semantics></math>. For example, a regression coefficient can move in any real direction. The block selects entries of the optimizer’s parameter vector and uses the ordinary inner product <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>v</mi></mrow><annotation encoding="application/x-tex">u^\mathsf Tv</annotation></semantics></math>.</p>
-<section class="section level3"><h3 id="gradient-and-curvature">Gradient and curvature<a class="anchor" aria-label="anchor" href="#gradient-and-curvature"></a>
-</h3>
-<p><code>choose_euclidean</code> reads the coordinate indices. <code>param</code> needs no auxiliary matrix. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> is the gradient of the loss in these coordinates and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> is a proposed direction, write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>D</mi><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\dot g=Dg(x)[u]</annotation></semantics></math> for the change in gradient. Every direction is tangent, so <code>proj</code> and <code>hess</code> give</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">grad</mi><mo>⁡</mo></mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>g</mi><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mover><mi>g</mi><mo accent="true">̇</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\operatorname{grad} f(x)=g,\qquad
-\operatorname{Hess} f(x)[u]=\dot g .
-</annotation></semantics></math></p>
-</section><section class="section level3"><h3 id="steps-constraints-and-output">Steps, constraints and output<a class="anchor" aria-label="anchor" href="#steps-constraints-and-output"></a>
-</h3>
-<p>The optimizer first forms <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">y=x+u</annotation></semantics></math>. The retraction <code>retr</code> leaves this trial point in place, giving <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>x</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>x</mi><mo>+</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">R_x(u)=x+u</annotation></semantics></math>. There are no constraint derivatives for <code>dconstraints</code> to append.</p>
-<p><code>tangent_basis</code> returns the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> selected columns of the identity matrix for the <strong>whole</strong> parameter vector. This places zeros on coordinates belonging to other blocks. <code>outcomes</code> returns this matrix as <code>tangent_basis</code>.</p>
+    <p>A Euclidean block consists of <span class="math inline">\(m\)</span> unrestricted parameters <span class="math inline">\(x\in\mathbb R^m\)</span>. For example, a regression coefficient can move in any real direction. The block uses the ordinary inner product <span class="math inline">\(u^\top v\)</span>.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p><code>choose_euclidean</code> reads the coordinate indices. Let <span class="math inline">\(S\)</span> select these entries from the vector of <span class="math inline">\(n\)</span> free parameters <span class="math inline">\(\theta\)</span>. No auxiliary matrix is needed.</p>
+<p><span class="math display">\[
+x=S\theta,\qquad T_x\mathbb R^m=\mathbb R^m.
+\]</span></p>
+</section><section class="section level2"><h2 id="proj">proj<a class="anchor" aria-label="anchor" href="#proj"></a>
+</h2>
+<p>Every direction is tangent. The manifold gradient is the ordinary gradient <span class="math inline">\(g\)</span> of the loss in these coordinates.</p>
+<p><span class="math display">\[
+\operatorname{grad} f(x)=g.
+\]</span></p>
+</section><section class="section level2"><h2 id="hess">hess<a class="anchor" aria-label="anchor" href="#hess"></a>
+</h2>
+<p>The Hessian applied to a direction <span class="math inline">\(u\)</span> is the change in the gradient along <span class="math inline">\(u\)</span>.</p>
+<p><span class="math display">\[
+\operatorname{Hess} f(x)[u]=\dot g=Dg(x)[u].
+\]</span></p>
+</section><section class="section level2"><h2 id="retr">retr<a class="anchor" aria-label="anchor" href="#retr"></a>
+</h2>
+<p>The optimizer has already added the proposed displacement. The retraction leaves the trial point in place.</p>
+<p><span class="math display">\[
+R_x(u)=x+u.
+\]</span></p>
+</section><section class="section level2"><h2 id="tangent_basis">tangent_basis<a class="anchor" aria-label="anchor" href="#tangent_basis"></a>
+</h2>
+<p>Each coordinate varies independently. The local basis consists of the <span class="math inline">\(m\)</span> coordinate vectors.</p>
+<p><span class="math display">\[
+B=I_m.
+\]</span></p>
+</section><section class="section level2"><h2 id="dconstraints">dconstraints<a class="anchor" aria-label="anchor" href="#dconstraints"></a>
+</h2>
+<p>There are no equality constraints. The constraint Jacobian has zero rows, so the method appends no derivatives.</p>
+<p><span class="math display">\[
+Dc(x)\in\mathbb R^{0\times m}.
+\]</span></p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The matrix returned as <code>tangent_basis</code> has one row per free parameter. Its columns are the <span class="math inline">\(m\)</span> selected columns of <span class="math inline">\(I_n\)</span>.</p>
+<p><span class="math display">\[
+T = S^\top B, \qquad T\in\mathbb R^{n\times m}.
+\]</span></p>
 <p>Source file <code>src/manifolds/euclidean.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -255,6 +283,5 @@
 
 
 
-  
-</body>
+  </body>
 </html>

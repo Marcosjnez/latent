@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Limited-memory BFGS • latent</title>
-<script src="../../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../../deps/search-1.0.0/fuse.min.js"></script><script src="../../../deps/search-1.0.0/mark.min.js"></script><script src="../../site_libs/quarto-html/popper.min.js"></script><script src="../../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../../pkgdown.js"></script><meta property="og:title" content="Limited-memory BFGS">
+<!-- pkgdown --><script src="../../../pkgdown.js"></script><link href="../../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Limited-memory BFGS">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Limited-memory BFGS</h1>
 
 
 
@@ -75,29 +72,72 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Limited-memory BFGS</h1></header><p><code>src/optimization/algorithm/lbfgs.h</code></p>
+    <p><code>src/optimization/algorithm/lbfgs.h</code></p>
 <p>L-BFGS learns how the gradient changes when the parameters move. It stores a short history of these changes and uses them to scale the next search direction. This is the default optimizer for <code><a href="../../../reference/lcfa.html">lcfa()</a></code> and <code><a href="../../../reference/lca.html">lca()</a></code>. It can also be requested for an <a href="../../optimization/algorithm/EM.html">EM</a> M step with <code>mopt = "lbfgs"</code>.</p>
-<section class="section level3"><h3 id="learning-curvature-from-a-step">Learning curvature from a step<a class="anchor" aria-label="anchor" href="#learning-curvature-from-a-step"></a>
-</h3>
-<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> be the vector of free coordinates and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> the manifold gradient. The first direction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">-r</annotation></semantics></math>. After an accepted step, form</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msub><mi>θ</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>−</mo><msub><mi>θ</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>−</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
-s=\theta_{\mathrm{new}}-\theta_{\mathrm{old}},\qquad
-y=r_{\mathrm{new}}-r_{\mathrm{old}}.
-</annotation></semantics></math></p>
-<p>A positive value of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mi>⊤</mi></msup><mi>y</mi></mrow><annotation encoding="application/x-tex">s^\top y</annotation></semantics></math> indicates that moving along <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> increased the gradient along that direction. In one dimension, for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>a</mi><msup><mi>θ</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F(\theta)=a\theta^2/2</annotation></semantics></math> with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a&gt;0</annotation></semantics></math>, we have <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>a</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">y=as</annotation></semantics></math>, so a single nonzero pair recovers the inverse curvature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>/</mi><mi>y</mi><mo>=</mo><mn>1</mn><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">s/y=1/a</annotation></semantics></math>.</p>
-<p>The implementation computes both differences directly in the stored coordinates, including when a retraction was used. A pair is usable only if the relevant quantities are finite, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mi>⊤</mi></msup><mi>y</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y^\top y&gt;0</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mi>⊤</mi></msup><mi>y</mi></mrow><annotation encoding="application/x-tex">s^\top y</annotation></semantics></math> exceeds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><msub><mi>ϵ</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi></mrow></msub></msqrt><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi>s</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="postfix">∥</mo><mi>y</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\sqrt{\epsilon_{\mathrm{machine}}}\,\|s\|_2\|y\|_2</annotation></semantics></math>. The algorithm keeps recent pairs in a buffer whose capacity is the smaller of <code>M</code> and <code>maxit</code>. When the newest pair fails the check, it uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">-r_{\mathrm{new}}</annotation></semantics></math> for the next step and retains the older pairs for later use.</p>
-</section><section class="section level3"><h3 id="constructing-the-next-direction">Constructing the next direction<a class="anchor" aria-label="anchor" href="#constructing-the-next-direction"></a>
-</h3>
-<p>Start with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v=r_{\mathrm{new}}</annotation></semantics></math>. For each retained pair, write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>s</mi><mi>i</mi><mi>⊤</mi></msubsup><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho_i=1/(s_i^\top y_i)</annotation></semantics></math>. The following three operations apply the inverse-curvature approximation to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>.</p>
-<ol type="1">
-<li>Visit pairs from newest to oldest. Save <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><msub><mi>ρ</mi><mi>i</mi></msub><msubsup><mi>s</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>v</mi></mrow><annotation encoding="application/x-tex">a_i=\rho_i s_i^\top v</annotation></semantics></math> and replace <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">v-a_i y_i</annotation></semantics></math>.</li>
-<li>Scale <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mi>⊤</mi></msup><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mi>⊤</mi></msup><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(s^\top y)/(y^\top y)</annotation></semantics></math> using the newest pair.</li>
-<li>Visit the pairs from oldest to newest. Compute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>i</mi></msub><mo>=</mo><msub><mi>ρ</mi><mi>i</mi></msub><msubsup><mi>y</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>v</mi></mrow><annotation encoding="application/x-tex">b_i=\rho_i y_i^\top v</annotation></semantics></math> and replace <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">v+(a_i-b_i)s_i</annotation></semantics></math>.</li>
-</ol>
-<p>The candidate direction is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">-v</annotation></semantics></math>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> is nonfinite or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>⊤</mi></msup><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v^\top r_{\mathrm{new}}\leq 0</annotation></semantics></math>, the routine clears the history and uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>r</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">-r_{\mathrm{new}}</annotation></semantics></math>. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> free coordinates and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> retained pairs, both the storage and the work of the recursion scale as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mi>p</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(mp)</annotation></semantics></math>.</p>
-</section><section class="section level3"><h3 id="step-and-convergence">Step and convergence<a class="anchor" aria-label="anchor" href="#step-and-convergence"></a>
-</h3>
-<p>An <a href="../../optimization/step_size/armijo.html">Armijo</a> or <a href="../../optimization/step_size/wolfe.html">Wolfe</a> search evaluates retracted trial points. At each loop entry the method declares convergence when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> is empty or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>r</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mi>/</mi><msqrt><mi>p</mi></msqrt><mo>≤</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">\|r\|_2/\sqrt p\leq\varepsilon</annotation></semantics></math>, where <code>eps</code> sets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>. A zero step ends the run. The maximum number of updates is <code>maxit</code>. Setting <code>M = 0</code> uses steepest-descent directions throughout, with the L-BFGS stopping rule. <a href="../../optimization/optimization.html">Optimization overview</a>.</p>
+<section class="section level2"><h2 id="update">update<a class="anchor" aria-label="anchor" href="#update"></a>
+</h2>
+<p>Let <span class="math inline">\(\theta\)</span> be the vector of free coordinates and <span class="math inline">\(r\)</span> the manifold gradient. The first direction is <span class="math inline">\(d=-r\)</span>. An <a href="../../optimization/step_size/armijo.html">Armijo</a> or <a href="../../optimization/step_size/wolfe.html">Wolfe</a> search selects the step length <span class="math inline">\(\alpha\)</span>. After an accepted step, form the parameter and gradient differences.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\theta_{\mathrm{new}}&amp;=R_{\theta_{\mathrm{old}}}(\alpha d), \\
+s&amp;=\theta_{\mathrm{new}}-\theta_{\mathrm{old}}, \\
+y&amp;=r_{\mathrm{new}}-r_{\mathrm{old}}.
+\end{aligned}
+\]</span></p>
+<p>Both differences use the stored coordinates, including when a retraction was used. A positive value of <span class="math inline">\(s^\top y\)</span> indicates that moving along <span class="math inline">\(s\)</span> increased the gradient along that direction. In one dimension, for <span class="math inline">\(F(\theta)=a\theta^2/2\)</span> with <span class="math inline">\(a&gt;0\)</span>, we have <span class="math inline">\(y=as\)</span>, so a single nonzero pair recovers the inverse curvature <span class="math inline">\(s/y=1/a\)</span>.</p>
+</section><section class="section level2"><h2 id="curvature-check">Curvature check<a class="anchor" aria-label="anchor" href="#curvature-check"></a>
+</h2>
+<p>A pair is usable only if the relevant quantities are finite and</p>
+<p><span class="math display">\[
+\begin{aligned}
+y^\top y &amp;&gt;0, \\
+s^\top y &amp;&gt;\sqrt{\epsilon_{\mathrm{mach}}}\,\lVert s\rVert_2\lVert y\rVert_2.
+\end{aligned}
+\]</span></p>
+<p>The algorithm keeps recent pairs in a buffer whose capacity is the smaller of <code>M</code> and <code>maxit</code>. When the newest pair fails the check, it uses <span class="math inline">\(-r_{\mathrm{new}}\)</span> for the next step and retains the older pairs for later use.</p>
+</section><section class="section level2"><h2 id="first-loop">First loop<a class="anchor" aria-label="anchor" href="#first-loop"></a>
+</h2>
+<p>Start with <span class="math inline">\(v=r_{\mathrm{new}}\)</span>. Visit the pairs from newest to oldest, saving <span class="math inline">\(a_i\)</span> for the second loop.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\rho_i&amp;=\frac{1}{s_i^\top y_i}, \\
+a_i&amp;=\rho_i s_i^\top v, \\
+v&amp;\leftarrow v-a_i y_i.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="scaling">Scaling<a class="anchor" aria-label="anchor" href="#scaling"></a>
+</h2>
+<p>Use the newest pair <span class="math inline">\((s,y)\)</span> to set the initial scale of the inverse-curvature approximation.</p>
+<p><span class="math display">\[
+v\leftarrow\frac{s^\top y}{y^\top y}\,v.
+\]</span></p>
+</section><section class="section level2"><h2 id="second-loop">Second loop<a class="anchor" aria-label="anchor" href="#second-loop"></a>
+</h2>
+<p>Visit the pairs from oldest to newest.</p>
+<p><span class="math display">\[
+\begin{aligned}
+b_i&amp;=\rho_i y_i^\top v, \\
+v&amp;\leftarrow v+(a_i-b_i)s_i.
+\end{aligned}
+\]</span></p>
+<p>With <span class="math inline">\(p\)</span> free coordinates and <span class="math inline">\(m\)</span> retained pairs, both the storage and the work of the recursion scale as <span class="math inline">\(O(mp)\)</span>.</p>
+</section><section class="section level2"><h2 id="search-direction">Search direction<a class="anchor" aria-label="anchor" href="#search-direction"></a>
+</h2>
+<p>The routine uses the candidate direction <span class="math inline">\(-v\)</span> only when it is finite and gives a negative slope. Otherwise it clears the history.</p>
+<p><span class="math display">\[
+d_{\mathrm{new}}=
+\begin{cases}
+-v,&amp; v\text{ finite and }v^\top r_{\mathrm{new}}&gt;0, \\
+-r_{\mathrm{new}},&amp; \text{otherwise}.
+\end{cases}
+\]</span></p>
+</section><section class="section level2"><h2 id="convergence">Convergence<a class="anchor" aria-label="anchor" href="#convergence"></a>
+</h2>
+<p>At each loop entry the method declares convergence when <span class="math inline">\(r\)</span> is empty or the root-mean-square gradient component falls within the tolerance <span class="math inline">\(\varepsilon\)</span> set by <code>eps</code>.</p>
+<p><span class="math display">\[
+\frac{\lVert r\rVert_2}{\sqrt p}\le\varepsilon.
+\]</span></p>
+<p>A zero step ends the run. The maximum number of updates is <code>maxit</code>. Setting <code>M = 0</code> uses steepest-descent directions throughout, with the L-BFGS stopping rule. <a href="../../optimization/optimization.html">Optimization overview</a>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -265,6 +305,5 @@ y=r_{\mathrm{new}}-r_{\mathrm{old}}.
 
 
 
-  
-</body>
+  </body>
 </html>

@@ -2,43 +2,57 @@
 
 # Solving a structural equation for a vector
 
-Let $`A=I-B`$. The matrix $`B`$ contains structural coefficients and
-$`v`$ is a vector of direct inputs. `transform` solves $`Ay=v`$, so
-$`y=A^{-1}v`$. The implementation reuses a factorization of $`A`$ for
-subsequent solves.
+Let \\A=I-B\\. The matrix \\B\\ contains structural coefficients and
+\\v\\ is a vector of direct inputs.
 
-### Direction and gradient
+### transform
+
+\\ Ay=v,\qquad y=A^{-1}v. \\
+
+The implementation reuses a factorization of \\A\\ for subsequent
+solves.
+
+### update_grad
+
+\\ \begin{aligned} A^\top u &= g,\\ B_B &= u y^\top,\qquad b_v = u.
+\end{aligned} \\
+
+Solve for \\u\\ using the incoming gradient \\g\\ at \\y\\. Add \\B_B\\
+to the gradient of \\B\\ and \\b_v\\ to the gradient of \\v\\. An output
+index repeated \\m\\ times receives \\1/m\\ of its shared incoming
+gradient at each occurrence. Contributions at repeated input indices are
+added.
+
+### dtransforms
+
+\\ A\dot y = \dot v+\dot B y. \\
 
 Differentiating the linear system avoids forming an inverse.
-`dtransform` solves
-``` math
-A\dot y=\dot v+\dot B y.
-```
-For an incoming gradient $`g`$, solve $`A^\top u=g`$. `update_grad` adds
-$`u y^\top`$ to the gradient of $`B`$ and $`u`$ to the gradient of
-$`v`$. `update_dgrad` first solves
-``` math
-A^\top\dot u=\dot g+\dot B^\top u.
-```
-It then adds $`\dot u y^\top+u\dot y^\top`$ for $`B`$ and $`\dot u`$ for
-$`v`$.
 
-### Jacobian and shared coordinates
+### update_dgrad
 
-`jacobian` and its `outcomes` entry give
-$`[\,y^\top\otimes A^{-1}\quad A^{-1}\,]`$ for column-major inputs
-$`(B,v)`$. In the reverse routines an output index repeated $`m`$ times
-receives $`1/m`$ of its shared incoming gradient at each occurrence.
-Contributions at repeated input indices are added.
+\\ \begin{aligned} A^\top\dot u &= \dot g+\dot B^\top u,\\ \dot B_B &=
+\dot u y^\top+u\dot y^\top,\\ \dot b_v &= \dot u. \end{aligned} \\
+
+### jacobian
+
+\\ J = \begin{bmatrix}y^\top\otimes A^{-1} & A^{-1}\end{bmatrix}. \\
+
+The columns correspond to \\B\\ in column-major order followed by \\v\\.
+`outcomes` exposes this Jacobian.
 
 ### Reusing the factorization
 
-`evaluate` forms a pivoted LU factorization $`PA=LU`$ of the finite,
-nonsingular matrix $`A`$. For a right-hand side $`r`$, `solve_A` gives
-$`z=A^{-1}r`$ by solving $`Lt=Pr`$ followed by $`Uz=t`$. With the
-transpose flag, it solves $`U^\top t=r`$, $`L^\top b=t`$ and returns
-$`z=P^\top b`$. Updating the value refreshes these factors. Requesting
-the local Jacobian refreshes them and solves with unit vectors to obtain
-the columns of $`A^{-1}`$.
+`evaluate` forms a pivoted LU factorization \\PA=LU\\ of the finite,
+nonsingular matrix \\A\\. For a right-hand side \\r\\, `solve_A`
+computes \\z\\ by successive triangular solves,
+
+\\ \begin{aligned} Az=r &\implies Lt=Pr,\quad Uz=t,\\ A^\top z=r
+&\implies U^\top t=r,\quad L^\top b=t,\\ &\phantom{\implies} z=P^\top b.
+\end{aligned} \\
+
+Updating the value refreshes these factors. Requesting the local
+Jacobian refreshes them and solves with unit vectors to obtain the
+columns of \\A^{-1}\\.
 
 Implementation in `src/transformations/invAx.h`.

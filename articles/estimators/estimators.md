@@ -48,7 +48,7 @@ The source also contains
 [Gaussian
 copula](https://marcosjnez.github.io/latent/articles/estimators/normcopula_loglik.md),
 [Student
-$`t`$](https://marcosjnez.github.io/latent/articles/estimators/t_loglik.md)
+\\t\\](https://marcosjnez.github.io/latent/articles/estimators/t_loglik.md)
 and
 [Weibull](https://marcosjnez.github.io/latent/articles/estimators/weibull_loglik.md)
 headers. Their pages distinguish the implemented expressions from
@@ -56,29 +56,80 @@ missing methods or coordinate inconsistencies. Selecting an estimator by
 name uses the factory in `src/estimators/estimators.h`, which does not
 register these eight names.
 
-### The common methods
+### param
 
-For a term $`f(z)`$, `param` reads its current inputs and caches
-quantities reused by the other methods. `F` contributes $`f(z)`$, `G`
-adds $`\nabla_z f`$, and `dG` adds the directional derivative
-$`D(\nabla_z f)[\dot z]`$. If $`z`$ contains several matrices, this last
-expression includes the effect of changes in each of them. Individual
-pages use dots for directions, and write gradients in the shapes of the
-corresponding inputs wherever possible.
+Each term \\f_j\\ reads its own inputs \\z_j\\ from the vector \\z\\ of
+available model quantities. Write \\P_j\\ for the matrix selecting those
+entries, in the order used by the term.
 
-At the product level `F` clears the scalar and sums all terms. `G` and
-`dG` clear their respective buffers before adding the estimator
-contributions into shared coordinates. Thus the loss $`\sum_j f_j`$ and
-its derivatives accumulate consistently. A transformation shared by two
-penalties needs only one reverse pass after their contributions have
-been added.
+\\ z_j=P_j z,\qquad \dot z_j=P_j\dot z. \\
 
-The default `E` method does nothing, and `observed_F` and `observed_G`
-delegate to `F` and `G`. The EM estimators specialize these operations
-to distinguish the posterior calculated at the previous parameters, the
-criterion used in the M step and the observed-data likelihood used to
-monitor the fit. `outcomes` gathers the diagnostic quantities supplied
-by each component. [Overall optimization
+A dot denotes a change along the specified direction. The individual
+pages keep matrix inputs and their gradients in their original shapes.
+When a vector is needed, entries are read column by column.
+
+### F
+
+The product estimator clears the scalar loss and adds the individual
+contributions.
+
+\\ F(z)=\sum_j f_j(z_j). \\
+
+### G
+
+Each term adds its gradient to the corresponding entries of the gradient
+vector. If two terms use the same parameter, both contributions enter
+its derivative.
+
+\\ g=\sum_j P_j^\top \nabla f_j(z_j). \\
+
+### dG
+
+Changing several input blocks together gives the following directional
+gradient.
+
+\\ \dot g=\sum_j P_j^\top \nabla^2 f_j(z_j)\\\dot z_j. \\
+
+Both derivative methods clear their respective buffers before the first
+contribution. A transformation shared by two penalties needs only one
+reverse pass after their contributions have been added.
+
+### E
+
+By default, this method does nothing. In an EM fit, it freezes the
+posterior weights at the current parameter estimates. For example, for
+case \\i\\ of weight \\w_i\\ and class \\k\\, the expected count is
+
+\\ c\_{ik}=w_i\\\Pr(Z_i=k\mid y_i,\theta^{(r)}). \\
+
+The M step keeps these counts fixed as it varies the trial parameters.
+
+### observed_F
+
+For ordinary terms, this method calls `F`. The EM estimators use the
+observed-data likelihood to monitor the fit. For a latent class model,
+the observed loss is
+
+\\ F\_{\mathrm{obs}}=-\sum_i w_i\log\sum_k p(y_i,Z_i=k). \\
+
+### observed_G
+
+For ordinary terms, this method calls `G`. For EM terms it
+differentiates the observed loss at the current parameters. In the
+latent class example this gives
+
+\\ \begin{aligned} \tau\_{ik}&=\Pr(Z_i=k\mid y_i),\\
+g\_{\mathrm{obs}}&=-\sum\_{i,k} w_i\tau\_{ik}\\\nabla_z\log
+p(y_i,Z_i=k). \end{aligned} \\
+
+### outcomes
+
+Each estimator supplies its own diagnostic quantities. For example, a
+likelihood term with an unscaled negative log likelihood returns
+
+\\ \mathrm{loss}=F,\qquad \mathrm{loglik}=-F. \\
+
+[Overall optimization
 pipeline](https://marcosjnez.github.io/latent/articles/pipeline.md) ·
 [Information and standard
-errors](https://marcosjnez.github.io/latent/articles/vcov.md).
+errors](https://marcosjnez.github.io/latent/articles/pipeline.html#standard-errors).

@@ -2,16 +2,37 @@
 
 # Identity
 
-`transform` copies the input vector $`x`$ to an equally long output
-vector $`y=x`$. This can connect two sets of parameter indices while
-preserving their values.
+The identity connects two sets of parameter indices while preserving
+their values. Let \\x\\ be an input vector of length \\p\\.
 
-For an input direction $`\dot x`$, `dtransform` copies
-$`\dot y=\dot x`$. If the loss has output gradient $`g`$, `update_grad`
-adds $`g`$ to the input gradient. `update_dgrad` adds the directional
-change $`\dot g`$ to the input directional gradient.
+### transform
 
-`jacobian` forms the identity matrix $`I_{\dim(x)}`$, which `outcomes`
-exposes as `jacobian`.
+\\ y = x. \\
+
+Each output copies the corresponding input.
+
+### update_grad
+
+\\ b = g. \\
+
+The loss gradient \\g\\ at the output is added directly to the input
+gradient.
+
+### dtransforms
+
+\\ \dot y = \dot x. \\
+
+### update_dgrad
+
+\\ \dot b = \dot g. \\
+
+The derivative of the identity is constant, so only the incoming
+gradient can change.
+
+### jacobian
+
+\\ J = I_p. \\
+
+`outcomes` exposes this matrix as `jacobian`.
 
 Implementation in `src/transformations/identity.h`.

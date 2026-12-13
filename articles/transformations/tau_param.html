@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Standardized ordinal thresholds • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Standardized ordinal thresholds">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Standardized ordinal thresholds">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Standardized ordinal thresholds</h1>
 
 
 
@@ -75,17 +72,43 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Standardized ordinal thresholds</h1></header><p>Each raw threshold <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>κ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\kappa_k</annotation></semantics></math> belongs to an item. Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mi>j</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">j=j(k)</annotation></semantics></math> for that item, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mu_j</annotation></semantics></math> for its model-implied mean, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>j</mi></msub><mo>=</mo><msub><mi>S</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_j=S_{jj}&gt;0</annotation></semantics></math> for its model-implied variance. For this threshold put <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msub><mi>κ</mi><mi>k</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">a=\kappa_k-\mu_j</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msubsup><mi>v</mi><mi>j</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">s=v_j^{-1/2}</annotation></semantics></math>. <code>transform</code> gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>k</mi></msub><mo>=</mo><mi>a</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">\tau_k=as</annotation></semantics></math>. Items may have different numbers of thresholds.</p>
-<section class="section level3"><h3 id="direction-and-gradient">Direction and gradient<a class="anchor" aria-label="anchor" href="#direction-and-gradient"></a>
-</h3>
-<p>Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>−</mi><mi>a</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><msubsup><mi>v</mi><mi>j</mi><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b=-a/(2v_j^{3/2})</annotation></semantics></math>. <code>dtransform</code> gives <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>τ</mi><mo accent="true">̇</mo></mover><mi>k</mi></msub><mo>=</mo><mi>s</mi><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>κ</mi><mo accent="true">̇</mo></mover><mi>k</mi></msub><mo>−</mo><msub><mover><mi>μ</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>b</mi><msub><mover><mi>v</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot\tau_k=s(\dot\kappa_k-\dot\mu_j)+b\dot v_j.
-</annotation></semantics></math> This specifies row <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> of <code>jacobian</code>. The three entries for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>κ</mi><mi>k</mi></msub><mo>,</mo><msub><mi>μ</mi><mi>j</mi></msub><mo>,</mo><msub><mi>S</mi><mrow><mi>j</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\kappa_k,\mu_j,S_{jj}</annotation></semantics></math> are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>−</mi><mi>s</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(s,-s,b)</annotation></semantics></math>, and all other entries vanish.</p>
-<p>For an incoming derivative <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>k</mi></msub><annotation encoding="application/x-tex">g_k</annotation></semantics></math>, <code>update_grad</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>−</mi><mi>s</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g_k(s,-s,b)</annotation></semantics></math> to these three coordinates. Means and variances receive the sum over thresholds belonging to their item. For <code>update_dgrad</code> use <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>s</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><mfrac><msub><mover><mi>v</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub><mrow><mn>2</mn><msubsup><mi>v</mi><mi>j</mi><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msubsup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>b</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><mfrac><mrow><msub><mover><mi>κ</mi><mo accent="true">̇</mo></mover><mi>k</mi></msub><mo>−</mo><msub><mover><mi>μ</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub></mrow><mrow><mn>2</mn><msubsup><mi>v</mi><mi>j</mi><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msubsup></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>3</mn><mi>a</mi><msub><mover><mi>v</mi><mo accent="true">̇</mo></mover><mi>j</mi></msub></mrow><mrow><mn>4</mn><msubsup><mi>v</mi><mi>j</mi><mrow><mn>5</mn><mi>/</mi><mn>2</mn></mrow></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot s=-\frac{\dot v_j}{2v_j^{3/2}},\qquad
-\dot b=-\frac{\dot\kappa_k-\dot\mu_j}{2v_j^{3/2}}
-+\frac{3a\dot v_j}{4v_j^{5/2}}.
-</annotation></semantics></math> The added directional gradient is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>g</mi><mo accent="true">̇</mo></mover><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>−</mi><mi>s</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>g</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>s</mi><mo accent="true">̇</mo></mover><mo>,</mo><mi>−</mi><mover><mi>s</mi><mo accent="true">̇</mo></mover><mo>,</mo><mover><mi>b</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\dot g_k(s,-s,b)+g_k(\dot s,-\dot s,\dot b)</annotation></semantics></math>. <code>outcomes</code> exposes <code>tauhat</code> and the Jacobian.</p>
+    <p>Each raw threshold <span class="math inline">\(\kappa_k\)</span> belongs to an item. Write <span class="math inline">\(j=j(k)\)</span> for that item, <span class="math inline">\(\mu_j\)</span> for its model-implied mean, and <span class="math inline">\(v_j=S_{jj}&gt;0\)</span> for its model-implied variance. For this threshold put <span class="math inline">\(a=\kappa_k-\mu_j\)</span> and <span class="math inline">\(s=v_j^{-1/2}\)</span>. Items may have different numbers of thresholds.</p>
+<section class="section level2"><h2 id="transform">transform<a class="anchor" aria-label="anchor" href="#transform"></a>
+</h2>
+<p><span class="math display">\[
+\tau_k = as = \frac{\kappa_k-\mu_j}{\sqrt{v_j}}.
+\]</span></p>
+</section><section class="section level2"><h2 id="update_grad">update_grad<a class="anchor" aria-label="anchor" href="#update_grad"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+b &amp;= -\frac{a}{2v_j^{3/2}},\\
+B_k &amp;= g_k(s,-s,b).
+\end{aligned}
+\]</span></p>
+<p>For an incoming derivative <span class="math inline">\(g_k\)</span>, add the three entries of <span class="math inline">\(B_k\)</span> to the gradients at <span class="math inline">\(\kappa_k,\mu_j,S_{jj}\)</span>. Means and variances receive the sum over thresholds belonging to their item.</p>
+</section><section class="section level2"><h2 id="dtransforms">dtransforms<a class="anchor" aria-label="anchor" href="#dtransforms"></a>
+</h2>
+<p><span class="math display">\[
+\dot\tau_k = s(\dot\kappa_k-\dot\mu_j)+b\dot v_j.
+\]</span></p>
+</section><section class="section level2"><h2 id="update_dgrad">update_dgrad<a class="anchor" aria-label="anchor" href="#update_dgrad"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+\dot s &amp;= -\frac{\dot v_j}{2v_j^{3/2}},\\
+\dot b &amp;= -\frac{\dot\kappa_k-\dot\mu_j}{2v_j^{3/2}}
++\frac{3a\dot v_j}{4v_j^{5/2}},\\
+\dot B_k &amp;= \dot g_k(s,-s,b)+g_k(\dot s,-\dot s,\dot b).
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="jacobian">jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
+</h2>
+<p><span class="math display">\[
+\frac{\partial\tau_k}{\partial(\kappa_k,\mu_j,S_{jj})}
+= \begin{bmatrix}s &amp; -s &amp; b\end{bmatrix}.
+\]</span></p>
+<p>All other entries of row <span class="math inline">\(k\)</span> vanish. <code>outcomes</code> exposes <code>tauhat</code> and the Jacobian.</p>
 <p>Implementation in <code>src/transformations/tau_param.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -234,7 +257,8 @@
       }
     }
   });
-  </script></main>
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 
@@ -253,6 +277,5 @@
 
 
 
-  
-</body>
+  </body>
 </html>

@@ -2,41 +2,39 @@
 
 # Product with a transposed right factor
 
-Here $`X`$ is $`p\times q`$ and $`Y`$ is $`q\times q`$. `transform`
-computes $`Z=XY^\top`$. A dot denotes the direction in which each input
-moves. The product rule gives the `dtransform` result
-``` math
-\dot Z=\dot X Y^\top+X\dot Y^\top.
-```
+Here \\X\\ is \\p\times q\\ and \\Y\\ is \\q\times q\\. A dot denotes
+the direction in which each input moves.
 
-### Sending the gradient back
+### transform
 
-Let $`G`$ be the incoming matrix of derivatives with respect to $`Z`$.
-Under the Frobenius inner product, `update_grad` adds the following
-contributions to $`X`$ and $`Y`$.
-``` math
-B_X=GY,\qquad B_Y=G^\top X.
-```
+\\ Z = XY^\top. \\
+
+### update_grad
+
+\\ \begin{aligned} B_X &= GY,\\ B_Y &= G^\top X. \end{aligned} \\
+
+Let \\G\\ be the incoming matrix of derivatives with respect to \\Z\\.
+Under the Frobenius inner product, \\B_X\\ and \\B_Y\\ are the
+contributions to the two input gradients.
+
+### dtransforms
+
+\\ \dot Z = \dot X Y^\top+X\dot Y^\top. \\
+
+### update_dgrad
+
+\\ \begin{aligned} \dot B_X &= \dot GY+G\dot Y,\\ \dot B_Y &= \dot
+G^\top X+G^\top\dot X. \end{aligned} \\
 
 Both the factors and the incoming gradient can change along a direction.
-`update_dgrad` adds
-``` math
-\begin{aligned}
-\dot B_X&=\dot GY+G\dot Y,\\
-\dot B_Y&=\dot G^\top X+G^\top\dot X.
-\end{aligned}
-```
 
-### Jacobian
+### jacobian
 
-Matrices are stacked by columns. `jacobian` forms the matrix $`J`$
-specified by
-``` math
-J\begin{bmatrix}\operatorname{vec}(\dot X)\\ \operatorname{vec}(\dot Y)\end{bmatrix}
-=\operatorname{vec}(\dot Z),
-```
-with $`\dot Z`$ given above. `outcomes` exposes this matrix.
-Equivalently, $`J=[\,Y\otimes I_p\quad (I_q\otimes X)K\,]`$, where
-$`K\operatorname{vec}(Y)=\operatorname{vec}(Y^\top)`$.
+\\ J = \begin{bmatrix} Y\otimes I_p & (I_q\otimes X)K \end{bmatrix}. \\
+
+Stack the columns of \\X\\ followed by those of \\Y\\. The permutation
+matrix \\K\\ satisfies
+\\K\operatorname{vec}(Y)=\operatorname{vec}(Y^\top)\\. `outcomes`
+exposes this matrix \\J\\.
 
 Implementation in `src/transformations/XYt.h`.

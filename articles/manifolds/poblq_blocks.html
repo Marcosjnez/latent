@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Oblique blocks with perpendicular subspaces • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Oblique blocks with perpendicular subspaces">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Oblique blocks with perpendicular subspaces">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Oblique blocks with perpendicular subspaces</h1>
 
 
 
@@ -75,35 +72,105 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Oblique blocks with perpendicular subspaces</h1></header><p>A square <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>×</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">p\times p</annotation></semantics></math> matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> is partitioned into groups of unit-length columns. Columns in the same oblique group may correlate. Different groups are perpendicular. Unlisted columns form a final orthonormal group. For example, an oblique group containing factors 1 and 3 permits their correlation while requiring each to be perpendicular to all remaining factors.</p>
-<p><code>check_poblq_blocks_oblique</code> reads block sizes or disjoint lists of one-based factor positions. <code>choose_poblq_blocks</code> orders columns internally by block and <code>poblq_blocks_constraints</code> builds the Gram constraint mask. The optimizer keeps the original parameter indexing. In the following equations <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math> denotes the columns of group <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> in the internal order.</p>
-<section class="section level3"><h3 id="gradient-and-directional-curvature">Gradient and directional curvature<a class="anchor" aria-label="anchor" href="#gradient-and-directional-curvature"></a>
-</h3>
-<p><code>param</code> forms <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> and caches the eigensystems of the oblique Gram matrices <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>X</mi><mi>i</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">K_i=X_i^\mathsf T X_i</annotation></semantics></math>. For the orthonormal group <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>o</mi><annotation encoding="application/x-tex">o</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>o</mi></msub><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">K_o=I</annotation></semantics></math>. Given an ambient matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>, <code>normal_coefficients</code> constructs a symmetric block matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.</p>
-<ul>
-<li>On the diagonal of an <strong>oblique block</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">A_{ii}</annotation></semantics></math> keeps only the diagonal of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>X</mi><mi>i</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>Z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i^\mathsf T Z_i</annotation></semantics></math>.</li>
-<li>For the <strong>orthonormal block</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>o</mi><mi>o</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msubsup><mi>X</mi><mi>o</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>Z</mi><mi>o</mi></msub><mo>+</mo><msubsup><mi>Z</mi><mi>o</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>X</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">A_{oo}=(X_o^\mathsf T Z_o+Z_o^\mathsf T X_o)/2</annotation></semantics></math>.</li>
-<li>For two different groups, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">A_{ij}</annotation></semantics></math> solves the Sylvester equation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>i</mi></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>K</mi><mi>j</mi></msub><mo>=</mo><msubsup><mi>X</mi><mi>i</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>Z</mi><mi>j</mi></msub><mo>+</mo><msubsup><mi>Z</mi><mi>i</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>X</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">K_iA_{ij}+A_{ij}K_j=X_i^\mathsf T Z_j+Z_i^\mathsf T X_j</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mo>=</mo><msubsup><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi mathvariant="sans-serif">𝖳</mi></msubsup></mrow><annotation encoding="application/x-tex">A_{ji}=A_{ij}^\mathsf T</annotation></semantics></math>.</li>
-</ul>
-<p><code>solve_blocks_sylvester</code> uses the two eigenbases, dividing each transformed right-hand-side entry by the sum of its two eigenvalues. For the orthonormal block the corresponding eigenvalue is one. <code>project</code> gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>Z</mi><mo>−</mo><mi>X</mi><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_X(Z)=Z-XA(Z)</annotation></semantics></math>. With gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>, tangent direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>G</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>D</mi><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\dot G=DG(X)[U]</annotation></semantics></math>, <code>proj</code> and <code>hess</code> compute</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">grad</mi><mo>⁡</mo></mrow><mi>f</mi><mo>=</mo><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Hess</mi><mo>⁡</mo></mrow><mi>f</mi><mo stretchy="false" form="prefix">[</mo><mi>U</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi>P</mi><mi>X</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mover><mi>G</mi><mo accent="true">̇</mo></mover><mo>−</mo><mi>U</mi><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\operatorname{grad}f=P_X(G),\qquad
-\operatorname{Hess}f[U]=P_X\bigl(\dot G-U A(G)\bigr).
-</annotation></semantics></math></p>
-</section><section class="section level3"><h3 id="block-retraction">Block retraction<a class="anchor" aria-label="anchor" href="#block-retraction"></a>
-</h3>
-<p><code>poblq_blocks_retract</code> builds the groups in order from the trial matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><mo>+</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">Y=X+U</annotation></semantics></math>. Start with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P=0</annotation></semantics></math>, the projector onto the previously accepted groups. For each oblique group, form <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>Y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Z_i=(I-P)Y_i</annotation></semantics></math> and normalize each column to obtain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math>. Then update</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mspace width="0.222em"></mspace><mo>←</mo><mspace width="0.222em"></mspace><mi>P</mi><mo>+</mo><msub><mi>R</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>R</mi><mi>i</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>R</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msubsup><mi>R</mi><mi>i</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-P\ \leftarrow\ P+R_i(R_i^\mathsf T R_i)^{-1}R_i^\mathsf T.
-</annotation></semantics></math></p>
-<p>For the final orthonormal group, if present, set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><mi>o</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>P</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>Y</mi><mi>o</mi></msub></mrow><annotation encoding="application/x-tex">Z_o=(I-P)Y_o</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>o</mi></msub><mo>=</mo><msub><mi>Z</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>Z</mi><mi>o</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><msub><mi>Z</mi><mi>o</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">R_o=Z_o(Z_o^\mathsf T Z_o)^{-1/2}</annotation></semantics></math>. Each projected block must have full column rank. <code>retr</code> writes the retracted matrix into the block’s coordinates.</p>
-</section><section class="section level3"><h3 id="constraint-derivatives-and-output">Constraint derivatives and output<a class="anchor" aria-label="anchor" href="#constraint-derivatives-and-output"></a>
-</h3>
-<p>The inherited <code>dconstraints</code> records the required entries of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>X</mi><mo>−</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">X^\mathsf T X-I</annotation></semantics></math>. Their first and second derivatives in directions <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>,</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U,V</annotation></semantics></math> are the matching entries of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>U</mi><mo>+</mo><msup><mi>U</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X^\mathsf T U+U^\mathsf T X</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>V</mi><mo>+</mo><msup><mi>V</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>U</mi></mrow><annotation encoding="application/x-tex">U^\mathsf T V+V^\mathsf T U</annotation></semantics></math>. The inherited <code>tangent_basis</code> finds the null space of these first derivatives. If the oblique groups have sizes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math>, the number of independent constraints is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mfrac><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></mfrac><mo>−</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-r=\frac{p(p+1)}2-\sum_i\frac{b_i(b_i-1)}2 .
-</annotation></semantics></math></p>
-<p><code>outcomes</code> returns the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>−</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">p^2-r</annotation></semantics></math> tangent basis columns, embedded in the full coordinate vector, as <code>tangent_basis</code>.</p>
+    <p>A square <span class="math inline">\(p\times p\)</span> matrix <span class="math inline">\(X\)</span> is partitioned into groups of unit-length columns. Columns in the same oblique group may correlate. Different groups are perpendicular. Unlisted columns form a final orthonormal group. For example, an oblique group containing factors 1 and 3 permits their correlation while requiring each to be perpendicular to all remaining factors.</p>
+<p><code>check_poblq_blocks_oblique</code> reads block sizes or disjoint lists of one-based factor positions. <code>choose_poblq_blocks</code> orders columns internally by block and <code>poblq_blocks_constraints</code> builds the Gram constraint mask. The optimizer keeps the original parameter indexing.</p>
+<section class="section level2"><h2 id="param">param<a class="anchor" aria-label="anchor" href="#param"></a>
+</h2>
+<p>Let <span class="math inline">\(S\)</span> select the block in internal column order from the vector of <span class="math inline">\(n\)</span> free parameters <span class="math inline">\(\theta\)</span>. Write <span class="math inline">\(X_i\)</span> for the columns in group <span class="math inline">\(i\)</span>. The method caches the eigensystems of the oblique Gram matrices.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\operatorname{vec}(X)&amp;=S\theta, \\
+K_i&amp;=X_i^\top X_i=V_i\operatorname{diag}(\lambda_i)V_i^\top.
+\end{aligned}
+\]</span></p>
+<p>For the orthonormal group <span class="math inline">\(o\)</span>, <span class="math inline">\(K_o=I\)</span> at a feasible point.</p>
+</section><section class="section level2"><h2 id="normal_coefficients">normal_coefficients<a class="anchor" aria-label="anchor" href="#normal_coefficients"></a>
+</h2>
+<p>Given an ambient matrix <span class="math inline">\(Z\)</span>, construct the symmetric block matrix <span class="math inline">\(A=A(Z)\)</span>. For an oblique group <span class="math inline">\(i\)</span>, <span class="math inline">\(D\)</span> keeps only the diagonal. The orthonormal group uses the full symmetric part.</p>
+<p><span class="math display">\[
+\begin{aligned}
+A_{ii}&amp;=D(X_i^\top Z_i), \\
+A_{oo}&amp;=\tfrac12(X_o^\top Z_o+Z_o^\top X_o).
+\end{aligned}
+\]</span></p>
+<p>For two different groups, the off-diagonal blocks solve a Sylvester equation.</p>
+<p><span class="math display">\[
+\begin{aligned}
+C_{ij}&amp;=X_i^\top Z_j+Z_i^\top X_j, \\
+K_iA_{ij}+A_{ij}K_j&amp;=C_{ij}, \\
+A_{ji}&amp;=A_{ij}^\top.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="solve_blocks_sylvester">solve_blocks_sylvester<a class="anchor" aria-label="anchor" href="#solve_blocks_sylvester"></a>
+</h2>
+<p>For two oblique groups, divide each entry of the transformed right-hand side by the sum of its two eigenvalues.</p>
+<p><span class="math display">\[
+\begin{aligned}
+W_{ab}&amp;=\frac{(V_i^\top C_{ij}V_j)_{ab}}
+{\lambda_{ia}+\lambda_{jb}}, \\
+A_{ij}&amp;=V_i W V_j^\top.
+\end{aligned}
+\]</span></p>
+<p>When one group is orthonormal, its eigenvalues are all one and the calculation simplifies accordingly.</p>
+</section><section class="section level2"><h2 id="project">project<a class="anchor" aria-label="anchor" href="#project"></a>
+</h2>
+<p>The normal component is <span class="math inline">\(XA(Z)\)</span>. Subtracting it leaves a tangent matrix.</p>
+<p><span class="math display">\[
+P_X(Z)=Z-XA(Z).
+\]</span></p>
+</section><section class="section level2"><h2 id="proj">proj<a class="anchor" aria-label="anchor" href="#proj"></a>
+</h2>
+<p>The manifold gradient is the projection of the ambient gradient <span class="math inline">\(G\)</span>.</p>
+<p><span class="math display">\[
+\operatorname{grad} f(X)=P_X(G).
+\]</span></p>
+</section><section class="section level2"><h2 id="hess">hess<a class="anchor" aria-label="anchor" href="#hess"></a>
+</h2>
+<p>The Hessian corrects the change in <span class="math inline">\(G\)</span> along <span class="math inline">\(U\)</span> before projecting it onto the tangent space.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot G&amp;=DG(X)[U], \\
+\operatorname{Hess} f(X)[U]&amp;=P_X\bigl(\dot G-UA(G)\bigr).
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="retr">retr<a class="anchor" aria-label="anchor" href="#retr"></a>
+</h2>
+<p><code>poblq_blocks_retract</code> builds the groups in order from the trial matrix <span class="math inline">\(Y=X+U\)</span>. Start with <span class="math inline">\(P=0\)</span>, the projector onto the previously accepted groups. For each oblique group project the trial columns, normalize each column and update <span class="math inline">\(P\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+Z_i&amp;=(I-P)Y_i, \\
+(R_i)_j&amp;=\frac{(Z_i)_j}{\lVert (Z_i)_j\rVert_2}, \\
+P&amp;\leftarrow P+R_i(R_i^\top R_i)^{-1}R_i^\top.
+\end{aligned}
+\]</span></p>
+<p>For the final orthonormal group, if present, use the polar factor.</p>
+<p><span class="math display">\[
+Z_o=(I-P)Y_o,\qquad R_o=Z_o(Z_o^\top Z_o)^{-1/2}.
+\]</span></p>
+<p>Each projected block must have full column rank. The method writes the retracted matrix into the block’s coordinates.</p>
+</section><section class="section level2"><h2 id="tangent_basis">tangent_basis<a class="anchor" aria-label="anchor" href="#tangent_basis"></a>
+</h2>
+<p>The inherited <a href="../manifolds/poblq.html#tangent_basis">basis routine</a> finds an orthonormal basis <span class="math inline">\(B\)</span> for the null space of the constraint derivatives. If the oblique groups have sizes <span class="math inline">\(b_i\)</span>, the number of independent constraints <span class="math inline">\(r\)</span> and tangent directions <span class="math inline">\(d\)</span> are</p>
+<p><span class="math display">\[
+r=\frac{p(p+1)}2-\sum_i\frac{b_i(b_i-1)}2,
+\qquad d=p^2-r.
+\]</span></p>
+</section><section class="section level2"><h2 id="dconstraints">dconstraints<a class="anchor" aria-label="anchor" href="#dconstraints"></a>
+</h2>
+<p>The inherited method records the required entries of <span class="math inline">\(C(X)\)</span> and their first and second derivatives.</p>
+<p><span class="math display">\[
+\begin{aligned}
+C(X)&amp;=X^\top X-I_p, \\
+DC(X)[U]&amp;=X^\top U+U^\top X, \\
+D^2C(X)[U,V]&amp;=U^\top V+V^\top U.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="outcomes">outcomes<a class="anchor" aria-label="anchor" href="#outcomes"></a>
+</h2>
+<p>The matrix returned as <code>tangent_basis</code> has one row per free parameter. The selection matrix restores the original column order and puts zeros outside the block.</p>
+<p><span class="math display">\[
+T = S^\top B, \qquad T\in\mathbb R^{n\times d}.
+\]</span></p>
 <p>Source files <code>src/manifolds/poblq_blocks.h</code> and <code>src/manifolds/poblq.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -272,6 +339,5 @@ r=\frac{p(p+1)}2-\sum_i\frac{b_i(b_i-1)}2 .
 
 
 
-  
-</body>
+  </body>
 </html>

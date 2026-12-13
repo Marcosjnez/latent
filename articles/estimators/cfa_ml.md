@@ -2,53 +2,62 @@
 
 # Gaussian negative log likelihood
 
-`src/estimators/cfa/cfa_ml.h`
+For \\n\\ observations on \\p\\ variables, let \\m\\ and \\S\\ be the
+sample mean and covariance (with divisor \\n\\), and let \\\mu\\ and
+\\M\\ be their model counterparts.
 
-### From moments to the likelihood
+### param
 
-For $`n`$ observations on $`p`$ variables, let $`m`$ and $`S`$ be the
-sample mean and covariance (with divisor $`n`$), and let $`\mu`$ and
-$`M`$ be their model counterparts. `param` forms the mean residual
-$`\delta=m-\mu`$ and the inverse covariance $`K=M^{-1}`$. Write
-$`T=S+\delta\delta^\top`$. This is the second moment about the **model**
-mean. The Gaussian negative log likelihood in `F` is
+\\ \begin{aligned} \delta&=m-\mu,\qquad K=M^{-1},\\
+T&=S+\delta\delta^\top. \end{aligned} \\
 
-``` math
-F=c\{p\log(2\pi)+\log|M|+\operatorname{tr}(KT)\},\qquad c=n/2.
-```
-
-This header uses the sample size for its multiplier. The separate weight
-stored in its setup does not multiply this loss. The sample covariance
-need not be invertible. If the implied covariance fails the
+\\T\\ is the second moment about the **model** mean. The sample
+covariance need not be invertible. If the implied covariance fails the
 positive-definiteness check, the header attempts an eigenvalue repair
-with a lower bound of $`10^{-5}`$.
+with a lower bound of \\10^{-5}\\.
 
-### Gradient and directional gradient
+### F
 
-The gradients in `G` are with respect to the four **input blocks**.
-Retaining derivatives with respect to the sample moments allows a
-preceding estimation stage to contribute uncertainty.
+\\ \begin{aligned} c&=\frac{n}{2},\\
+F&=c\big\\p\log(2\pi)+\log\|M\|+\operatorname{tr}(KT)\big\\.
+\end{aligned} \\
 
-``` math
-g_M=c(K-KTK),\qquad g_S=cK,\qquad
-g_m=2cK\delta,\qquad g_\mu=-g_m .
-```
+The multiplier depends on the sample size. The separate weight stored in
+the setup does not multiply this loss.
 
-A dot denotes a change along the supplied direction. Set
-$`\dot K=-K\dot M K`$, $`\dot\delta=\dot m-\dot\mu`$, and
-$`\dot T=\dot S+\dot\delta\delta^\top+\delta\dot\delta^\top`$. The
-Hessian action in `dG` is
+### G
 
-``` math
-\begin{aligned}
-\dot g_M&=c(\dot K-\dot KTK-K\dot TK-KT\dot K),&
-\dot g_S&=c\dot K,\\
-\dot g_m&=2c(\dot K\delta+K\dot\delta),&
-\dot g_\mu&=-\dot g_m .
-\end{aligned}
-```
+The gradients are with respect to the four **input blocks**. Retaining
+derivatives with respect to the sample moments allows a preceding
+estimation stage to contribute uncertainty.
+
+\\ \begin{aligned} g_M&=c(K-KTK),\\ g_S&=cK,\\ g_m&=2cK\delta,\qquad
+g\_\mu=-g_m. \end{aligned} \\
+
+### dG
+
+A dot denotes a change along the supplied direction. First compute
+
+\\ \begin{aligned} \dot K&=-K\dot M K,\\ \dot\delta&=\dot m-\dot\mu,\\
+\dot T&=\dot S+\dot\delta\delta^\top+\delta\dot\delta^\top.
+\end{aligned} \\
+
+The Hessian action is
+
+\\ \begin{aligned} \dot g_M&=c(\dot K-\dot KTK-K\dot TK-KT\dot K),\\
+\dot g_S&=c\dot K,\\ \dot g_m&=2c(\dot K\delta+K\dot\delta),\\ \dot
+g\_\mu&=-\dot g_m. \end{aligned} \\
 
 The derivatives use the working covariance, including after repair. They
-do not differentiate the eigenvalue repair itself. `outcomes` reports
-the fitted loss, its negative as the log likelihood, and the residuals
-$`S-M`$ and $`m-\mu`$.
+do not differentiate the eigenvalue repair itself.
+
+### outcomes
+
+The fitted loss and log likelihood are reported together with the
+covariance and mean residuals.
+
+\\ \begin{aligned} \mathrm{loss}&=F, & \ell&=-F,\\ E&=S-M, & e&=\delta.
+\end{aligned} \\
+
+Source file `src/estimators/cfa/cfa_ml.h`. [Estimator
+reference](https://marcosjnez.github.io/latent/articles/estimators/estimators.md).

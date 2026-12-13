@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Transformations and the chain rule • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Transformations and the chain rule">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Transformations and the chain rule">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="active nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Transformations and the chain rule</h1>
 
 
 
@@ -75,9 +72,9 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Transformations and the chain rule</h1></header><p>A transformation takes already available model quantities and writes a new one. It can be as small as a logarithm or as large as a multivariate log density for each component of a mixture. The five derivative methods below have the same meaning in each file. The concrete pages use the matrix expressions appropriate to their inputs.</p>
-<section class="section level3"><h3 id="scalar-and-vector-operations">Scalar and vector operations<a class="anchor" aria-label="anchor" href="#scalar-and-vector-operations"></a>
-</h3>
+    <p>A transformation takes already available model quantities and writes a new one. It can be as small as a logarithm or as large as a multivariate log density for each component of a mixture. The five local methods below have the same meaning in each file. The concrete pages use the matrix expressions appropriate to their inputs.</p>
+<section class="section level2"><h2 id="scalar-and-vector-operations">Scalar and vector operations<a class="anchor" aria-label="anchor" href="#scalar-and-vector-operations"></a>
+</h2>
 <table class="table caption-top">
 <thead><tr class="header">
 <th>Operation</th>
@@ -114,8 +111,8 @@
 <a href="../transformations/dbeta.html">dbeta</a>, whose implemented value is a Gaussian log density</td>
 </tr>
 </tbody>
-</table></section><section class="section level3"><h3 id="matrix-algebra">Matrix algebra<a class="anchor" aria-label="anchor" href="#matrix-algebra"></a>
-</h3>
+</table></section><section class="section level2"><h2 id="matrix-algebra">Matrix algebra<a class="anchor" aria-label="anchor" href="#matrix-algebra"></a>
+</h2>
 <table class="table caption-top">
 <thead><tr class="header">
 <th>Operation</th>
@@ -125,13 +122,13 @@
 <tr class="odd">
 <td>Products</td>
 <td>
-<a href="../transformations/matrix_vector.html">Matrix times vector</a>, <a href="../transformations/XY.html"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math></a>, <a href="../transformations/XtY.html"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>Y</mi></mrow><annotation encoding="application/x-tex">X^\top Y</annotation></semantics></math></a>, <a href="../transformations/XYt.html"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><msup><mi>Y</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">XY^\top</annotation></semantics></math></a>, <a href="../transformations/XYz.html"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">XYz</annotation></semantics></math></a>
+<a href="../transformations/matrix_vector.html">Matrix times vector</a>, <a href="../transformations/XY.html"><span class="math inline">\(XY\)</span></a>, <a href="../transformations/XtY.html"><span class="math inline">\(X^\top Y\)</span></a>, <a href="../transformations/XYt.html"><span class="math inline">\(XY^\top\)</span></a>, <a href="../transformations/XYz.html"><span class="math inline">\(XYz\)</span></a>
 </td>
 </tr>
 <tr class="even">
 <td>Quadratic products</td>
 <td>
-<a href="../transformations/crossprod.html"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X^\top X</annotation></semantics></math></a>, <a href="../transformations/XtYX.html"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>⊤</mi></msup><mi>Y</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">X^\top YX</annotation></semantics></math></a>, <a href="../transformations/XYXt.html"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi><msup><mi>X</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">XYX^\top</annotation></semantics></math></a>
+<a href="../transformations/crossprod.html"><span class="math inline">\(X^\top X\)</span></a>, <a href="../transformations/XtYX.html"><span class="math inline">\(X^\top YX\)</span></a>, <a href="../transformations/XYXt.html"><span class="math inline">\(XYX^\top\)</span></a>
 </td>
 </tr>
 <tr class="odd">
@@ -147,8 +144,8 @@
 </td>
 </tr>
 </tbody>
-</table></section><section class="section level3"><h3 id="factor-and-ordinal-models">Factor and ordinal models<a class="anchor" aria-label="anchor" href="#factor-and-ordinal-models"></a>
-</h3>
+</table></section><section class="section level2"><h2 id="factor-and-ordinal-models">Factor and ordinal models<a class="anchor" aria-label="anchor" href="#factor-and-ordinal-models"></a>
+</h2>
 <table class="table caption-top">
 <thead><tr class="header">
 <th>Operation</th>
@@ -168,48 +165,65 @@
 </td>
 </tr>
 </tbody>
-</table></section><section class="section level3"><h3 id="the-five-local-methods">The five local methods<a class="anchor" aria-label="anchor" href="#the-five-local-methods"></a>
-</h3>
-<p>Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>t</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y=t(x)</annotation></semantics></math>, and let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>D</mi><mi>t</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J=Dt(x)</annotation></semantics></math>. A dot denotes the change along one specified input direction. Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> be the incoming derivative of the loss with respect to the output, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>b</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot b</annotation></semantics></math> its change.</p>
-<table class="table caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead><tr class="header">
-<th>Method</th>
-<th>Local operation</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>transform</code></td>
-<td>Compute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>t</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y=t(x)</annotation></semantics></math>.</td>
-</tr>
-<tr class="even">
-<td><code>update_grad</code></td>
-<td>Add <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>⊤</mi></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">J^\top b</annotation></semantics></math> to the input gradient.</td>
-</tr>
-<tr class="odd">
-<td><code>dtransform</code></td>
-<td>Compute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>J</mi><mover><mi>x</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">\dot y=J\dot x</annotation></semantics></math>.</td>
-</tr>
-<tr class="even">
-<td><code>update_dgrad</code></td>
-<td>Add <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>⊤</mi></msup><mover><mi>b</mi><mo accent="true">̇</mo></mover><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">[</mo><mover><mi>x</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">]</mo><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">J^\top\dot b+(DJ(x)[\dot x])^\top b</annotation></semantics></math> to the input directional gradient.</td>
-</tr>
-<tr class="odd">
-<td><code>jacobian</code></td>
-<td>Form the matrix for the linear map <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">̇</mo></mover><mo>↦</mo><mover><mi>y</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">\dot x\mapsto\dot y</annotation></semantics></math>, using column-major order for matrices.</td>
-</tr>
-</tbody>
-</table>
-<p>For a matrix-valued problem, the transpose here means the adjoint under the Frobenius inner product. For example, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>A</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">y=Ax</annotation></semantics></math> and fixed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>, the formulas reduce to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mover><mi>x</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">A\dot x</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">A^\top b</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mover><mi>b</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">A^\top\dot b</annotation></semantics></math>. When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> is itself estimated, the second-order rule also differentiates <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi>⊤</mi></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">A^\top b</annotation></semantics></math> with respect to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.</p>
+</table></section><section class="section level2"><h2 id="notation">Notation<a class="anchor" aria-label="anchor" href="#notation"></a>
+</h2>
+<p>Write <span class="math inline">\(x\)</span> for the input and <span class="math inline">\(y\)</span> for the output. A dot denotes the change along one specified input direction. Let <span class="math inline">\(g\)</span> be the incoming derivative of the loss with respect to the output, and <span class="math inline">\(\dot g\)</span> its change. We write <span class="math inline">\(b\)</span> for the contribution to the input gradient. For matrix gradients the corresponding letters are <span class="math inline">\(G\)</span> and <span class="math inline">\(B\)</span>.</p>
+</section><section class="section level2"><h2 id="transform">transform<a class="anchor" aria-label="anchor" href="#transform"></a>
+</h2>
+<p><span class="math display">\[
+y = t(x).
+\]</span></p>
+<p>A transformation computes a new quantity at the current inputs. For example, with a fixed design matrix <span class="math inline">\(A\)</span>, a vector of coefficients <span class="math inline">\(x\)</span> gives the predictions <span class="math inline">\(y=Ax\)</span>.</p>
+</section><section class="section level2"><h2 id="update_grad">update_grad<a class="anchor" aria-label="anchor" href="#update_grad"></a>
+</h2>
+<p><span class="math display">\[
+b = J^\top g,\qquad J = Dt(x).
+\]</span></p>
+<p>Add <span class="math inline">\(b\)</span> to the input gradient. In the example <span class="math inline">\(b=A^\top g\)</span>. For a matrix-valued problem, the transpose here means the adjoint under the Frobenius inner product.</p>
+</section><section class="section level2"><h2 id="dtransforms">dtransforms<a class="anchor" aria-label="anchor" href="#dtransforms"></a>
+</h2>
+<p><span class="math display">\[
+\dot y = J\dot x.
+\]</span></p>
+<p>This operation is called <code>dtransform</code> in the C++ headers. It propagates the direction through the transformation. For the predictions <span class="math inline">\(\dot y=A\dot x\)</span>.</p>
+</section><section class="section level2"><h2 id="update_dgrad">update_dgrad<a class="anchor" aria-label="anchor" href="#update_dgrad"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+\dot b &amp;= J^\top\dot g+\dot J^\top g,\\
+\dot J &amp;= DJ(x)[\dot x].
+\end{aligned}
+\]</span></p>
+<p>Add <span class="math inline">\(\dot b\)</span> to the input directional gradient. With fixed <span class="math inline">\(A\)</span> this reduces to <span class="math inline">\(A^\top\dot g\)</span>. When <span class="math inline">\(A\)</span> is itself estimated, differentiating <span class="math inline">\(A^\top g\)</span> also gives the term <span class="math inline">\(\dot A^\top g\)</span>.</p>
+</section><section class="section level2"><h2 id="jacobian">jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
+</h2>
+<p><span class="math display">\[
+J_{ij} = \frac{\partial y_i}{\partial x_j}.
+\]</span></p>
+<p>Form the matrix that maps <span class="math inline">\(\dot x\)</span> to <span class="math inline">\(\dot y\)</span>. For matrix inputs and outputs, stack the entries by columns.</p>
 <p>A symmetric matrix can store its two off-diagonal entries under the same label. The helper <code>set_matrix_output</code> records which entries a later assignment overwrites. When a component uses <code>matrix_output_gradient</code>, only the last copy receives the incoming gradient. Conversely, when the same <strong>input</strong> supplies two entries, both derivative contributions belong to that input. The <a href="../transformations/sem_cov_model.html">factor-model covariance</a> illustrates both sides of this bookkeeping.</p>
-</section><section class="section level3"><h3 id="how-nodes-are-composed">How nodes are composed<a class="anchor" aria-label="anchor" href="#how-nodes-are-composed"></a>
-</h3>
+</section><section class="section level2"><h2 id="how-nodes-are-composed">How nodes are composed<a class="anchor" aria-label="anchor" href="#how-nodes-are-composed"></a>
+</h2>
 <p><code>src/transformations/transformations.h</code> holds the factory and the product methods. <code>transform</code> starts by copying the free coordinates to their workspace positions. It then visits nodes in the order specified by the model. <code>dtransform</code> clears the directional workspace, seeds it with the requested free direction and follows the same order. <code>update_grad</code> and <code>update_dgrad</code> traverse the nodes in reverse and extract the free-coordinate entries after all contributions have arrived.</p>
-<p>For the product <code>jacobian</code>, start with coordinate identity rows. At a node with input rows <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">D_{\mathrm{in}}</annotation></semantics></math> and local Jacobian <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>, upstream derivatives of its outputs are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><msub><mi>D</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">J D_{\mathrm{in}}</annotation></semantics></math>. The workspace also keeps a unit diagonal for each coordinate, including intermediates, so its full square matrix describes dependencies between model quantities. Select the output rows and the free input columns to obtain the usual rectangular model Jacobian. When requesting a submatrix through <code>jacobian(fit, parameters = ...)</code>, include both sets of labels.</p>
-<p><code>update_vcov</code> uses the local Jacobians in forward order. It updates the covariance of every new output and its cross-covariance with earlier available quantities. <code>dconstraints</code> gathers derivatives contributed by the nodes implementing constraints. <code>outcomes</code> collects component outputs, often a local Jacobian. The <a href="../pipeline.html">pipeline</a> works through the gradient and Hessian passes, and the <a href="../vcov.html">uncertainty chapter</a> works through covariance propagation.</p>
+<p>For the product <code>jacobian</code>, start with coordinate identity rows. At a node with input rows <span class="math inline">\(D_{\mathrm{in}}\)</span> and local Jacobian <span class="math inline">\(J\)</span>, the derivatives of its outputs with respect to the free parameters are</p>
+<p><span class="math display">\[
+D_{\mathrm{out}} = J D_{\mathrm{in}}.
+\]</span></p>
+<p>The workspace also keeps a unit diagonal for each coordinate, including intermediates, so its full square matrix describes dependencies between model quantities. Select the output rows and the free input columns to obtain the usual rectangular model Jacobian. When requesting a submatrix through <code>jacobian(fit, parameters = ...)</code>, include both sets of labels.</p>
+</section><section class="section level2"><h2 id="update_vcov">update_vcov<a class="anchor" aria-label="anchor" href="#update_vcov"></a>
+</h2>
+<p>For each new output <span class="math inline">\(y=t(x)\)</span>, propagate uncertainty from its inputs <span class="math inline">\(x\)</span> and retain the cross-covariance with the earlier quantities <span class="math inline">\(z\)</span> that remain in the workspace. The first-order covariance updates are</p>
+<p><span class="math display">\[
+\begin{aligned}
+V_{yy} &amp;= J V_{xx} J^\top,\\
+V_{yz} &amp;= J V_{xz},\\
+V_{zy} &amp;= V_{yz}^\top.
+\end{aligned}
+\]</span></p>
+<p>The product applies these updates in forward order. The <a href="../pipeline.html">fitting pipeline</a> works through the gradient and Hessian passes, and the <a href="../pipeline.html#standard-errors">section on standard errors</a> works through covariance propagation.</p>
+</section><section class="section level2"><h2 id="constraints-and-outputs">Constraints and outputs<a class="anchor" aria-label="anchor" href="#constraints-and-outputs"></a>
+</h2>
+<p><code>dconstraints</code> gathers derivatives contributed by the nodes implementing constraints, such as <a href="../transformations/softmax.html#dconstraints">softmax</a> and <a href="../transformations/column_space.html#dconstraints">linear predictors</a>. <code>outcomes</code> collects component outputs, often a local Jacobian.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -377,6 +391,5 @@
 
 
 
-  
-</body>
+  </body>
 </html>

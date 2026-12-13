@@ -5,19 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Univariate Gaussian log densities • latent</title>
-<script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../../deps/headroom-0.11.0/headroom.min.js"></script><script src="../../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../../deps/search-1.0.0/fuse.min.js"></script><script src="../../deps/search-1.0.0/mark.min.js"></script><script src="../site_libs/quarto-html/popper.min.js"></script><script src="../site_libs/quarto-html/tippy.umd.min.js"></script><link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../../pkgdown.js"></script><meta property="og:title" content="Univariate Gaussian log densities">
+<!-- pkgdown --><script src="../../pkgdown.js"></script><link href="../../extra.css" rel="stylesheet">
+<meta property="og:title" content="Univariate Gaussian log densities">
 </head>
-<body>inst/pkgdown/includes/custom-head.html
-
-  
-
-  
+<body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -34,18 +37,12 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../../articles/pipeline.html">Fitting pipeline</a></li>
-    <li><a class="dropdown-item" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
-    <li><a class="dropdown-item" href="../../articles/transformations/transformations.html">Transformations</a></li>
-    <li><a class="dropdown-item" href="../../articles/estimators/estimators.html">Estimators</a></li>
-    <li><a class="dropdown-item" href="../../articles/optimization/optimization.html">Optimization methods</a></li>
-    <li><a class="dropdown-item" href="../../articles/vcov.html">Standard errors</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../../reference/index.html">Package Index</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/pipeline.html">Fitting Pipeline</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/manifolds/manifolds.html">Manifolds</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/transformations/transformations.html">Transformations</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/estimators/estimators.html">Estimators</a></li>
+<li class="nav-item"><a class="nav-link" href="../../articles/optimization/optimization.html">Optimization Methods</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +58,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1></h1>
+      <h1 class="title">Univariate Gaussian log densities</h1>
 
 
 
@@ -75,21 +72,55 @@
 
 
 
-    <header id="title-block-header" class="quarto-title-block"><h1 class="title">Univariate Gaussian log densities</h1></header><p>The transformation adds conditionally independent Gaussian indicator contributions to a running case-by-class log-density matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>0</mn></msub><annotation encoding="application/x-tex">L_0</annotation></semantics></math>. For case <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, indicator <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, and class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, use the mean <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">\mu_{jk}</annotation></semantics></math> and variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">v_{jk}</annotation></semantics></math>. Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>μ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r=y_{ij}-\mu_{jk}</annotation></semantics></math> and, for one observed response, set <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mi>−</mi><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">{</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>v</mi><mo>+</mo><msup><mi>r</mi><mn>2</mn></msup><mi>/</mi><mi>v</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\ell=-\tfrac12\{\log(2\pi)+\log v+r^2/v\}.
-</annotation></semantics></math><code>transform</code> gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>L</mi><mn>0</mn></msub><msub><mo stretchy="false" form="postfix">)</mo><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>+</mo><msub><mo>∑</mo><mrow><mi>j</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> observed</mtext></mrow></mrow></msub><mi>ℓ</mi></mrow><annotation encoding="application/x-tex">L_{ik}=(L_0)_{ik}+\sum_{j\text{ observed}}\ell</annotation></semantics></math>. The implementation floors small variances at machine epsilon. The derivative formulas use the resulting variance and omit the derivative of the clipping operation.</p>
-<section class="section level3"><h3 id="scores-and-forward-direction">Scores and forward direction<a class="anchor" aria-label="anchor" href="#scores-and-forward-direction"></a>
-</h3>
-<p>For an observed response, the mean and variance scores are <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mfrac><mi>r</mi><mi>v</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>b</mi><mo>=</mo><mfrac><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>−</mo><mi>v</mi></mrow><mrow><mn>2</mn><msup><mi>v</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-a=\frac{r}{v},\qquad b=\frac{r^2-v}{2v^2}.
-</annotation></semantics></math><code>dtransform</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><msub><mover><mi>μ</mi><mo accent="true">̇</mo></mover><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>+</mo><mi>b</mi><msub><mover><mi>v</mi><mo accent="true">̇</mo></mover><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum_j(a\dot\mu_{jk}+b\dot v_{jk})</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>L</mi><mo accent="true">̇</mo></mover><mn>0</mn></msub><msub><mo stretchy="false" form="postfix">)</mo><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow><annotation encoding="application/x-tex">(\dot L_0)_{ik}</annotation></semantics></math>, over observed indicators. <code>jacobian</code> places the same scores into the corresponding parameter columns of row <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i,k)</annotation></semantics></math>, with an identity block for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>0</mn></msub><annotation encoding="application/x-tex">L_0</annotation></semantics></math>. <code>outcomes</code> exposes this Jacobian.</p>
-</section><section class="section level3"><h3 id="sending-the-gradient-back">Sending the gradient back<a class="anchor" aria-label="anchor" href="#sending-the-gradient-back"></a>
-</h3>
-<p>For an incoming gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>, <code>update_grad</code> adds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>G</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum_i G_{ik}(a,b)</annotation></semantics></math> to each pair of input gradients <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>,</mo><msub><mi>v</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu_{jk},v_{jk})</annotation></semantics></math>, skipping missing observations. The derivative with respect to the running log density is the identity. Its incoming gradient already occupies the accumulator coordinates in the package pipeline.</p>
-<p>The score changes in <code>update_dgrad</code> are <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>a</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><mover><mi>μ</mi><mo accent="true">̇</mo></mover><mi>/</mi><mi>v</mi><mo>−</mo><mi>r</mi><mover><mi>v</mi><mo accent="true">̇</mo></mover><mi>/</mi><msup><mi>v</mi><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>b</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><mi>r</mi><mover><mi>μ</mi><mo accent="true">̇</mo></mover><mi>/</mi><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mi>/</mi><mn>2</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mover><mi>v</mi><mo accent="true">̇</mo></mover><mi>/</mi><msup><mi>v</mi><mn>3</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\dot a=-\dot\mu/v-r\dot v/v^2,\qquad
-\dot b=-r\dot\mu/v^2+(v/2-r^2)\dot v/v^3.
-</annotation></semantics></math> The contribution to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo>,</mo><msub><mi>v</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu_{jk},v_{jk})</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false" form="prefix">{</mo><msub><mover><mi>G</mi><mo accent="true">̇</mo></mover><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>G</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mover><mi>a</mi><mo accent="true">̇</mo></mover><mo>,</mo><mover><mi>b</mi><mo accent="true">̇</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\sum_i\{\dot G_{ik}(a,b)+G_{ik}(\dot a,\dot b)\}</annotation></semantics></math>.</p>
+    <p>The transformation adds conditionally independent Gaussian indicator contributions to a running case-by-class log-density matrix <span class="math inline">\(L_0\)</span>. For case <span class="math inline">\(i\)</span>, indicator <span class="math inline">\(j\)</span> and class <span class="math inline">\(k\)</span>, use the mean <span class="math inline">\(\mu=\mu_{jk}\)</span>, variance <span class="math inline">\(v=v_{jk}\)</span> and residual <span class="math inline">\(r=y_{ij}-\mu\)</span>. Write <span class="math inline">\(\mathcal O_i\)</span> for the indicators observed in case <span class="math inline">\(i\)</span>.</p>
+<section class="section level2"><h2 id="transform">transform<a class="anchor" aria-label="anchor" href="#transform"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+\ell_{ijk} &amp;= -\frac{1}{2}\left\{\log(2\pi)+\log v+\frac{r^2}{v}\right\},\\
+L_{ik} &amp;= (L_0)_{ik}+\sum_{j\in\mathcal O_i}\ell_{ijk}.
+\end{aligned}
+\]</span></p>
+<p>The implementation floors small variances at machine epsilon. The derivative formulas use the resulting variance and omit the derivative of the clipping operation.</p>
+</section><section class="section level2"><h2 id="update_grad">update_grad<a class="anchor" aria-label="anchor" href="#update_grad"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+a &amp;= \frac{r}{v},\qquad b = \frac{r^2-v}{2v^2},\\
+(B_\mu,B_v)_{jk} &amp;= \sum_{i:\, j\in\mathcal O_i} G_{ik}(a,b).
+\end{aligned}
+\]</span></p>
+<p>For each observed response, <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> are the mean and variance scores. The incoming gradient <span class="math inline">\(G\)</span> at <span class="math inline">\(L\)</span> weights the contribution to each pair of input gradients. The derivative with respect to the running log density is the identity. Its incoming gradient already occupies the accumulator coordinates in the package pipeline.</p>
+</section><section class="section level2"><h2 id="dtransforms">dtransforms<a class="anchor" aria-label="anchor" href="#dtransforms"></a>
+</h2>
+<p><span class="math display">\[
+\dot L_{ik} = (\dot L_0)_{ik}+
+\sum_{j\in\mathcal O_i}(a\dot\mu_{jk}+b\dot v_{jk}).
+\]</span></p>
+</section><section class="section level2"><h2 id="update_dgrad">update_dgrad<a class="anchor" aria-label="anchor" href="#update_dgrad"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+\dot a &amp;= -\frac{\dot\mu}{v}-\frac{r\dot v}{v^2},\\
+\dot b &amp;= -\frac{r\dot\mu}{v^2}+\frac{(v/2-r^2)\dot v}{v^3},\\
+(\dot B_\mu,\dot B_v)_{jk}
+&amp;= \sum_{i:\, j\in\mathcal O_i}
+\left\{\dot G_{ik}(a,b)+G_{ik}(\dot a,\dot b)\right\}.
+\end{aligned}
+\]</span></p>
+</section><section class="section level2"><h2 id="jacobian">jacobian<a class="anchor" aria-label="anchor" href="#jacobian"></a>
+</h2>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{\partial L_{ik}}{\partial(\mu_{jk},v_{jk})}
+&amp;= \begin{cases}
+(a,b) &amp; j\in\mathcal O_i,\\
+(0,0) &amp; j\notin\mathcal O_i,
+\end{cases}\\
+J_{L_0} &amp;= I_{nK}.
+\end{aligned}
+\]</span></p>
+<p>Row <span class="math inline">\((i,k)\)</span> has zero derivatives for parameters of other classes. With <span class="math inline">\(n\)</span> cases and <span class="math inline">\(K\)</span> classes, the final <span class="math inline">\(nK\)</span> columns give the identity block for <span class="math inline">\(L_0\)</span>. <code>outcomes</code> exposes this Jacobian.</p>
 <p>Implementation in <code>src/transformations/normal.h</code>.</p>
 
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -258,6 +289,5 @@ a=\frac{r}{v},\qquad b=\frac{r^2-v}{2v^2}.
 
 
 
-  
-</body>
+  </body>
 </html>
