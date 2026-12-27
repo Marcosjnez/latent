@@ -309,6 +309,7 @@ fit <- lcfa(data = lavaan::HolzingerSwineford1939,
 
 H <- hessian(fit)
 u <- rep(1, nrow(H))
+get_dgrad <- utils::getFromNamespace("get_dgrad", "latent")
 direction <- get_dgrad(fit, u)
 max(abs(H %*% u - direction$dg))
 ```
