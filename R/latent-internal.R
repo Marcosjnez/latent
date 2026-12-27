@@ -28,7 +28,7 @@
 #' @aliases complement_target_weights_lrotate composite_poly_scores
 #' @aliases compute_se_latscores compute_se_lmean compute_se_lmvnorm
 #' @aliases compute_se_lpearson compute_se_lpoly compute_se_lpoly_one_step
-#' @aliases compute_se_lpoly_two_step compute_se_lyule conditional_vcov_multistage
+#' @aliases compute_se_lpoly_two_step compute_se_lyule
 #' @aliases constraints_beta_lca constraints_gaussian_lca constraints_lcfa
 #' @aliases constraints_lmean constraints_lmvnorm constraints_lpearson
 #' @aliases constraints_lpoly constraints_lrotate constraints_lyule
@@ -61,11 +61,11 @@
 #' @aliases grad_comp grid_search groot_ml group_connected_pairs group_dots_lrotate
 #' @aliases group_lists_by_sublists group_names_lrotate guRhat gURhat
 #' @aliases identity_matrix_lrotate identity_psi_lrotate
-#' @aliases immediate_previous_model_multistage immediate_previous_model_multistep
+#' @aliases immediate_previous_model_multistep
 #' @aliases initial_lmvnorm_covariance initial_vcov_multistep
 #' @aliases insert_multistep_estimates insert_object insert_partial_object
 #' @aliases insert_symmetric_model_lpoly invert_hessian_latent
-#' @aliases invert_information_matrix is_ancestor_multistage is_ancestor_multistep
+#' @aliases invert_information_matrix is_ancestor_multistep
 #' @aliases joint_frequency_table latscores_weights lca_bakk_kuha lca_control lca_ml
 #' @aliases lcfa_control lcfa_diagonal_weights lcfa_direct_h1 lcfa_fit_components
 #' @aliases lcfa_fit_matrix lcfa_group_display_labels lcfa_group_rows
@@ -81,7 +81,7 @@
 #' @aliases manifolds_lpoly manifolds_lrotate manifolds_lyule model_gaussian_lca
 #' @aliases model_lcfa model_lmean model_lmvnorm model_lpearson model_lpoly
 #' @aliases model_lrotate model_lyule model_multinomial_lca model_mvgaussian_lca
-#' @aliases move_intercept multistage_models multistep_models mytest
+#' @aliases move_intercept mytest
 #' @aliases normalize_control_moments normalize_lcfa_group_input
 #' @aliases normalize_lcfa_sample_mean normalize_lcfa_sample_nobs normalize_lcfa_se
 #' @aliases normalize_lmvnorm_se normalize_lmvnorm_variables objects_gaussian_lca
@@ -107,7 +107,7 @@
 #' @aliases transformations_lmvnorm transformations_lpearson transformations_lpoly
 #' @aliases transformations_lrotate transformations_lyule
 #' @aliases transformations_multinomial_lca transformations_mvgaussian_lca
-#' @aliases unique_latent_models_multistage unique_latent_models_multistep
+#' @aliases unique_latent_models_multistep
 #' @aliases unrestricted_lcfa_multistep unrestricted_model_multistage
 #' @aliases unrestricted_model_multistep unwrap_lcfa_group_input
 #' @aliases update_rotation_lrotate validate_covariance_matrix

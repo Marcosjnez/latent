@@ -47,6 +47,7 @@ for curvature on the sampling-information scale.
 fit <- pois_reg(c(1, 2, 3, 2))
 H <- hessian(fit)
 u <- 0.1
+get_dgrad <- utils::getFromNamespace("get_dgrad", "latent")
 c(matrix_product = drop(H \%*\% u), directional = drop(get_dgrad(fit, u)$dg))
 
 }

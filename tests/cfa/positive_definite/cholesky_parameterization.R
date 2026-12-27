@@ -1,5 +1,8 @@
 library(latent)
 
+# Tell Positron about the dataset supplied by latent.
+if(FALSE) HolzingerSwineford1939 <- NULL
+
 model <- 'visual  =~ x1 + x2 + x3
           textual =~ x4 + x5 + x6
           speed   =~ x7 + x8 + x9
@@ -45,10 +48,10 @@ plus <- minus <- fit
 step <- 1e-5
 plus@Optim$parameters <- fit@Optim$parameters + step * direction
 minus@Optim$parameters <- fit@Optim$parameters - step * direction
-g <- (get_f(plus)$f - get_f(minus)$f) / (2 * step)
-H <- (get_grad(plus)$g - get_grad(minus)$g) / (2 * step)
-stopifnot(abs(g - sum(get_grad(fit)$g * direction)) < 1e-6,
-          max(abs(H - get_hess(fit)$h %*% direction)) < 1e-5)
+g <- (latent:::get_f(plus)$f - latent:::get_f(minus)$f) / (2 * step)
+H <- (latent:::get_grad(plus)$g - latent:::get_grad(minus)$g) / (2 * step)
+stopifnot(abs(g - sum(latent:::get_grad(fit)$g * direction)) < 1e-6,
+          max(abs(H - latent:::get_hess(fit)$h %*% direction)) < 1e-5)
 
 # Residual variances with a common label also agree across groups.
 tied_model <- 'F =~ x1 + x2 + x3 + x4
@@ -105,5 +108,5 @@ for(ordered in list(FALSE, "yule", TRUE)) {
   stopifnot(ordinal@Optim$convergence, all(diag(est$model) == variances),
             max(abs(est$model - expected)) < 1e-12,
             all(diag(est$theta) == 1),
-            qr(get_hess(ordinal)$h)$rank == length(ordinal@Optim$parameters))
+            qr(latent:::get_hess(ordinal)$h)$rank == length(ordinal@Optim$parameters))
 }

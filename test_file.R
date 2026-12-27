@@ -31,11 +31,12 @@ parameters <- c(fit@Optim$parameters)
 direction <- seq_along(parameters)/length(parameters)
 point@Optim$parameters <- parameters + 0.01*direction
 point@modelInfo$control_optimizer$dparameters <- direction
-x <- grad_comp(point, compute = "all", eps = 1e-5)
+x <- latent:::grad_comp(point, compute = "all", eps = 1e-5)
 stopifnot(max(abs(x$g - x$numg)) < 1e-6,
           max(abs(x$dg - x$numdg)) < 1e-6)
 
 # Calculate the Hessian matrix using numerical approximations:
+get_grad <- latent:::get_grad
 G <- function(parameters) {
 
   point@Optim$parameters <- parameters
@@ -46,15 +47,15 @@ G <- function(parameters) {
 }
 
 H <- numDeriv::jacobian(func = G, x = point@Optim$parameters)
-stopifnot(max(abs(H - get_hess(point)$h)) < 1e-6)
+stopifnot(max(abs(H - latent:::get_hess(point)$h)) < 1e-6)
 
 # Propagate the free-parameter covariance at the fitted solution.
 v <- information(fit)$VCOV
-VCOV <- get_vcov(fit, vcov = v)
+VCOV <- latent:::get_vcov(fit, vcov = v)
 VCOV$vcov
 Matrix::diag(VCOV$vcov)
 
-J <- get_jacob(fit)$jacob[, match(fit@modelInfo$parameters_labels,
+J <- latent:::get_jacob(fit)$jacob[, match(fit@modelInfo$parameters_labels,
                                    fit@modelInfo$transparameters_labels), drop = FALSE]
 stopifnot(max(abs(VCOV$vcov - J %*% v %*% Matrix::t(J))) < 1e-8)
 

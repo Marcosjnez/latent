@@ -467,7 +467,7 @@ plot_lca_gaussian <- function(data, variables = NULL, title = NULL,
                              , drop = FALSE]
     x <- seq_along(variable_levels)
 
-    graphics::plot(x, class_data$mean, type = "n", xaxt = "n",
+    graphics::plot(x, class_data$mean, type = "n", axes = FALSE,
                    xlim = c(0.5, length(x) + 0.5), ylim = y_range,
                    xlab = "", ylab = ylab, main = class_name)
     graphics::abline(h = graphics::axTicks(2), col = "grey92", lty = 1)
@@ -718,7 +718,7 @@ plot_lca_multinomial <- function(data, variables = NULL, bars = "variable",
 
     facet_value <- facet_levels[panel]
     x <- seq_along(bar_levels)
-    graphics::plot(x, rep(0, length(x)), type = "n", xaxt = "n",
+    graphics::plot(x, rep(0, length(x)), type = "n", axes = FALSE,
                    xlim = c(0.4, length(x) + 0.6), ylim = c(0, 1),
                    xlab = "", ylab = ylab, main = facet_value, yaxs = "i")
     graphics::abline(h = seq(0, 1, by = 0.25), col = "grey92", lty = 1)

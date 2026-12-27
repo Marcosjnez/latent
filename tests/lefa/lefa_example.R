@@ -1,5 +1,8 @@
 library(latent)
 
+# Tell Positron about the dataset supplied by latent.
+if(FALSE) HolzingerSwineford1939 <- NULL
+
 df <- HolzingerSwineford1939[, paste("x", 1:9, sep = "")]
 
 nfactors <- 3L
@@ -40,7 +43,7 @@ fit@Optim$iterations
 fit@Optim$elapsed
 
 # Constraints in rotated parameters:
-gradient <- get_grad(fit)$grad
+gradient <- latent:::get_grad(fit)$grad
 names(gradient) <- fit@modelInfo$transparameters_labels
 L <- fit@transformed_pars$lambda_rotated
 P <- fit@transformed_pars$psi_rotated

@@ -43,9 +43,9 @@ SE$table
 # Effects coding and changing the reference to Class 2:
 beta <- fit@transformed_pars$beta
 labels <- fit@modelInfo$trans$beta
-effects_coding(beta, SE$vcov[c(labels), c(labels)])$table_se
+latent:::effects_coding(beta, SE$vcov[c(labels), c(labels)])$table_se
 free <- c(labels[, -1L, drop = FALSE])
-move_intercept(beta, SE$vcov[free, free], column = 2L)$table_se
+latent:::move_intercept(beta, SE$vcov[free, free], column = 2L)$table_se
 
 # Get confidence intervals:
 CI <- ci(fit, type = "information", confidence = 0.95, digits = 2)

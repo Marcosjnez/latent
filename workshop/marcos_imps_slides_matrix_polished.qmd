@@ -227,11 +227,11 @@ fit <- lcfa(model = HS.model, data = HolzingerSwineford1939)
 Extract model information:
 ```{r eval=FALSE, echo=TRUE}
 # Get fit indices:
-lavaan::fitMeasures(fit)
+getfit(fit)
 
 # Inspect model objects:
-lavaan::inspect(fit, what = "est", digits = 3) # Estimates
-lavaan::inspect(fit, what = "se", digits = 3)  # Standard errors
+latInspect(fit, what = "est") # Estimates
+latInspect(fit, what = "se")  # Standard errors
 ```
 
 :::

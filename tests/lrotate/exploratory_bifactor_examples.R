@@ -16,7 +16,7 @@ rotation_differences <- function(fit, lambda, phi) {
 }
 
 set.seed(2026)
-ulambda <- rorth(9, 4)
+ulambda <- latent:::rorth(9, 4)
 
 # Bi-geomin:
 

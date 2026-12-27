@@ -1,4 +1,8 @@
 library(latent)
+
+# Tell Positron about the dataset supplied by latent.
+if(FALSE) hexaco <- NULL
+
 library(lavaan)
 
 samples <- unique(hexaco$sample) # industry mooc fire student dutch

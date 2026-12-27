@@ -1,0 +1,31 @@
+{
+  "positron.r.localPackageInstallMethod": "base",
+  "git.ignoredRepositories": ["R", "workshop"],
+  "scm.alwaysShowActions": true,
+  "files.associations": {
+    "**/src/**/*.h": "cpp"
+  },
+  "clangd.path": "${env:LOCALAPPDATA}/Programs/clangd/clangd_23.1.0/bin/clangd.exe",
+  "clangd.arguments": [
+    "--compile-commands-dir=${env:LOCALAPPDATA}/clangd/latent",
+    "--background-index=false",
+    "--completion-style=detailed",
+    "--header-insertion=never",
+    "-j=2"
+  ],
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "lca.R": "lca_*.R, *_llca.R",
+    "lcfa.R": "lcfa_*.R, *_lcfa.R",
+    "lefa.R": "lefa_*.R, *_lefa.R",
+    "lrotate.R": "lrotate_*.R",
+    "latscores.R": "latscores_*.R",
+    "lmean.R": "lmean_*.R",
+    "lmvnorm.R": "lmvnorm_*.R",
+    "lpearson.R": "lpearson_*.R",
+    "lpoly.R": "lpoly_*.R",
+    "lyule.R": "lyule_*.R",
+    "simfactor.R": "simfactor_*.R"
+  }
+}

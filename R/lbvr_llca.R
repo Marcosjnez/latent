@@ -618,7 +618,8 @@ print.lbvr <- function(x, ...) {
 #' @examples
 #' fit <- lca(iris, nclasses = 1L, gaussian = c("Sepal.Length", "Sepal.Width"),
 #'            penalties = FALSE, control = list(rstarts = 1L, cores = 1L))
-#' latentgold_cont_cont_bvr(fit, "Sepal.Length", "Sepal.Width")
+#' bvr <- utils::getFromNamespace("latentgold_cont_cont_bvr", "latent")
+#' bvr(fit, "Sepal.Length", "Sepal.Width")
 #'
 #' @keywords internal
 latentgold_cont_cont_bvr <- function(fit, v1, v2) {

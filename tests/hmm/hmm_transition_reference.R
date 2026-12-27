@@ -50,18 +50,18 @@ pars[info$param$y["log(var)", ]] <- log(sds^2)
 pars[info$param$transition_beta[2L, , "(Intercept)"]] <- intercepts
 pars[info$param$transition_beta[2L, , "x"]] <- slopes
 fit@Optim <- list(parameters = pars, transparameters = info$control_optimizer$transparameters[[1L]])
-stopifnot(abs(as.numeric(get_f(fit)$f) - nll(weights)) < 1e-10)
+stopifnot(abs(as.numeric(latent:::get_f(fit)$f) - nll(weights)) < 1e-10)
 
 # Differentiate the observed loss numerically in each free coordinate. The
 # full Hessian includes emission, initial, and transition cross-derivatives.
-gradient <- get_grad(fit)$g
-H <- get_hess(fit)$h
+gradient <- latent:::get_grad(fit)$g
+H <- latent:::get_hess(fit)$h
 step <- 1e-5
 for(j in seq_along(pars)) {
   plus <- minus <- fit
   plus@Optim$parameters[j] <- pars[j] + step
   minus@Optim$parameters[j] <- pars[j] - step
-  g <- (get_f(plus)$f - get_f(minus)$f)/(2 * step)
-  dg <- (get_grad(plus)$g - get_grad(minus)$g)/(2 * step)
+  g <- (latent:::get_f(plus)$f - latent:::get_f(minus)$f)/(2 * step)
+  dg <- (latent:::get_grad(plus)$g - latent:::get_grad(minus)$g)/(2 * step)
   stopifnot(abs(g - gradient[j]) < 1e-6, max(abs(as.vector(dg) - H[, j])) < 1e-5)
 }

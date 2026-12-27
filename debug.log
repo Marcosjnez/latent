@@ -1,0 +1,4 @@
+[1226/154731.845:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: No hay ningún proceso en el otro extremo de la canalización. (0xE9)
+[1226/155221.085:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: No hay ningún proceso en el otro extremo de la canalización. (0xE9)
+[1226/155335.153:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: No hay ningún proceso en el otro extremo de la canalización. (0xE9)
+[1226/160511.683:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: No hay ningún proceso en el otro extremo de la canalización. (0xE9)

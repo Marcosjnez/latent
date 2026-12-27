@@ -56,7 +56,7 @@ labels <- fit@modelInfo$parameters_labels
 #   control_estimator = fit@modelInfo$control_estimator,
 #   control_optimizer = control_optimizer
 # )
-RH <- get_rhess(fit)
+RH <- latent:::get_rhess(fit)
 
 P_Riemannian <- RH$P
 

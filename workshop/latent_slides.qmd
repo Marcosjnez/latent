@@ -115,7 +115,7 @@ library(latent)
 - Few arguments for an straightforward analysis  
 
 ```{r eval=FALSE, echo=TRUE}
-lca(data, nclasses = 1:3)
+lca(empathy, nclasses = 1:3, gaussian = names(empathy)[1:6])
 ```
 
 - `lavaan` syntax for Structural Equation Models
@@ -130,7 +130,8 @@ fit <- lcfa(model = HS.model, data = HolzingerSwineford1939)
 - Customizable models
 
 ```{r eval=FALSE, echo=TRUE}
-lca(data, nclasses = 1:3, model = NULL)
+lca(empathy, nclasses = 1:3, gaussian = names(empathy)[1:6],
+    model = NULL)
 ```
 
 :::
@@ -204,11 +205,12 @@ $$
 # Categorical indicators example
 
 For this analysis, we will employ the **gss82** example data set included in
-the `latent` package. Sourced from the `poLCA` package, this data comes from
+the `poLCA` package. This data comes from
 1,202 respondents to the 1982 General Social Survey.
 
 Inspect the data:
 ``` {r eval=TRUE, echo=TRUE}
+data("gss82", package = "poLCA")
 # Variables:
 lapply(gss82, unique)
 ```
@@ -216,7 +218,7 @@ lapply(gss82, unique)
 # Categorical indicators example
 
 For this analysis, we will employ the **gss82** example data set included in
-the `latent` package. Sourced from the `poLCA` package, this data comes from
+the `poLCA` package. This data comes from
 1,202 respondents to the 1982 General Social Survey.
 
 Model fitting:
@@ -225,7 +227,7 @@ set.seed(2025)
 ```
 ``` {r eval=TRUE, echo=TRUE, results='hide', message=FALSE}
 fit <- lca(data = gss82, nclasses = 3,
-           item = rep("multinomial", ncol(gss82)))
+           multinomial = names(gss82))
 fit
 ```
 ``` {r eval=TRUE, echo=FALSE}
@@ -235,16 +237,14 @@ fit
 # Categorical indicators example
 
 For this analysis, we will employ the **gss82** example data set included in
-the `latent` package. Sourced from the `poLCA` package, this data comes from
+the `poLCA` package. This data comes from
 1,202 respondents to the 1982 General Social Survey.
 
 Fit information:
 ``` {r eval=TRUE, echo=TRUE}
-fit@loglik 
-fit@penalized_loglik 
-fit@Optim$iterations
-fit@Optim$convergence 
-fit@timing
+latInspect(fit, what = "loglik")
+latInspect(fit, what = "convergence")
+latInspect(fit, what = "elapsed")
 ```
 
 # Model Fit indices
@@ -280,7 +280,7 @@ latInspect(fit, what = "posterior")
 
 Table with fit information by response pattern:
 ```{r eval=TRUE, echo=TRUE, collapse=TRUE}
-round(latInspect(fit, what = "table"), 3)
+print(latInspect(fit, what = "table"), digits = 3)
 ```
 
 # Confidence intervals
@@ -291,7 +291,7 @@ the `profile` output from the `latInspect` function, but this time including the
 
 ```{r eval=TRUE, echo=TRUE, collapse=TRUE}
 ## Get confidence intervals
-CI <- ci(fit, type = "standard", model = "model",
+CI <- ci(fit, type = "information",
          confidence = 0.95, digits = 2)
 CI$table
 ```
@@ -299,7 +299,8 @@ CI$table
 <!-- On the probability scale: -->
 <!-- ```{r eval=TRUE, echo=TRUE, collapse=TRUE} -->
 <!-- ## Get confidence intervals -->
-<!-- CI <- ci(fit, type = "standard", model = "user", -->
+<!-- CI <- ci(fit, type = "information", -->
+<!--          parameters = fit@modelInfo$trans[c("class", names(gss82))], -->
 <!--          confidence = 0.95, digits = 2) -->
 <!-- CI$table -->
 <!-- ``` -->
@@ -320,7 +321,7 @@ poLCAfit <- poLCA(f, gss82, nclass=3, maxiter=8000)
 
 Time ratio:
 ```{r eval=TRUE, echo=TRUE}
-poLCAfit$time[[1]] / fit@timing
+poLCAfit$time[[1]] / latInspect(fit, what = "elapsed")
 ```
 
 ![](figures/surprised2.jpg){width=400px style="vertical-align:middle; margin-right:0.5em;"}
@@ -344,14 +345,12 @@ For a given dataset, the time to convergence is linear in the number of classes.
 
 Model fitting:
 ```{r eval=TRUE, echo=TRUE, results='hide'}
-fit <- lca(data = empathy[, 1:6], nclasses = 4L,
-           item = rep("gaussian", ncol(empathy[, 1:6])))
+fit <- lca(data = empathy, nclasses = 4L,
+           gaussian = names(empathy)[1:6])
 
-fit@loglik                # -1841.336
-fit@penalized_loglik      # -1844.333
-fit@Optim$iterations      # 49
-fit@Optim$convergence     # TRUE
-fit@timing                # 0.2064401
+latInspect(fit, what = "loglik")
+latInspect(fit, what = "convergence")
+latInspect(fit, what = "elapsed")
 ```
 
 Model information:
@@ -369,7 +368,7 @@ latInspect(fit, what = "profile", digits = 3)
 latInspect(fit, what = "posterior", digits = 3)
 
 # Get confidence intervals:
-CI <- ci(fit, type = "standard", 
+CI <- ci(fit, type = "information",
          confidence = 0.95, digits = 2)
 CI$table
 ```
@@ -403,15 +402,13 @@ latInspect(fit, what = "profile", digits = 3)
 
 Model fitting:
 ```{r eval=FALSE, echo=TRUE}
-fit <- lca(data = cancer[, 1:6], nclasses = 3L,
-           item = c("gaussian", "gaussian",
-                    "multinomial", "multinomial",
-                    "gaussian", "gaussian"))
-fit@loglik                # -5784.701
-fit@penalized_loglik      # -5795.573
-fit@Optim$iterations      # 111
-fit@Optim$convergence     # TRUE
-fit@timing                # 0.1927969
+fit <- lca(data = cancer, nclasses = 3L,
+           gaussian = c("Age", "WeightIndex", "SystolicBloodPressure",
+                        "DiastolicBloodPressure"),
+           multinomial = c("PerformanceRating", "CardiovascularDiseaseHistory"))
+latInspect(fit, what = "loglik")
+latInspect(fit, what = "convergence")
+latInspect(fit, what = "elapsed")
 ```
 
 Model information:
@@ -429,7 +426,7 @@ latInspect(fit, what = "profile", digits = 3)
 latInspect(fit, what = "posterior", digits = 3)
 
 # Get confidence intervals:
-CI <- ci(fit, type = "standard",
+CI <- ci(fit, type = "information",
          confidence = 0.95, digits = 2)
 CI$table
 ```
@@ -450,22 +447,20 @@ CI$table
 - Step 1, fit the measurement model without the covariates:
 ```{r eval=TRUE, echo=TRUE, results='hide', messages=FALSE}
 # Measurement model:
-fit0 <- lca(data = empathy[, 1:6], nclasses = 4L,
-            item = rep("gaussian", ncol(empathy[, 1:6])))
+fit0 <- lca(data = empathy, nclasses = 4L,
+            gaussian = names(empathy)[1:6])
 ```
 
 - Step 2, fit the model with covariates fixing the measurement part:
 ```{r eval=TRUE, echo=TRUE, results='hide', messages=FALSE}
-fit <- lca(data = empathy[, 1:6],
-           X = empathy[, 7:8],
+fit <- lca(data = empathy,
+           covariates = c("pt1", "pt2"),
            model = fit0,
-           item = rep("gaussian", ncol(empathy[, 1:6])),
+           gaussian = names(empathy)[1:6],
            nclasses = 4L)
-fit@loglik                # -1806.426
-fit@penalized_loglik      # -1809.614
-fit@Optim$iterations      # 38
-fit@Optim$convergence     # TRUE
-fit@timing                # 0.1596549
+latInspect(fit, what = "loglik")
+latInspect(fit, what = "convergence")
+latInspect(fit, what = "elapsed")
 ```
 
 :::
@@ -486,7 +481,7 @@ latInspect(fit, what = "coefs", digits = 3)
 
 ```{r eval=TRUE, echo=TRUE}
 plot(fit,
-     type = "standard",
+     type = "coefficients",
      what = "OR",
      effects = "coding",
      show_est_ci = TRUE,
@@ -517,7 +512,7 @@ Introducing regularization in the model:
 penalties <- list(
   class = list(alpha  = 1), # Bayes Constant for class probabilities
   prob  = list(alpha  = 1), # Bayes Constant for item probabilities
-  sd    = list(alpha  = 1), # Bayes Constant for item variances
+  var   = list(alpha  = 1), # Bayes Constant for item variances
   beta  = list(alpha  = 0,             # MAP regularization
                lambda = 0, power = 0)  # L-type regularization
 
@@ -525,10 +520,11 @@ penalties <- list(
 ```
 
 ```{r eval=TRUE, echo=TRUE, results='hide', messages=FALSE}
-fit <- lca(data = empathy[, 1:6],
-           X = empathy[, 1:6], 
+# Use the same predictors as in the two-step model.
+fit <- lca(data = empathy,
+           covariates = c("pt1", "pt2"),
            model = fit0,
-           item = rep("gaussian", ncol(empathy[, 1:6])),
+           gaussian = names(empathy)[1:6],
            nclasses = 4L, 
            penalties = penalties)
 ```
@@ -609,11 +605,9 @@ model <- 'visual  =~ x1 + x2 + x3
 
 fit <- lcfa(HolzingerSwineford1939, model = model, group = "school", 
             estimator = "ml", std.lv = TRUE)
-fit@loglik 
-fit@penalized_loglik 
-fit@Optim$iterations
-fit@Optim$convergence
-fit@timing
+latInspect(fit, what = "loglik")
+latInspect(fit, what = "convergence")
+latInspect(fit, what = "elapsed")
 ```
 
 :::
@@ -759,8 +753,8 @@ model <- 'visual  =~ x1 + x2 + x3
 fit <- lcfa(data = HolzingerSwineford1939, model = model,
             estimator = "ml", std.lv = TRUE, positive = TRUE,
             control = list(rstarts = 10))
-round(latInspect(fit, what = "est")[[1]]$theta, 3)
-det(latInspect(fit, what = "est")[[1]]$theta)
+round(latInspect(fit, what = "est")$theta, 3)
+det(latInspect(fit, what = "est")$theta)
 ```
 
 :::

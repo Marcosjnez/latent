@@ -2,6 +2,9 @@
 
 library(latent)
 
+# Tell Positron about the dataset supplied by latent.
+if(FALSE) HolzingerSwineford1939 <- NULL
+
 df <- HolzingerSwineford1939[, paste("x", 1:9, sep = "")]
 std.ov <- FALSE
 likelihood <- "normal"

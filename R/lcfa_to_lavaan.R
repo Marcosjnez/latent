@@ -309,6 +309,15 @@ lcfa_to_lavaan <- function(object, ...) {
 
   #### Rebuild the lavaan model ####
 
+  namespace <- asNamespace("lavaan")
+
+  # Older versions of lavaan use the longer name.
+  pt_attributes <- if(exists("lav_pt_attributes", envir = namespace, inherits = FALSE)) {
+    "lav_pt_attributes"
+  } else {
+    "lav_partable_attributes"
+  }
+
   required_internal <- c(
     "lav_model",
     "lav_model_x2glist",
@@ -316,11 +325,9 @@ lcfa_to_lavaan <- function(object, ...) {
     "lav_model_loglik",
     "lav_model_test",
     "lav_model_fit",
-    "lav_partable_attributes",
+    pt_attributes,
     "lav_object_independence"
   )
-
-  namespace <- asNamespace("lavaan")
 
   unavailable <- required_internal[
     !vapply(
@@ -469,11 +476,11 @@ lcfa_to_lavaan <- function(object, ...) {
     lavvcov$vcov <- lcfa_vcov
   }
 
-  lav_partable_attributes <- getFromNamespace(
-    "lav_partable_attributes",
+  lav_pt_attributes <- getFromNamespace(
+    pt_attributes,
     "lavaan"
   )
-  lavpta <- lav_partable_attributes(
+  lavpta <- lav_pt_attributes(
     lavpartable
   )
 

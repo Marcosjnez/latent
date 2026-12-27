@@ -5,6 +5,7 @@
 ^docs$
 ^pkgdown$
 ^\.github$
+^\.vscode$
 ^\.positai$
 ^\.claude$
 ^\.posit/assistant$

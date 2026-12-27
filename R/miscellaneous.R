@@ -291,6 +291,9 @@ fixed_values_indices <- function(x_list, y_list) {
   )
 }
 
+# Tell Positron about the name assigned later in create_init().
+if(FALSE) transparameters_labels <- NULL
+
 create_init <- function(trans, param, init_param,
                         control_transform, control) {
 

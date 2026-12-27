@@ -42,7 +42,6 @@
 \alias{compute_se_lpoly_one_step}
 \alias{compute_se_lpoly_two_step}
 \alias{compute_se_lyule}
-\alias{conditional_vcov_multistage}
 \alias{constraints_beta_lca}
 \alias{constraints_gaussian_lca}
 \alias{constraints_lcfa}
@@ -161,7 +160,6 @@
 \alias{gURhat}
 \alias{identity_matrix_lrotate}
 \alias{identity_psi_lrotate}
-\alias{immediate_previous_model_multistage}
 \alias{immediate_previous_model_multistep}
 \alias{initial_lmvnorm_covariance}
 \alias{initial_vcov_multistep}
@@ -171,7 +169,6 @@
 \alias{insert_symmetric_model_lpoly}
 \alias{invert_hessian_latent}
 \alias{invert_information_matrix}
-\alias{is_ancestor_multistage}
 \alias{is_ancestor_multistep}
 \alias{joint_frequency_table}
 \alias{latscores_weights}
@@ -229,8 +226,6 @@
 \alias{model_multinomial_lca}
 \alias{model_mvgaussian_lca}
 \alias{move_intercept}
-\alias{multistage_models}
-\alias{multistep_models}
 \alias{mytest}
 \alias{normalize_control_moments}
 \alias{normalize_lcfa_group_input}
@@ -314,7 +309,6 @@
 \alias{transformations_lyule}
 \alias{transformations_multinomial_lca}
 \alias{transformations_mvgaussian_lca}
-\alias{unique_latent_models_multistage}
 \alias{unique_latent_models_multistep}
 \alias{unrestricted_lcfa_multistep}
 \alias{unrestricted_model_multistage}

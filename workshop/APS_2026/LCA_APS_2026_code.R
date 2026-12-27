@@ -44,6 +44,9 @@ lavInspect(fit, "cor.lv")
 
 library(latent)
 
+# Tell Positron about the dataset supplied by latent.
+if(FALSE) hs_academic <- NULL
+
 # ================================================================
 # LCA with categorical indicators
 # ================================================================
@@ -59,9 +62,9 @@ dat <- sbt(ESS_datLCA, cntry == "FR")
 dat <- tidyr::drop_na(dat)
 
 dat[,1:8] <- dapply(dat[,1:8], MARGIN = 2,
-                    function(x) carrec(x,"1='Yes';2='No'"))
+                    function(x) carrec(x,"1='Yes';2='No'", as_num = FALSE))
 
-dat$gndr <- carrec(dat$gndr, "1='Men'; 2 ='Women' ")
+dat$gndr <- carrec(dat$gndr, "1='Men'; 2 ='Women' ", as_num = FALSE)
 
 freq(dat[,1:2])
 
@@ -95,22 +98,22 @@ plot(fit_ind)
 # Inspect the class proportions and first item probabilities for the 2-class solution.
 
 pr2 <- latInspect(fit1[[2]], "profile")
-pr2$class
-pr2$item[1:3]
+pr2$class_size
+pr2$indicators[1:3]
 
 # Inspect the remaining item probabilities for the 2-class solution.
 
-pr2$item[4:8]
+pr2$indicators[4:8]
 
 # Inspect the class proportions and first item probabilities for the 3-class solution.
 
 pr3 <- latInspect(fit1[[3]], "profile")
-pr3$class
-pr3$item[1:3]
+pr3$class_size
+pr3$indicators[1:3]
 
 # Inspect the remaining item probabilities for the 3-class solution.
 
-pr3$item[4:8]
+pr3$indicators[4:8]
 
 # Select and plot the 3-class solution.
 
@@ -247,12 +250,12 @@ latInspect(fit2[[5]], "classes")
 fit2_4 <- fit2[[4]]
 
 pr4 <- latInspect(fit2_4, "profile")
-pr4$class
-pr4$item[1:2]
+pr4$class_size
+pr4$indicators[1:2]
 
 # Inspect the remaining profile outputs for the 4-class solution.
 
-pr4$item[3:5]
+pr4$indicators[3:5]
 
 # Plot profiles for the selected continuous model.
 
@@ -298,7 +301,7 @@ latInspect(fit2_4, "state")
 
 # Add predicted classes to the data and cross-tabulate them by gender.
 
-bfi$Gender <- carrec(bfi$gender, "1='Man';2='Woman' ")
+bfi$Gender <- carrec(bfi$gender, "1='Man';2='Woman' ", as_num = FALSE)
 bfi$State <- as.factor(latInspect(fit2_4, "state"))
 ctable(bfi$Gender, bfi$State, prop="c")
 ctable(bfi$Gender, bfi$State, prop="r")
@@ -343,7 +346,7 @@ dat3 <- hs_academic
 vars_rev <- c("hm","he","voc","nocol")
 
 dat3[,vars_rev] <- dapply(dat3[,vars_rev], MARGIN = 2,
-                    function(x) carrec(x,"0 = 'No'; 1 = 'Yes' "))
+                    function(x) carrec(x,"0 = 'No'; 1 = 'Yes' ", as_num = FALSE))
 
 head(dat3)
 
@@ -375,18 +378,16 @@ plot(fit_ind3)
 fit3_2 <- fit3[[2]]
 
 pr2 <- latInspect(fit3_2, "profile")
-pr2$class
-pr2$item[1:4]
+pr2$class_size
+pr2$indicators[1:4]
 
 # Inspect the remaining profile outputs for the mixed model.
 
-pr2$item[5:8]
+pr2$indicators[5:8]
 
 # Plot the categorical and continuous parts of the mixed profile.
 
-plots_f3 <- plot(fit3_2)
-
-plots_f3[[1]]/plots_f3[[2]]
+plot(fit3_2)
 
 # ================================================================
 # Classification diagnostics for mixed LCA
@@ -440,8 +441,8 @@ fit4_step2 <- lca(data = dat,
                                   "sgnptit", "bctprd",
                                   "donprty", "pbldmna",
                                   "volunfp","pstplonl"),
-                 X = c("gndr", "agea"),
-                 model = fit4)
+                  covariates = c("gndr", "agea"),
+                  model = fit4)
 
 # Inspect predictor coefficients.
 
@@ -458,12 +459,12 @@ ci_step2$table$beta
 
 # Plot odds ratios and confidence intervals for the predictor effects.
 
-x <- plot_coeffs(fit4_step2,
-                 what = "OR",        # Odds ratios
-                 effects = "coding", # Effects-coding parametrization
-                 confidence = 0.95,  # Confidence level
-                 xlim = c(0, 3),     # Plot limits for x-axis
-                 mfrow = c(2, 2))    # Grid of viewer panel
+x <- plot(fit4_step2, type = "coefficients",
+          what = "OR",        # Odds ratios
+          effects = "coding", # Effects-coding parametrization
+          confidence = 0.95,  # Confidence level
+          xlim = c(0, 3),     # Plot limits for x-axis
+          mfrow = c(2, 2))    # Grid of viewer panel
 
 # Preview predicted class probabilities for the observed data.
 
@@ -472,16 +473,14 @@ head(predict(fit4_step2))
 # Predict class probabilities for gender profiles at age 50.
 
 predict(fit4_step2,
-        new = rbind(c(0,50),
-                    c(1,50)))
+        newdata = data.frame(gndr = c("Men", "Women"),
+                             agea = 50))
 
 # Predict class probabilities for selected gender and age profiles.
 
 predict(fit4_step2,
-        new = rbind(c(0,45),
-                    c(0,50),
-                    c(1,45),
-                    c(1,50)))
+        newdata = data.frame(gndr = c("Men", "Men", "Women", "Women"),
+                             agea = c(45, 50, 45, 50)))
 
 # ================================================================
 # Troubleshooting convergence
